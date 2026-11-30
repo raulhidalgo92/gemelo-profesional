@@ -120,6 +120,17 @@
     @apply mt-4;
   }
 
+  /* Hoja: una tarjeta con apartados separados por líneas finas (Privacidad) */
+  .hoja {
+    @apply rounded-[20px] border border-borde bg-superficie px-5 py-1.5 sm:px-8;
+  }
+  .hoja > section {
+    @apply py-[26px];
+  }
+  .hoja > section + section {
+    @apply border-t border-seleccion;
+  }
+
   /* Texto corrido dentro de una tarjeta */
   .texto-tarjeta {
     @apply text-[14.5px] leading-[1.65] text-tinta-suave;
