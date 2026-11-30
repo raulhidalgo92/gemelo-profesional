@@ -20,14 +20,14 @@ import { Logo } from '../../nucleo/ui/logo';
         </div>
       </header>
 
-      @for (s of secciones; track s.titulo) {
-        <section class="apartado">
-          <h2 class="apartado-titulo">{{ s.titulo }}</h2>
-          <p class="apartado-contenido mt-2! text-[15px] leading-7 text-tinta-suave">
-            {{ s.texto }}
-          </p>
-        </section>
-      }
+      <div class="hoja">
+        @for (s of secciones; track s.titulo) {
+          <section>
+            <h2 class="apartado-titulo">{{ s.titulo }}</h2>
+            <p class="mt-1.5 text-[15px] leading-[1.75] text-tinta-suave">{{ s.texto }}</p>
+          </section>
+        }
+      </div>
     </div>
   `,
 })
