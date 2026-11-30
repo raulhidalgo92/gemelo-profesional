@@ -1,0 +1,76 @@
+<div class="fila1">
+  <div class="titulo">
+    <small>{{ etiqueta() }}</small>
+    @if (camino().tipo === 'otro') {
+      <div class="con-cambiar">
+        <h2>{{ camino().titulo }}</h2>
+        <button
+          type="button"
+          class="cambiar"
+          title="Cambiar puesto"
+          aria-label="Cambiar puesto"
+          (click)="cambiar.emit()"
+        >
+          <lucide-icon [img]="iconos.Pencil" [size]="14" />
+        </button>
+      </div>
+    } @else {
+      <h2>{{ camino().titulo }}</h2>
+    }
+  </div>
+
+  <dl class="cifras">
+    <div>
+      <dt class="con-info" tabindex="0">
+        Salario medio <lucide-icon [img]="iconos.Info" [size]="12" />
+        <span class="ayuda" role="tooltip">{{ ayuda.salario }}</span>
+      </dt>
+      <dd class="valor">
+        <b>{{ camino().salario !== null ? euros(camino().salario!) : '—' }}</b>
+        @if (diferencia(); as d) {
+          <em
+            [class.baja]="d < 0"
+            [title]="(d < 0 ? 'Menos' : 'Más') + ' que el salario medio de tu puesto actual'"
+          >
+            <lucide-icon [img]="d < 0 ? iconos.ArrowDown : iconos.ArrowUp" [size]="12" />
+            {{ euros(d < 0 ? -d : d) }}
+          </em>
+        }
+      </dd>
+    </div>
+    <div>
+      <dt class="con-info" tabindex="0">
+        Ofertas <lucide-icon [img]="iconos.Info" [size]="12" />
+        <span class="ayuda" role="tooltip">{{ ayuda.ofertas }}</span>
+      </dt>
+      <dd>
+        <b>{{ camino().ofertas }}</b>
+      </dd>
+    </div>
+    <div>
+      <dt class="con-info" tabindex="0">
+        Formación <lucide-icon [img]="iconos.Info" [size]="12" />
+        <span class="ayuda" role="tooltip">{{ ayuda.formacion }}</span>
+      </dt>
+      <dd>
+        <b>{{ formacion() }}</b>
+      </dd>
+    </div>
+  </dl>
+</div>
+
+<app-competencias-camino [camino]="camino()" />
+
+<div class="fila3">
+  <p><b>Por qué este camino:</b> {{ camino().por_que }}.</p>
+  @if (esDestino()) {
+    <span class="accion hecho">
+      <lucide-icon [img]="iconos.Check" [size]="18" />Es tu destino
+    </span>
+  } @else {
+    <button type="button" class="accion" [disabled]="guardando()" (click)="elegir.emit()">
+      Elegir como mi destino
+      <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="18" />
+    </button>
+  }
+</div>

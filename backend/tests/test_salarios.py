@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 
 from app.api.deps import obtener_sesion
-from app.api.mercado import gran_grupo, subgrupos_por_frecuencia
 from app.main import app
+from app.servicios.salarios import gran_grupo, subgrupos_por_frecuencia
 
 
 def teardown_function():

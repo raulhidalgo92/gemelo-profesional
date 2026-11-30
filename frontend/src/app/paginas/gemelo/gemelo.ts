@@ -19,7 +19,7 @@ import {
   Mountain,
   Sparkles,
 } from 'lucide-angular';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, map, of, timer } from 'rxjs';
 
 import { GemeloService } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
@@ -35,8 +35,12 @@ import {
   tareas,
 } from './panel';
 import { ActualizarCv, CvAplicado } from './actualizar-cv';
+import { EsqueletoGemelo } from './esqueleto';
 import { TodasCompetencias } from './todas';
 import { Trayectoria } from './trayectoria';
+
+/** Tiempo mínimo de las siluetas de carga (ms): a este panel se vuelve a menudo */
+const MIN_ESQUELETO = 300;
 
 const ICONOS_LOGRO = {
   creado: Sparkles,
@@ -53,6 +57,7 @@ const ICONOS_LOGRO = {
   imports: [
     ActualizarCv,
     Avatar,
+    EsqueletoGemelo,
     LucideAngularModule,
     NgTemplateOutlet,
     RouterLink,
@@ -68,17 +73,17 @@ export class GemeloPagina {
 
   protected readonly iconos = { ArrowRight, Check, FileUp };
   protected readonly iconosLogro = ICONOS_LOGRO;
-  protected readonly accesos = [
-    { titulo: 'Ofertas para ti', icono: Briefcase },
-    { titulo: 'Formaciones clave', icono: GraduationCap },
-    { titulo: 'Entrevistas por practicar', icono: Mic },
-  ];
 
   /** undefined: cargando · null: error */
   protected readonly datos = toSignal(
-    forkJoin({ resumen: this.gemelo.resumen(), competencias: this.gemelo.competencias() }).pipe(
-      catchError(() => of(null)),
-    ),
+    forkJoin({
+      datos: forkJoin({
+        resumen: this.gemelo.resumen(),
+        competencias: this.gemelo.competencias(),
+      }).pipe(catchError(() => of(null))),
+      // Las siluetas se ven un mínimo para que no parpadeen si la respuesta es inmediata
+      espera: timer(MIN_ESQUELETO),
+    }).pipe(map(({ datos }) => datos)),
     { initialValue: undefined },
   );
 
@@ -97,6 +102,37 @@ export class GemeloPagina {
   protected readonly perfil = linkedSignal(() => this.datos()?.resumen.perfil ?? null);
   private readonly actualizadoEn = linkedSignal(() => this.datos()?.resumen.actualizado_en);
   protected readonly competencias = linkedSignal(() => this.datos()?.competencias ?? []);
+  protected readonly destino = computed(() => this.datos()?.resumen.destino ?? null);
+
+  /** Ofertas, formación y entrevistas: se abren al elegir destino y hablan de ese puesto */
+  protected readonly accesos = computed(() => {
+    const d = this.destino();
+    const bloqueado = 'Las verás al elegir tu destino';
+    return [
+      {
+        titulo: 'Ofertas para ti',
+        icono: Briefcase,
+        ruta: '/empleo',
+        detalle: d ? `${d.ofertas} ofertas abiertas` : bloqueado,
+      },
+      {
+        titulo: 'Formaciones clave',
+        icono: GraduationCap,
+        ruta: '/formacion',
+        detalle: !d
+          ? bloqueado
+          : d.cursos
+            ? `${d.cursos} ${d.cursos === 1 ? 'curso' : 'cursos'} del SEPE · ${d.horas_formacion} h`
+            : 'Ya tienes lo que pide el puesto',
+      },
+      {
+        titulo: 'Entrevistas por practicar',
+        icono: Mic,
+        ruta: '/entrenador',
+        detalle: d ? `Para ${d.titulo}` : bloqueado,
+      },
+    ];
+  });
 
   /** Puesto · años de experiencia · inglés */
   protected readonly datosPerfil = computed(() => {
@@ -124,7 +160,7 @@ export class GemeloPagina {
     // El gemelo está creado cuando hay un CV analizado, que siempre deja su trayectoria
     // (las competencias solas pueden venir de añadirlas a mano o de un CV antiguo)
     conCv: !!this.perfil(),
-    conDestino: false, // el destino llega en la siguiente fase
+    conDestino: !!this.destino(),
     demostradas: this.demostradas(),
     entrevistas: 0,
   }));

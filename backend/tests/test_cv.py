@@ -130,7 +130,11 @@ def test_analizar_no_guarda_nada_ni_envia_datos_personales(usuario_con_sesion, b
         assert dato not in recibido["texto"]
     with bd() as s:
         assert s.query(GemeloCompetencia).count() == 0
-    assert cliente.get("/api/gemelo").json() == {"perfil": None, "actualizado_en": None}
+    assert cliente.get("/api/gemelo").json() == {
+        "perfil": None,
+        "actualizado_en": None,
+        "destino": None,
+    }
 
 
 def test_aplicar_guarda_lo_confirmado(usuario_con_sesion, bd):

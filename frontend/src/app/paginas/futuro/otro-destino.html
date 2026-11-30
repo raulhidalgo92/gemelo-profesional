@@ -1,0 +1,36 @@
+<div class="titulo">
+  <small>Otro destino</small>
+  <h2>¿A qué puesto te gustaría llegar?</h2>
+</div>
+<p class="ayuda">
+  Busca cualquier puesto, aunque sea de otro sector, y te diremos cuánto encaja contigo hoy.
+</p>
+<label class="buscador">
+  <lucide-icon [img]="iconos.Search" [size]="18" />
+  <input
+    type="search"
+    placeholder="Por ejemplo, «compras», «datos» o «recursos humanos»"
+    aria-label="Buscar un puesto"
+    maxlength="80"
+    [value]="busqueda()"
+    (input)="busqueda.set($any($event.target).value)"
+  />
+</label>
+<ul class="resultados">
+  @for (p of puestos(); track p.ocupacion_uri) {
+    <li>
+      <button type="button" (click)="elegido.emit(p)">
+        <span class="nombre">{{ p.titulo }}</span>
+        <span class="encaje" [title]="p.encaje + ' % de encaje'">
+          <i [style.--p]="p.encaje + '%'"></i>{{ p.encaje }} %
+        </span>
+        <span class="salario">{{ p.salario !== null ? euros(p.salario) : '—' }}</span>
+        <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
+      </button>
+    </li>
+  } @empty {
+    @if (buscando()) {
+      <li class="vacio">No encontramos ese puesto. Prueba con otra palabra.</li>
+    }
+  }
+</ul>

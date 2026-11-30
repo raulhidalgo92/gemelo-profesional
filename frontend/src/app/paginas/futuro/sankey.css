@@ -1,0 +1,276 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+}
+
+/* Lienzo de 1000 × 250: el SVG dibuja y las etiquetas HTML se colocan encima en porcentaje.
+   Las etiquetas escalan con el ancho del gráfico (unidades cqi) para no partirse */
+.sankey {
+  position: relative;
+  aspect-ratio: 1000 / 250;
+  container-type: inline-size;
+}
+.sankey svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cinta {
+  fill: none;
+  transition: opacity 0.35s;
+}
+.zona {
+  cursor: pointer;
+}
+
+.hoy {
+  position: absolute;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #332c78;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.proximos {
+  position: absolute;
+  left: 66%;
+  color: var(--color-tinta-tenue);
+  font-size: 11.5px;
+  transform: translateX(-50%);
+}
+
+/* Etiquetas de la trayectoria: alternas arriba y abajo de la línea */
+.tramo {
+  position: absolute;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.tramo.arriba {
+  transform: translate(-50%, -100%);
+}
+.tramo.inicio {
+  text-align: left;
+  transform: none;
+}
+.tramo.inicio.arriba {
+  transform: translateY(-100%);
+}
+.tramo.fin {
+  text-align: right;
+  transform: translateX(-100%);
+}
+.tramo.fin.arriba {
+  transform: translate(-100%, -100%);
+}
+.tramo small {
+  display: block;
+  color: var(--color-tinta-tenue);
+  font-size: clamp(10px, 1.1cqi, 11px);
+  font-variant-numeric: tabular-nums;
+}
+.tramo b {
+  display: block;
+  color: var(--color-tinta-suave);
+  font-size: clamp(11.5px, 1.3cqi, 13px);
+  font-weight: 500;
+}
+.tramo.actual b {
+  color: #332c78;
+  font-weight: 600;
+}
+
+/* Destinos: el elegido con un fondo suave de su color; todos ocupan hasta el final */
+.destino {
+  position: absolute;
+  right: 0;
+  left: 82.7%;
+  margin-left: -12px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  transform: translateY(-50%);
+  transition: background 0.2s;
+}
+.destino:hover {
+  background: var(--color-fondo);
+}
+.destino:not(.apagado) {
+  background: color-mix(in srgb, var(--c) 6%, #fff);
+}
+.destino:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
+}
+/* Un puesto largo ocupa como mucho dos líneas; el nombre completo queda en el title */
+.destino b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-tinta);
+  font-size: clamp(12.5px, 1.46cqi, 14.5px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  transition: color 0.2s;
+}
+.destino span {
+  display: block;
+  white-space: nowrap;
+  color: var(--color-tinta-tenue);
+  font-size: clamp(11px, 1.2cqi, 12px);
+  line-height: 1.4;
+}
+.destino strong {
+  color: var(--c);
+  font-weight: 650;
+}
+.destino.apagado b {
+  color: var(--color-tinta-suave);
+  font-weight: 500;
+}
+.destino.apagado strong {
+  opacity: 0.75;
+}
+.destino.abierta.apagado b {
+  color: var(--color-tinta-tenue);
+}
+
+/* El nodo del camino elegido se enciende cuando su rama termina de rellenarse */
+.nodo-llega {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: llega 0.35s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes llega {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Móvil */
+.movil {
+  display: none;
+}
+.etapas {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding-left: 22px;
+}
+.etapas::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 5px;
+  width: 2px;
+  background: #dcdce4;
+}
+.etapas li {
+  position: relative;
+}
+.etapas li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: -21px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #c4c4cf;
+  border-radius: 50%;
+  background: #fff;
+}
+.etapas li.actual::before {
+  border-color: #332c78;
+  background: #332c78;
+}
+.etapas small {
+  display: block;
+  color: var(--color-tinta-tenue);
+  font-size: 11.5px;
+}
+.etapas b {
+  color: var(--color-tinta-suave);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.etapas li.actual b {
+  color: #332c78;
+  font-weight: 600;
+}
+.ramas-movil {
+  position: relative;
+  aspect-ratio: 360 / 170;
+}
+.ramas-movil svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.destinos-movil {
+  display: grid;
+  gap: 2px;
+}
+.destinos-movil button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  text-align: left;
+}
+.destinos-movil button.on {
+  background: var(--color-fondo);
+}
+.destinos-movil i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.destinos-movil b {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+.destinos-movil button:not(.on) b {
+  color: var(--color-tinta-suave);
+  font-weight: 500;
+}
+.destinos-movil strong {
+  color: var(--c);
+  font-size: 13.5px;
+}
+
+@media (max-width: 760px) {
+  .sankey {
+    display: none;
+  }
+  .movil {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nodo-llega {
+    animation: none;
+  }
+}

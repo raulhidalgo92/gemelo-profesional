@@ -174,7 +174,11 @@ def aplicar(
                 puntuacion=c.similitud,
             )
         )
-    gemelo.trayectoria = perfil.model_dump(exclude={"nivel_ingles"})
+    trayectoria = perfil.model_dump(exclude={"nivel_ingles"})
+    if trayectoria != gemelo.trayectoria:
+        # Otra trayectoria: «Mi futuro» volverá a situar el puesto actual y el anterior en ESCO
+        gemelo.ocupacion_actual_uri = gemelo.ocupacion_anterior_uri = None
+    gemelo.trayectoria = trayectoria
     gemelo.nivel_ingles = perfil.nivel_ingles
     s.commit()
 

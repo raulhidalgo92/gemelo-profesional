@@ -8,10 +8,12 @@ Las especialidades se enlazan con ESCO a través de sus ocupaciones relacionadas
 
 from datetime import date
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import Date, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from gemelo_core.modelos.base import Base
+from gemelo_core.modelos.mercado import DIMENSION_EMBEDDING
 
 
 class EspecialidadFormativa(Base):
@@ -29,6 +31,8 @@ class EspecialidadFormativa(Base):
     horas: Mapped[int | None] = mapped_column(Integer)
     horas_presenciales: Mapped[int | None] = mapped_column(Integer)
     competencia_transversal: Mapped[str | None] = mapped_column(String(128))
+    # Vector semántico de la denominación: enlaza cada curso con las competencias ESCO
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(DIMENSION_EMBEDDING))
 
     ocupaciones: Mapped[list["EspecialidadOcupacion"]] = relationship(
         back_populates="especialidad", cascade="all, delete-orphan"

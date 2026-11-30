@@ -1,0 +1,78 @@
+<header class="cabecera-pagina items-end!">
+  <div>
+    <h1 class="titulo-pagina">Mi futuro</h1>
+    <p class="subtitulo-pagina">De dónde vienes, dónde estás y hacia dónde puedes ir.</p>
+  </div>
+  <p class="fuentes">Datos: ESCO · O*NET · INE · SEPE · Feina Activa · ECyL</p>
+</header>
+
+@switch (datos()) {
+  @case (undefined) {
+    <app-esqueleto-futuro />
+  }
+  @case (null) {
+    <p class="text-tinta-suave">
+      No hemos podido calcular tus caminos. Recarga la página en un momento.
+    </p>
+  }
+  @default {
+    @let d = datos()!;
+    @if (!d.experiencias.length) {
+      <section class="tarjeta sin-cv">
+        <h2 class="titulo-seccion">Sube tu CV para ver hacia dónde puedes ir</h2>
+        <p class="texto-tarjeta mt-1.5 max-w-xl">
+          Con tu trayectoria y tus competencias calculamos los caminos que se abren desde tu puesto
+          actual, qué te falta para cada uno y con qué cursos llegar.
+        </p>
+        <a routerLink="/gemelo" class="boton-primario mt-5">
+          <lucide-icon [img]="iconos.FileUp" [size]="18" />
+          Subir mi CV en Mi gemelo
+        </a>
+      </section>
+    } @else {
+      <section
+        class="tarjeta px-7! py-5!"
+        aria-label="Tu trayectoria y tus caminos"
+        animate.enter="fundido"
+      >
+        <app-sankey
+          [experiencias]="d.experiencias"
+          [caminos]="caminos()"
+          [otro]="otro()"
+          [(elegido)]="elegido"
+        />
+      </section>
+
+      @let camino = visible();
+      @if (camino) {
+        @for (c of [camino]; track c.ocupacion_uri) {
+          <app-detalle-camino
+            class="tarjeta detalle"
+            animate.enter="detalle-entra"
+            [camino]="c"
+            [salarioActual]="d.salario_actual"
+            [esDestino]="c.ocupacion_uri === destino()"
+            [guardando]="guardando()"
+            (elegir)="elegirDestino(c)"
+            (cambiar)="cambiarOtro()"
+          />
+        }
+      } @else {
+        <section class="tarjeta detalle otro" animate.enter="detalle-entra">
+          @if (cargandoOtro()) {
+            <p class="text-tinta-tenue">Calculando el camino…</p>
+          } @else {
+            <app-otro-destino [sugerencias]="d.sugerencias" (elegido)="alElegirPuesto($event)" />
+          }
+        </section>
+      }
+    }
+  }
+}
+
+@if (aviso()) {
+  <div class="aviso-flotante" role="status" animate.enter="aviso-entra" animate.leave="aviso-sale">
+    <lucide-icon [img]="iconos.Check" [size]="16" />
+    {{ aviso() }}
+  </div>
+}
