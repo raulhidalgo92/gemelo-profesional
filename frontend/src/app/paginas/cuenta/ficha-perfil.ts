@@ -12,7 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { BadgeCheck, LucideAngularModule, Pencil } from 'lucide-angular';
+import { BadgeCheck, Check, LucideAngularModule, Pencil, X } from 'lucide-angular';
 
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
 import { Avatar } from '../../nucleo/ui/avatar';
@@ -46,7 +46,7 @@ export class FichaPerfil {
   /** Empieza a editarse el nombre: la página cierra lo demás (una edición cada vez) */
   readonly editando = output();
 
-  protected readonly iconos = { BadgeCheck, Pencil };
+  protected readonly iconos = { BadgeCheck, Check, Pencil, X };
   protected readonly nombre = computed(() => this.sesion.usuario()?.nombre ?? '');
   protected readonly avatar = computed(() => this.sesion.usuario()?.avatar ?? null);
 

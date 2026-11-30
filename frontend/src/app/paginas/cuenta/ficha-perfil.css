@@ -1,10 +1,8 @@
 /* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* Tus datos: ficha de perfil con las acciones a la derecha */
-/* Mismo relleno inferior que las filas de los demás apartados: separaciones iguales */
+/* Tus datos: avatar, nombre y correo */
 .perfil {
-  padding-bottom: 14px;
   position: relative;
   display: flex;
   align-items: center;
@@ -16,6 +14,23 @@
   border-radius: 50%;
   transition: transform 0.15s ease;
 }
+.boton-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid #c9c4ff;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.boton-avatar:hover::before,
+.boton-avatar[aria-expanded='true']::before {
+  opacity: 1;
+  transform: none;
+}
 /* Lápiz en la esquina del avatar */
 .lapiz {
   position: absolute;
@@ -25,7 +40,6 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--color-fondo);
   border-radius: 50%;
   background: var(--color-superficie);
   color: var(--color-tinta-suave);
@@ -47,6 +61,15 @@
   box-shadow: 0 0 0 4px rgb(91 79 245 / 22%);
 }
 /* Nombre y su campo de edición miden lo mismo: al editar no se mueve nada */
+.linea-nombre {
+  display: flex;
+  align-items: center;
+}
+.editar {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+}
 .nombre {
   display: block;
   height: 30px;
@@ -56,8 +79,9 @@
   letter-spacing: -0.015em;
 }
 .campo-nombre {
-  width: min(100%, 320px);
-  margin-left: -9px;
+  width: min(100%, 240px);
+  min-width: 0;
+  margin: 0 5px 0 -9px;
   padding: 0 8px;
   border: 1px solid var(--color-borde);
   border-radius: 8px;
@@ -82,11 +106,6 @@
   height: 22px;
   font-size: 14px;
 }
-.acciones-perfil {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
 .paleta {
   position: absolute;
   top: calc(100% + 10px);
@@ -107,15 +126,6 @@
   }
 }
 
-@media (max-width: 640px) {
-  .perfil {
-    flex-wrap: wrap;
-  }
-  .acciones-perfil {
-    width: 100%;
-    justify-content: flex-end;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .paleta-entra,
   .paleta-sale {
