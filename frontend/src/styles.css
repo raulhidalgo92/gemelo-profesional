@@ -105,22 +105,10 @@
   .pagina-estrecha {
     @apply mx-auto max-w-[720px];
   }
-  /* Apartados sin tarjetas: título arriba y contenido debajo. Entre apartados solo hay espacio;
-     las líneas finas separan los elementos de un mismo apartado */
-  .apartado {
-    @apply mt-12;
-  }
   .apartado-titulo {
     @apply text-[17px] leading-snug font-semibold tracking-tight;
   }
-  .apartado-ayuda {
-    @apply mt-0.5 text-[13.5px] leading-relaxed text-tinta-suave;
-  }
-  .apartado-contenido {
-    @apply mt-4;
-  }
-
-  /* Hoja: una tarjeta con apartados separados por líneas finas (Privacidad) */
+  /* Hoja: una tarjeta con apartados separados por líneas finas (Mi cuenta, Privacidad) */
   .hoja {
     @apply rounded-[20px] border border-borde bg-superficie px-5 py-1.5 sm:px-8;
   }
@@ -244,78 +232,38 @@
     }
   }
 
-  /* Botón pequeño de las filas de ajustes (Mi cuenta) */
-  .boton-fila {
-    display: inline-flex;
+  /* Botón de icono junto a un campo: guardar (✓), cancelar (×) o editar */
+  .boton-mini {
+    display: grid;
     flex: none;
-    align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 13px;
-    border: 1px solid var(--color-borde);
-    border-radius: 10px;
-    background: var(--color-superficie);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    color: var(--color-tinta-tenue);
     transition:
-      background 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      opacity 0.2s ease,
-      transform 0.12s ease;
+      background 0.2s,
+      color 0.2s,
+      opacity 0.2s;
   }
-  .boton-fila:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .boton-fila:active:not(:disabled) {
-      transform: none;
-    }
-  }
-  /* El botón que abre un formulario se queda «pulsado» mientras está abierto */
-  .boton-fila[aria-expanded='true'] {
-    border-color: var(--color-seleccion);
-    background: var(--color-seleccion);
-  }
-  .boton-fila:hover:not(:disabled) {
-    border-color: rgb(23 23 28 / 20%);
+  .boton-mini:hover:not(:disabled) {
     background: var(--color-fondo);
+    color: var(--color-tinta);
   }
-  .boton-fila:focus-visible {
+  .boton-mini.confirmar {
+    color: var(--color-acento);
+  }
+  .boton-mini.confirmar:hover:not(:disabled) {
+    background: var(--color-acento-suave);
+    color: #332c78;
+  }
+  .boton-mini:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
+    box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
   }
-  .boton-fila:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  .boton-fila.oscuro {
-    border-color: var(--color-tinta);
-    background: var(--color-tinta);
-    color: #fff;
-  }
-  .boton-fila.oscuro:hover:not(:disabled) {
-    background: #2a2a33;
-  }
-  /* Eliminar: neutro, solo el texto en rojo */
-  .boton-fila.peligro {
-    color: #b42318;
-  }
-  .boton-fila.peligro:hover {
-    border-color: #f6d2cd;
-    background: #fef6f5;
-    color: #b42318;
-  }
-  .boton-fila.rojo {
-    border-color: #fecdca;
-    background: #fef3f2;
-    color: #b42318;
-  }
-  .boton-fila.rojo:hover:not(:disabled) {
-    border-color: #b42318;
-    background: #b42318;
-    color: #fff;
+  .boton-mini:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
 
   /* Aviso flotante abajo, centrado sobre el contenido (a la derecha del menú en escritorio) */

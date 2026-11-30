@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   inject,
   linkedSignal,
   signal,
@@ -12,11 +11,14 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { Check, Download, LoaderCircle, LucideAngularModule } from 'lucide-angular';
+import { RouterLink } from '@angular/router';
+import { ArrowRight, Check, LoaderCircle, LucideAngularModule, X } from 'lucide-angular';
 import { catchError, Observable, of } from 'rxjs';
 
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
+import { Fortaleza } from '../../nucleo/ui/fortaleza';
+import { Ojo } from '../../nucleo/ui/ojo';
+import { DialogoBaja } from './dialogo-baja';
 import { FichaPerfil } from './ficha-perfil';
 
 const MIN_CLAVE = 10;
@@ -26,18 +28,25 @@ const FECHA = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
 /** Mi cuenta: datos, seguridad, descarga de los datos y baja. El correo no se puede cambiar. */
 @Component({
   selector: 'app-cuenta',
-  imports: [FichaPerfil, LucideAngularModule, ReactiveFormsModule, RouterLink],
+  imports: [
+    DialogoBaja,
+    FichaPerfil,
+    Fortaleza,
+    LucideAngularModule,
+    Ojo,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './cuenta.html',
   styleUrl: './cuenta.css',
 })
 export class CuentaPagina {
   private readonly sesion = inject(SesionService);
-  private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly dialogoBaja = viewChild.required<ElementRef<HTMLDialogElement>>('dialogoBaja');
+  private readonly dialogoBaja = viewChild.required(DialogoBaja);
   private readonly ficha = viewChild(FichaPerfil);
 
-  protected readonly iconos = { Check, Download, LoaderCircle };
+  protected readonly iconos = { ArrowRight, Check, LoaderCircle, X };
   protected readonly minClave = MIN_CLAVE;
 
   /** undefined: cargando · null: error */
@@ -47,16 +56,18 @@ export class CuentaPagina {
   protected readonly otrasSesiones = linkedSignal(() => this.cuenta()?.otras_sesiones ?? 0);
   protected readonly consentimiento = computed(() => {
     const c = this.cuenta();
-    if (!c?.consentimiento_en) return 'Aceptado al crear tu cuenta';
+    if (!c?.consentimiento_en) return 'Aceptada al crear tu cuenta';
     const fecha = FECHA.format(new Date(c.consentimiento_en));
     return (
-      `Aceptado el ${fecha}` +
+      `Aceptada el ${fecha}` +
       (c.consentimiento_version ? ` · versión ${c.consentimiento_version}` : '')
     );
   });
 
   /** Formulario de cambio de contraseña desplegado */
   protected readonly cambiandoClave = signal(false);
+  protected readonly verActual = signal(false);
+  protected readonly verNueva = signal(false);
   protected readonly enviando = signal(false);
   protected readonly cerrandoSesiones = signal(false);
   protected readonly error = signal('');
@@ -71,21 +82,19 @@ export class CuentaPagina {
     actual: ['', Validators.required],
     nueva: ['', [Validators.required, Validators.minLength(MIN_CLAVE)]],
   });
-  protected readonly formBorrar = this.fb.group({ contrasena: ['', Validators.required] });
 
   protected alternarClave(): void {
     this.error.set('');
     this.ficha()?.cancelarNombre();
     this.formClave.reset();
+    this.verActual.set(false);
+    this.verNueva.set(false);
     this.cambiandoClave.set(!this.cambiandoClave());
   }
 
   protected guardarClave(): void {
+    if (this.formClave.invalid || this.enviando()) return;
     const { actual, nueva } = this.formClave.getRawValue();
-    if (!actual) return this.error.set('Escribe tu contraseña actual.');
-    if (nueva.length < MIN_CLAVE) {
-      return this.error.set(`La nueva contraseña debe tener al menos ${MIN_CLAVE} caracteres.`);
-    }
     this.enviar(this.sesion.cambiarContrasena(actual, nueva), 'Contraseña cambiada', () =>
       this.otrasSesiones.set(0),
     );
@@ -108,40 +117,8 @@ export class CuentaPagina {
 
   protected abrirBaja(): void {
     this.cambiandoClave.set(false);
-    this.error.set('');
-    this.formBorrar.reset();
-    this.dialogoBaja().nativeElement.showModal();
-  }
-
-  protected cerrarBaja(): void {
-    this.dialogoBaja().nativeElement.close();
-  }
-
-  /** Esc cierra el diálogo, salvo mientras se está borrando la cuenta */
-  protected alCancelarBaja(e: Event): void {
-    if (this.enviando()) e.preventDefault();
-  }
-
-  /** Un clic en el fondo oscuro llega al propio <dialog> */
-  protected clicFueraBaja(e: MouseEvent): void {
-    if (e.target === this.dialogoBaja().nativeElement && !this.enviando()) this.cerrarBaja();
-  }
-
-  protected borrar(): void {
-    const { contrasena } = this.formBorrar.getRawValue();
-    if (!contrasena) return;
-    this.enviando.set(true);
-    this.error.set('');
-    this.sesion.darDeBaja(contrasena).subscribe({
-      next: () =>
-        this.router.navigateByUrl('/entrar', {
-          state: { aviso: 'Hemos eliminado tu cuenta y todos tus datos.' },
-        }),
-      error: (e) => {
-        this.enviando.set(false);
-        this.error.set(mensajeDeError(e));
-      },
-    });
+    this.ficha()?.cancelarNombre();
+    this.dialogoBaja().abrir();
   }
 
   private enviar(peticion: Observable<unknown>, texto: string, despues?: () => void): void {

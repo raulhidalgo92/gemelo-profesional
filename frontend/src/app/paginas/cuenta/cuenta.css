@@ -1,24 +1,53 @@
 /* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* Filas separadas por líneas finas; el formulario de una fila va pegado a ella */
-.filas > * + .fila {
-  border-top: 1px solid var(--color-seleccion);
+/* Apartados de la hoja */
+.hoja > .perfil {
+  padding: 24px 0;
 }
+.hoja > .ajustes {
+  padding: 22px 0 14px;
+}
+.hoja > .baja {
+  padding: 10px 0;
+}
+.apartado-titulo {
+  margin-bottom: 6px;
+}
+
+/* Cada ajuste es una fila que se pulsa entera, con la acción en el título y una flecha */
 .fila {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 18px;
-  padding: 14px 0;
+  width: calc(100% + 32px);
+  min-height: 64px;
+  margin: 0 -16px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  text-align: left;
+  transition: background 0.2s;
+}
+.fila:hover:not(:disabled),
+.fila[aria-expanded='true'] {
+  background: var(--color-fondo);
+}
+.fila:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
+}
+.fila:disabled {
+  cursor: default;
 }
 .texto {
+  flex: 1;
   min-width: 0;
 }
 .texto b {
   display: block;
   font-size: 14.5px;
   font-weight: 500;
+  transition: color 0.2s;
 }
 .texto span {
   display: block;
@@ -26,15 +55,63 @@
   color: var(--color-tinta-suave);
   font-size: 13.5px;
 }
-
-.formulario {
-  display: grid;
-  gap: 12px;
-  padding: 2px 0 16px;
+.flecha {
+  flex: none;
+  color: #332c78;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.2s;
+}
+.fila:hover .flecha {
+  transform: translateX(3px);
+}
+.fila[aria-expanded='true'] .flecha {
+  transform: rotate(90deg);
+}
+/* La baja es una fila más: solo se tiñe al pasar por encima */
+.baja .fila:hover {
+  background: #fef6f5;
+}
+.baja .fila:hover b,
+.baja .fila:hover .flecha {
+  color: #b42318;
 }
 
-/* Los formularios se despliegan y se pliegan; `interpolate-size` permite animar hasta la
-   altura natural (en navegadores sin soporte, solo se funden) */
+/* Cambio de contraseña: los dos campos y, a su lado, guardar y cancelar */
+.formulario {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 10px 0 16px;
+}
+.formulario label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pareja {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin: 0 -5px 0 -3px;
+}
+/* Debajo de los campos: la nota en la primera columna y el medidor bajo la contraseña nueva */
+.medidor {
+  grid-area: 2 / 2;
+  align-self: start;
+  margin-top: -7px;
+}
+.nota {
+  grid-area: 2 / 1;
+  align-self: start;
+  font-size: 13px;
+}
+
+/* El formulario se despliega y se pliega; `interpolate-size` permite animar hasta la altura
+   natural (en navegadores sin soporte, solo se funde) */
 :host {
   interpolate-size: allow-keywords;
 }
@@ -56,81 +133,24 @@
     opacity: 0;
   }
 }
-.formulario label {
-  display: grid;
-  gap: 5px;
-  color: var(--color-tinta-suave);
-  font-size: 13px;
-  font-weight: 500;
-}
-/* El error va pegado al campo al que se refiere */
-.error-formulario {
-  margin-top: -6px;
-  color: var(--color-error);
-  font-size: 13px;
-}
 
-/* Lo que se pierde al eliminar la cuenta */
-.consecuencias {
-  display: grid;
-  gap: 6px;
-  margin: 12px 0 0;
-  color: var(--color-tinta);
-  font-size: 14px;
+@media (max-width: 640px) {
+  .formulario {
+    grid-template-columns: 1fr auto;
+  }
+  .formulario > div,
+  .medidor,
+  .nota {
+    grid-column: 1;
+  }
+  .medidor,
+  .nota {
+    grid-row: auto;
+  }
 }
-.consecuencias li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.consecuencias li::before {
-  content: '';
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #b42318;
-  transform: translateY(-2px);
-}
-
-/* Descarga de los datos en el diálogo de baja: discreta, antes de confirmar */
-.descarga {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  color: var(--color-tinta-suave);
-  font-size: 13px;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-.descarga:hover {
-  color: var(--color-tinta);
-}
-.descarga:focus-visible {
-  outline: none;
-  border-radius: 6px;
-  box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .desplegar,
   .plegar {
     animation: none;
   }
-}
-
-@media (max-width: 640px) {
-  .fila {
-    flex-wrap: wrap;
-  }
-  /* Si la acción baja de línea, sigue a la derecha, como en escritorio */
-  .fila > :last-child {
-    margin-left: auto;
-  }
-}
-
-/* Las filas ya tienen su propio relleno */
-.filas {
-  margin-top: 4px;
 }

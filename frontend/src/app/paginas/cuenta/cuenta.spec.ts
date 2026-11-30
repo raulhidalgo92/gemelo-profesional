@@ -41,8 +41,13 @@ function crear() {
   const fixture = TestBed.createComponent(CuentaPagina);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
+  // Por el título de la fila, el texto del botón o la etiqueta del icono
   const boton = (texto: string) =>
-    [...el.querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!;
+    [...el.querySelectorAll('button')].find(
+      (b) =>
+        (b.querySelector('b')?.textContent ?? b.textContent!).trim() === texto ||
+        b.getAttribute('aria-label') === texto,
+    )!;
   const escribir = (selector: string, valor: string) => {
     const input = el.querySelector<HTMLInputElement>(selector)!;
     input.value = valor;
@@ -71,7 +76,7 @@ describe('CuentaPagina', () => {
     const texto = el.textContent!;
     expect(texto).toContain('laura@ejemplo.com');
     expect(el.querySelector('[aria-label="Correo verificado"]')).toBeTruthy();
-    expect(texto).toContain('Aceptado el 20 de noviembre de 2026 · versión 2026-11');
+    expect(texto).toContain('Aceptada el 20 de noviembre de 2026 · versión 2026-11');
     expect(texto).toContain('2 sesiones en otros dispositivos');
     expect(el.querySelector('a[href="/api/cuenta/exportar"]')).toBeTruthy();
   });
@@ -86,33 +91,45 @@ describe('CuentaPagina', () => {
     expect(sesion.cambiarNombre).toHaveBeenCalledWith('Laura María');
     expect(el.textContent).toContain('Nombre actualizado');
 
-    pulsar('Cerrar sesiones');
+    pulsar('Cerrar otras sesiones');
     expect(sesion.cerrarOtrasSesiones).toHaveBeenCalled();
     expect(el.textContent).toContain('Solo tienes abierta esta sesión');
-    expect(boton('Cerrar sesiones').disabled).toBe(true);
+    expect(boton('Sesiones abiertas').disabled).toBe(true);
   });
 
   it('valida la nueva contraseña antes de enviarla', () => {
-    const { el, sesion, escribir, pulsar } = crear();
+    const { fixture, el, sesion, escribir, pulsar, boton } = crear();
     pulsar('Cambiar contraseña');
     escribir('input[formcontrolname=actual]', 'una-clave-larga');
     escribir('input[formcontrolname=nueva]', 'corta');
+    pulsar('Mostrar contraseña'); // solo la de su campo
+    expect(el.querySelector<HTMLInputElement>('#clave-actual')!.type).toBe('text');
+    expect(el.querySelector<HTMLInputElement>('#clave-nueva')!.type).toBe('password');
+    fixture.detectChanges();
+    expect(boton('Guardar').disabled).toBe(true);
+    expect(el.querySelector('app-fortaleza')!.textContent).toContain('Muy débil');
+    escribir('input[formcontrolname=nueva]', 'otra-clave-larga');
+    fixture.detectChanges();
     pulsar('Guardar');
-    expect(el.textContent).toContain('al menos 10 caracteres');
-    expect(sesion.cambiarContrasena).not.toHaveBeenCalled();
+    expect(sesion.cambiarContrasena).toHaveBeenCalledWith('una-clave-larga', 'otra-clave-larga');
+    expect(el.textContent).toContain('Contraseña cambiada');
   });
 
   it('eliminar abre un diálogo con lo que se pierde y vuelve a la entrada', () => {
+    vi.useFakeTimers();
     const { fixture, el, sesion, escribir, pulsar, boton } = crear();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     pulsar('Eliminar cuenta');
     expect(el.querySelector('dialog')!.hasAttribute('open')).toBe(true);
-    expect(el.textContent).toContain('Tu gemelo: trayectoria, competencias y evidencias');
-    expect(boton('Eliminar definitivamente').disabled).toBe(true);
+    expect(el.textContent).toContain('Se borrarán tu acceso, tu gemelo y tus entrevistas.');
+    expect(boton('Eliminar mi cuenta').disabled).toBe(true);
     escribir('#confirmar-baja', 'una-clave-larga');
     fixture.detectChanges();
-    pulsar('Eliminar definitivamente');
+    pulsar('Eliminar mi cuenta');
     expect(sesion.darDeBaja).toHaveBeenCalledWith('una-clave-larga');
+    expect(boton('Eliminando…').disabled).toBe(true);
+    vi.runAllTimers(); // el gemelo se despide
+    vi.useRealTimers();
     expect(navegar).toHaveBeenCalledWith('/entrar', {
       state: { aviso: 'Hemos eliminado tu cuenta y todos tus datos.' },
     });
@@ -128,7 +145,7 @@ describe('CuentaPagina', () => {
     pulsar('Eliminar cuenta');
     escribir('#confirmar-baja', 'no-es-la-clave');
     fixture.detectChanges();
-    pulsar('Eliminar definitivamente');
+    pulsar('Eliminar mi cuenta');
     expect(el.textContent).toContain('La contraseña no es correcta.');
     expect(el.textContent).not.toContain('correo o la contraseña');
   });

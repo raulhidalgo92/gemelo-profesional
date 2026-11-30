@@ -131,10 +131,9 @@ export class SesionService {
   }
 
   /** Borra la cuenta, el gemelo y todos sus datos. */
+  /** El diálogo de baja olvida al usuario cuando el gemelo termina de despedirse */
   darDeBaja(contrasena: string): Observable<void> {
-    return this.http
-      .delete<void>(BASE, { body: { contrasena } })
-      .pipe(tap(() => this.usuario.set(null)));
+    return this.http.delete<void>(BASE, { body: { contrasena } });
   }
 
   terminarBienvenida(): Observable<void> {
