@@ -82,9 +82,19 @@ class Gemelo(ConMarcasTiempo, Base):
     usuario_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("usuario.id", ondelete="CASCADE"), unique=True
     )
+    # Ocupaciones ESCO del puesto actual y del anterior: punto de partida de «Mi futuro».
+    # Se deducen de la trayectoria y se vacían cuando un CV nuevo la cambia.
     ocupacion_actual_uri: Mapped[str | None] = mapped_column(
         ForeignKey("ocupacion.uri", ondelete="SET NULL")
     )
+    ocupacion_anterior_uri: Mapped[str | None] = mapped_column(
+        ForeignKey("ocupacion.uri", ondelete="SET NULL")
+    )
+    # Ocupación ESCO que el usuario ha elegido como destino profesional
+    destino_uri: Mapped[str | None] = mapped_column(
+        ForeignKey("ocupacion.uri", ondelete="SET NULL")
+    )
+    destino_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     nivel_ingles: Mapped[str | None] = mapped_column(String(2))  # MCER: A1..C2
     # Resumen seudonimizado de la trayectoria (sin datos identificativos)
     trayectoria: Mapped[dict | None] = mapped_column(JSONB)

@@ -45,7 +45,7 @@ def main() -> None:
     s = sub.add_parser("esco-onet", help="Carga la tabla de correspondencias ESCO ↔ O*NET")
     s.add_argument("--dir", type=Path, default=raiz / "esco_onet")
 
-    s = sub.add_parser("embeddings", help="Calcula los vectores semánticos de ESCO")
+    s = sub.add_parser("embeddings", help="Calcula los vectores semánticos de ESCO y del SEPE")
     s.add_argument("--limite", type=int, default=None, help="Máximo por tipo (para pruebas)")
 
     s = sub.add_parser("ine", help="Carga salarios por ocupación del INE y la tabla CNO ↔ ISCO")

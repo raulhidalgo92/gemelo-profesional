@@ -1,0 +1,85 @@
+<div class="columna">
+  <h3 class="con-barra">
+    <span>
+      Ya llevas <b>{{ camino().tiene.length }} de {{ camino().competencias_total }}</b>
+      competencias del puesto
+    </span>
+    <span class="encaje con-info" tabindex="0" [style.--p]="camino().encaje + '%'">
+      <i></i><b>{{ camino().encaje }} %</b>
+      <span class="ayuda" role="tooltip">{{ ayuda.encaje }}</span>
+    </span>
+  </h3>
+  <div class="chips" [appUnaLinea]="camino().tiene.length">
+    @for (c of camino().tiene; track c.titulo) {
+      <span class="chip ya" [title]="'Por tu «' + c.por + '»'">
+        <lucide-icon [img]="iconos.Check" [size]="12" [strokeWidth]="2.6" />{{ c.titulo }}
+      </span>
+    }
+    <span class="chip mas"></span>
+  </div>
+  @if (origenes().filas.length) {
+    <p class="subtitulo">Vienen de tus competencias</p>
+    <ul class="lista">
+      @for (o of origenes().filas; track o[0]) {
+        <li class="origen">
+          <lucide-icon [img]="iconos.Check" [size]="13" [strokeWidth]="1.75" />
+          <span>{{ o[0] }}</span>
+          <i></i>
+          <small>
+            <strong>{{ o[1] }}</strong> {{ o[1] === 1 ? 'competencia' : 'competencias' }}
+          </small>
+        </li>
+      }
+      @if (origenes().resto) {
+        <li class="resto">y {{ origenes().resto }} más</li>
+      }
+    </ul>
+  }
+</div>
+
+<div class="columna">
+  @let faltan = camino().faltan.length;
+  <h3>
+    @if (faltan) {
+      Te {{ faltan === 1 ? 'falta' : 'faltan' }}
+      <b>{{ faltan }} {{ faltan === 1 ? 'competencia' : 'competencias' }}</b>
+    } @else {
+      <b>Ya tienes todas las competencias</b>
+    }
+  </h3>
+  <div class="chips" [appUnaLinea]="faltan">
+    @for (f of camino().faltan; track f) {
+      <span class="chip falta">{{ f }}</span>
+    }
+    <span class="chip mas"></span>
+  </div>
+  @if (cursos().filas.length) {
+    <p class="subtitulo">
+      {{ camino().formacion_completa ? 'Se cubren con' : 'Las principales se cubren con' }}
+    </p>
+    <ul class="lista">
+      @for (c of cursos().filas; track c.codigo) {
+        @let paso = c.codigo === primerPaso();
+        <li [class.paso]="paso" [title]="'Cubre: ' + c.cubre.join(', ')">
+          <lucide-icon [img]="iconos.GraduationCap" [size]="13" [strokeWidth]="1.75" />
+          <span>{{ nombreCurso(c.denominacion) }}</span>
+          @if (paso) {
+            <em class="empieza">Empieza aquí</em>
+          } @else {
+            <i></i>
+          }
+          <small>
+            @if (c.horas) {
+              <strong>{{ c.horas }}</strong> h
+            }
+          </small>
+        </li>
+      }
+      @if (cursos().resto) {
+        <li class="resto">y {{ cursos().resto }} más</li>
+      }
+    </ul>
+  } @else if (faltan) {
+    <p class="subtitulo">Todavía no hay cursos del SEPE que las cubran</p>
+  }
+</div>

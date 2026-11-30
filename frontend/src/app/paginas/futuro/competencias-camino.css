@@ -1,0 +1,175 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Dos columnas que comparten filas: título, chips, subtítulo y lista quedan alineados */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
+  column-gap: 56px;
+  margin: 14px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-seleccion);
+  border-bottom: 1px solid var(--color-seleccion);
+}
+.columna {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
+  min-width: 0;
+}
+h3 {
+  margin-bottom: 9px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  font-weight: 600;
+}
+h3 b {
+  color: var(--color-tinta);
+}
+.con-barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.encaje {
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--c);
+  font-size: 12px;
+}
+.encaje i {
+  display: block;
+  width: 72px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--color-seleccion);
+}
+.encaje i::after {
+  content: '';
+  display: block;
+  width: var(--p);
+  height: 100%;
+  border-radius: 9px;
+  background: var(--c);
+}
+h3 .encaje b {
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--color-fondo);
+  color: var(--color-tinta-suave);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.chip[hidden] {
+  display: none;
+}
+.chip.encoge {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip.ya lucide-icon {
+  color: var(--color-ok);
+}
+.chip.falta {
+  background: color-mix(in srgb, var(--c) 13%, #fff);
+  color: color-mix(in srgb, var(--c) 60%, var(--color-tinta));
+}
+.chip.mas {
+  padding-left: 2px;
+  background: none;
+  color: var(--color-tinta-tenue);
+}
+
+.subtitulo {
+  margin: 12px 0 6px;
+  color: var(--color-tinta-tenue);
+  font-size: 12px;
+}
+/* Lista sencilla: icono tenue, nombre y valor */
+.lista {
+  display: grid;
+  gap: 8px;
+}
+.lista li {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  color: var(--color-tinta);
+  font-size: 13px;
+}
+.lista lucide-icon {
+  color: color-mix(in srgb, var(--c) 45%, #fff);
+}
+.lista li.origen lucide-icon {
+  color: color-mix(in srgb, var(--color-ok) 50%, #fff);
+}
+.lista span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lista span::first-letter {
+  text-transform: uppercase;
+}
+.lista small {
+  color: var(--color-tinta-tenue);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.lista small strong {
+  color: var(--color-tinta-suave);
+  font-weight: 600;
+}
+.lista li.paso span {
+  font-weight: 600;
+}
+.empieza {
+  color: var(--color-tinta-tenue);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lista li.resto {
+  display: block;
+  padding-left: 23px;
+  color: var(--color-tinta-tenue);
+  font-size: 12.5px;
+}
+
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 22px;
+  }
+  .columna {
+    display: block;
+    grid-row: auto;
+  }
+}

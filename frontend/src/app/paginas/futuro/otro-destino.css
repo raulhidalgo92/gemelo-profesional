@@ -1,0 +1,144 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+  --c: #f59e0b;
+}
+.titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.titulo small {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 15%, #fff);
+  color: color-mix(in srgb, var(--c) 72%, var(--color-tinta));
+  font-size: 12px;
+  font-weight: 600;
+}
+.titulo h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ayuda {
+  margin: 6px 0 12px;
+  color: var(--color-tinta-suave);
+  font-size: 13.5px;
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  color: var(--color-tinta-tenue);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.buscador:focus-within {
+  border-color: var(--color-acento);
+  box-shadow: 0 0 0 4px rgb(91 79 245 / 13%);
+}
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-tinta);
+  font-size: 14px;
+}
+.buscador input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.resultados {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+.resultados button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background 0.15s;
+}
+.resultados button:hover {
+  background: var(--color-fondo);
+}
+.resultados button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
+}
+.nombre {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.encaje {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 110px;
+  color: var(--color-tinta-suave);
+  font-size: 12.5px;
+}
+.encaje i {
+  display: block;
+  width: 60px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--color-seleccion);
+}
+.encaje i::after {
+  content: '';
+  display: block;
+  width: var(--p);
+  height: 100%;
+  border-radius: 9px;
+  background: #332c78;
+}
+.salario {
+  width: 84px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.flecha {
+  color: #332c78;
+  transition: transform 0.2s;
+}
+.resultados button:hover .flecha {
+  transform: translateX(3px);
+}
+.vacio {
+  padding: 10px;
+  color: var(--color-tinta-tenue);
+  font-size: 13px;
+}
+@media (max-width: 560px) {
+  .salario {
+    display: none;
+  }
+}

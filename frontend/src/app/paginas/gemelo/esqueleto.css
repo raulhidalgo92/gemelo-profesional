@@ -1,0 +1,38 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+}
+.banner {
+  height: 130px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+}
+.alto {
+  min-height: 312px;
+}
+.acceso + .acceso {
+  border-top: 1px solid var(--color-borde);
+}
+@media (min-width: 1280px) {
+  .acceso + .acceso {
+    border-top: 0;
+    border-left: 1px solid var(--color-borde);
+  }
+}
+/* Puntos de la trayectoria unidos por una línea fina */
+.linea-tiempo {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+.linea-tiempo::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-hueso);
+}

@@ -1,0 +1,166 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* La tarjeta mide siempre lo mismo en escritorio: cambiar de camino no mueve la página */
+:host {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 901px) {
+  :host {
+    min-height: 372px;
+  }
+  .fila3 {
+    margin-top: auto;
+  }
+}
+
+.fila1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.titulo h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* Etiqueta del camino: píldora suave del color de su rama */
+.titulo small {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 15%, #fff);
+  color: color-mix(in srgb, var(--c) 72%, var(--color-tinta));
+  font-size: 12px;
+  font-weight: 600;
+}
+.con-cambiar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Lápiz: botón redondo discreto, como el del avatar en Mi cuenta */
+.cambiar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-tinta-suave);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.cambiar:hover {
+  border-color: rgb(23 23 28 / 22%);
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}
+
+/* Cifras con su explicación en «ⓘ» */
+.cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+}
+.cifras dt {
+  color: var(--color-tinta-tenue);
+  font-size: 11.5px;
+}
+.cifras b {
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.valor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Diferencia con el salario de hoy: una píldora pequeña y tenue */
+.valor em {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  margin-top: 2px;
+  padding: 0 6px 0 5px;
+  border-radius: 99px;
+  background: #ecf8f1;
+  color: #18794e;
+  font-size: 11.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.valor em.baja {
+  background: #fdeeed;
+  color: #b42318;
+}
+
+.fila3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fila3 p {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fila3 p b {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+/* Acción como en «Mi gemelo»: texto índigo con una flecha que avanza */
+.accion {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  color: #332c78;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.accion .flecha {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.accion:hover .flecha {
+  transform: translateX(4px);
+}
+.accion:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(51 44 120 / 20%);
+}
+.accion:disabled {
+  opacity: 0.6;
+}
+.accion.hecho {
+  color: var(--color-ok);
+}
+
+@media (max-width: 760px) {
+  .cifras {
+    gap: 16px;
+  }
+}

@@ -11,9 +11,10 @@ from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import aliased
 
 from app.api.deps import IA, SesionDB, UsuarioActual
-from app.servicios import cv
+from app.servicios import cv, futuro
+from app.servicios.futuro import titulo_corto
 from gemelo_core.ia import ErrorIA
-from gemelo_core.modelos import Competencia, Evidencia, Gemelo, GemeloCompetencia
+from gemelo_core.modelos import Competencia, Evidencia, Gemelo, GemeloCompetencia, Ocupacion
 from gemelo_core.trayectoria import PerfilCv
 
 router = APIRouter()
@@ -157,10 +158,24 @@ def aplicar_cv(
     return _competencias(s, usuario.id)
 
 
+class DestinoResumen(BaseModel):
+    """Puesto elegido en «Mi futuro», con lo que el panel necesita para orientar al usuario."""
+
+    titulo: str
+    # Ofertas abiertas de su familia profesional
+    ofertas: int
+    # Cursos del SEPE que cubren lo que falta y sus horas
+    cursos: int
+    horas_formacion: int
+    # Competencias del puesto que todavía faltan (lo que conviene practicar)
+    faltan: int
+
+
 class GemeloSalida(BaseModel):
     # Sin perfil: todavía no ha subido un CV con el que extraer la trayectoria
     perfil: PerfilCv | None
     actualizado_en: datetime | None
+    destino: DestinoResumen | None = None
 
 
 @router.get("")
@@ -169,7 +184,21 @@ def gemelo(usuario: UsuarioActual, s: SesionDB) -> GemeloSalida:
     if g is None or g.trayectoria is None:
         return GemeloSalida(perfil=None, actualizado_en=None)
     perfil = PerfilCv.model_validate({**g.trayectoria, "nivel_ingles": g.nivel_ingles})
-    return GemeloSalida(perfil=perfil, actualizado_en=g.actualizado_en)
+    return GemeloSalida(perfil=perfil, actualizado_en=g.actualizado_en, destino=_destino(s, g))
+
+
+def _destino(s: SesionDB, g: Gemelo) -> DestinoResumen | None:
+    ocupacion = s.get(Ocupacion, g.destino_uri) if g.destino_uri else None
+    if ocupacion is None:
+        return None
+    d = futuro.detalle(s, g.id, ocupacion)
+    return DestinoResumen(
+        titulo=titulo_corto(ocupacion.titulo),
+        ofertas=d.ofertas,
+        cursos=len(d.cursos),
+        horas_formacion=sum(c.horas or 0 for c in d.cursos),
+        faltan=len(d.faltan),
+    )
 
 
 @router.get("/competencias")

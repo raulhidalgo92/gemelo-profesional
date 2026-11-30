@@ -44,13 +44,13 @@
 - `estadistica_salarial`, `correspondencia_cno_isco`: salarios agregados del INE por ocupación CNO-11 y su enlace con ISCO-08 (y, por tanto, con ESCO).
 
 **Formación**
-- `especialidad_formativa`, `especialidad_ocupacion`, `itinerario_formativo`: catálogo oficial del SEPE y sus ocupaciones relacionadas (CNO-11), que lo enlazan con ESCO.
+- `especialidad_formativa`, `especialidad_ocupacion`, `itinerario_formativo`: catálogo oficial del SEPE y sus ocupaciones relacionadas (CNO-11), que lo enlazan con ESCO. Cada especialidad tiene un vector semántico de su denominación para enlazarla con las competencias que faltan.
 - `curso`: cursos programados por los servicios públicos de empleo (fecha, lugar y modalidad).
 
 **Usuario**
 - `usuario`: cuenta, consentimiento RGPD (fecha y versión), activación del correo y fin del asistente de bienvenida.
 - `codigo_verificacion`: código y enlace de activación pendientes (solo su HMAC). `sesion_usuario`: sesiones abiertas (solo el HMAC del token de la cookie). Ver [decisión 0004](decisiones/0004-registro-y-sesiones.md).
-- `gemelo`: gemelo profesional (ocupación actual, nivel de inglés, trayectoria seudonimizada).
+- `gemelo`: gemelo profesional (nivel de inglés, trayectoria seudonimizada, ocupaciones ESCO del puesto actual y del anterior, y el destino elegido en «Mi futuro»; ver [decisión 0006](decisiones/0006-mi-futuro.md)).
 - `gemelo_competencia`: nivel **declarado** y **demostrado** de cada competencia.
 - `evidencia`: qué respalda cada nivel (fragmento de CV, respuesta de entrevista, test).
 - `entrevista`: transcripción de las entrevistas simuladas (sin audio).

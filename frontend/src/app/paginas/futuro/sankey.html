@@ -1,0 +1,312 @@
+<!-- Escritorio: la trayectoria en el tiempo y los caminos que se abren en «Hoy» -->
+<div class="sankey">
+  <svg [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" aria-hidden="true">
+    <defs>
+      @for (r of ramas(); track r.tipo) {
+        <linearGradient
+          [attr.id]="'futuro-' + r.tipo"
+          gradientUnits="userSpaceOnUse"
+          [attr.x1]="xh"
+          y1="0"
+          [attr.x2]="xd"
+          y2="0"
+        >
+          <stop offset="0" [attr.stop-color]="r.color" stop-opacity=".35" />
+          <stop offset=".55" [attr.stop-color]="r.color" stop-opacity=".75" />
+          <stop offset="1" [attr.stop-color]="r.color" />
+        </linearGradient>
+      }
+    </defs>
+
+    <line
+      [attr.x1]="xh"
+      y1="14"
+      [attr.x2]="xh"
+      y2="238"
+      [attr.stroke]="indigo"
+      stroke-opacity=".25"
+      stroke-width="1.5"
+      stroke-dasharray="3 5"
+    />
+
+    @for (t of tramos(); track $index) {
+      <path
+        class="cinta"
+        [attr.data-retraso]="llegaA(t.x1)"
+        [attr.data-dur]="(t.x2 - t.x1) / velocidad"
+        [attr.d]="'M' + (t.x1 + 1) + ' ' + y + ' H' + (t.x2 - 1)"
+        [attr.stroke]="t.actual ? indigo : grisTramo($index)"
+        stroke-width="9"
+        [attr.stroke-linecap]="$first ? 'round' : 'butt'"
+      />
+    }
+    @for (t of tramos(); track $index) {
+      @if (t.hueco !== null) {
+        <!-- Un tiempo entre dos puestos -->
+        <path
+          [attr.data-aparece]="llegaA(t.hueco)"
+          [attr.data-dur-aparece]="(t.x1 - t.hueco) / velocidad"
+          [attr.d]="'M' + (t.hueco + 6) + ' ' + y + ' H' + (t.x1 - 6)"
+          stroke="#cfcfd8"
+          stroke-width="2"
+          stroke-dasharray="2 4"
+          stroke-linecap="round"
+        />
+      }
+    }
+    @for (t of tramos(); track $index) {
+      @if (!$first) {
+        <circle
+          [attr.data-aparece]="llegaA(t.x1)"
+          [attr.cx]="t.x1"
+          [attr.cy]="y"
+          r="5"
+          fill="#fff"
+          [attr.stroke]="t.actual ? indigo : '#b9b9c4'"
+          stroke-width="2"
+        />
+      }
+    }
+
+    <!-- La rama abierta va por detrás: su interior blanco no tapa el arranque de las demás -->
+    @for (r of ramasDibujo(); track r.tipo) {
+      @let on = r.tipo === elegido();
+      <g class="zona" (click)="elegir(r.tipo)">
+        <path [attr.d]="r.d" stroke="transparent" stroke-width="36" fill="none" />
+        @if (r.abierta) {
+          <!-- El tubo hueco también se dibuja de principio a fin, descubierto por una máscara -->
+          <mask
+            id="futuro-trazo-abierta"
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            [attr.width]="ancho"
+            [attr.height]="alto"
+          >
+            <path
+              [attr.data-retraso]="llegaA(xh)"
+              [attr.data-dur]="r.duracion"
+              [attr.d]="r.d"
+              stroke="#fff"
+              [attr.stroke-width]="grosor + 6"
+              stroke-linecap="round"
+              fill="none"
+            />
+          </mask>
+          <g mask="url(#futuro-trazo-abierta)">
+            <path
+              [attr.d]="r.d"
+              stroke="#c6c6d0"
+              [attr.stroke-width]="grosor"
+              stroke-dasharray="5 5"
+              fill="none"
+            />
+            <path [attr.d]="r.d" stroke="#fff" [attr.stroke-width]="grosor - 3" fill="none" />
+          </g>
+          @if (on) {
+            <!-- Seleccionada: el tubo en su color se descubre a lo largo del camino -->
+            <mask
+              id="futuro-mascara"
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              [attr.width]="ancho"
+              [attr.height]="alto"
+            >
+              <path
+                class="relleno"
+                [attr.d]="r.d"
+                stroke="#fff"
+                [attr.stroke-width]="grosor + 6"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </mask>
+            <g mask="url(#futuro-mascara)">
+              <path
+                [attr.d]="r.d"
+                [attr.stroke]="r.color"
+                [attr.stroke-width]="grosor"
+                stroke-dasharray="5 5"
+                fill="none"
+              />
+              <path
+                [attr.d]="r.d"
+                [style.stroke]="'color-mix(in srgb,' + r.color + ' 16%,#fff)'"
+                [attr.stroke-width]="grosor - 3"
+                fill="none"
+              />
+            </g>
+          }
+        } @else {
+          <g [attr.data-retraso]="llegaA(xh)" [attr.data-dur]="r.duracion">
+            <path
+              class="cinta"
+              [attr.d]="r.d"
+              [attr.stroke]="'url(#futuro-' + r.tipo + ')'"
+              [attr.stroke-width]="grosor"
+              stroke-linecap="round"
+              [attr.opacity]="apagado"
+            />
+            @if (on) {
+              <path
+                class="cinta relleno"
+                [attr.d]="r.d"
+                [attr.stroke]="'url(#futuro-' + r.tipo + ')'"
+                [attr.stroke-width]="grosor"
+                stroke-linecap="round"
+              />
+            }
+          </g>
+        }
+        @if (on) {
+          <circle
+            [attr.data-aparece]="r.llegada"
+            [class.nodo-llega]="llegando()"
+            [attr.cx]="xd"
+            [attr.cy]="r.y"
+            r="14"
+            [attr.fill]="r.color"
+            opacity=".13"
+          />
+        }
+        @if (r.abierta) {
+          <g [attr.data-aparece]="r.llegada" [class.nodo-llega]="on && llegando()">
+            <circle
+              [attr.cx]="xd"
+              [attr.cy]="r.y"
+              r="7"
+              fill="#fff"
+              [attr.stroke]="on ? r.color : '#c6c6d0'"
+              stroke-width="2.5"
+            />
+            <path
+              [attr.d]="'M' + (xd - 3) + ' ' + r.y + ' h6 M' + xd + ' ' + (r.y - 3) + ' v6'"
+              [attr.stroke]="on ? r.color : '#8a8a96'"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </g>
+        } @else {
+          <circle
+            [attr.data-aparece]="r.llegada"
+            [class.nodo-llega]="on && llegando()"
+            [attr.cx]="xd"
+            [attr.cy]="r.y"
+            r="7"
+            [attr.fill]="on ? r.color : '#fff'"
+            stroke-width="2.5"
+            [style.stroke]="on ? r.color : 'color-mix(in srgb,' + r.color + ' 45%,#fff)'"
+          />
+        }
+      </g>
+    }
+
+    <g [attr.data-aparece]="llegaA(xh)">
+      <circle [attr.cx]="xh" [attr.cy]="y" r="15" fill="#f1efff" />
+      <circle [attr.cx]="xh" [attr.cy]="y" r="8" [attr.fill]="indigo" />
+    </g>
+  </svg>
+
+  <span class="hoy" [style.left]="pct(xh, ancho)" [style.top]="pct(14, alto)">{{ hoyTexto }}</span>
+
+  @for (t of tramos(); track $index) {
+    <div
+      [attr.data-aparece]="llegaA(t.x1)"
+      class="tramo"
+      [class.actual]="t.actual"
+      [class]="t.alineacion + (t.arriba ? ' arriba' : ' abajo')"
+      [style.left]="pct(t.xEtiqueta, ancho)"
+      [style.top]="pct(t.arriba ? y - 16 : y + 16, alto)"
+    >
+      <small>{{ t.fechas }}</small>
+      <b>{{ t.puesto }}</b>
+    </div>
+  }
+  <span class="proximos" [style.top]="pct(236, alto)">próximos años →</span>
+
+  @for (r of ramas(); track r.tipo) {
+    @let on = r.tipo === elegido();
+    <button
+      type="button"
+      [attr.data-aparece]="r.llegada"
+      class="destino"
+      [class.apagado]="!on"
+      [class.abierta]="r.abierta"
+      [style.top]="pct(r.y, alto)"
+      [style.--c]="r.abierta && !on ? '#8a8a96' : r.color"
+      [attr.aria-pressed]="on"
+      (click)="elegir(r.tipo)"
+    >
+      <b [attr.title]="r.titulo">{{ r.titulo }}</b>
+      <span>
+        @if (r.encaje !== null) {
+          <strong>{{ r.encaje }} %</strong> ·
+        }
+        {{ r.detalle }}
+      </span>
+    </button>
+  }
+</div>
+
+<!-- Móvil: las etapas en lista, las ramas debajo y los destinos como botones -->
+<div class="movil">
+  <ul class="etapas">
+    @for (t of tramos(); track $index) {
+      <li [class.actual]="t.actual">
+        <small>{{ t.fechas }}</small>
+        <b>{{ t.puesto }}</b>
+      </li>
+    }
+  </ul>
+  <div class="ramas-movil">
+    <svg viewBox="0 0 360 170" aria-hidden="true">
+      @for (r of ramas(); track r.tipo) {
+        @let on = r.tipo === elegido();
+        @if (r.abierta) {
+          <path
+            [attr.d]="r.dMovil"
+            [attr.stroke]="on ? r.color : '#c6c6d0'"
+            stroke-width="2"
+            stroke-dasharray="3 5"
+            fill="none"
+          />
+        } @else {
+          <path
+            class="cinta"
+            [attr.d]="r.dMovil"
+            [attr.stroke]="r.color"
+            stroke-width="6"
+            stroke-linecap="round"
+            [attr.opacity]="on ? 1 : apagado"
+          />
+        }
+        <circle
+          cx="330"
+          [attr.cy]="r.yMovil"
+          r="5"
+          [attr.fill]="on && !r.abierta ? r.color : '#fff'"
+          [attr.stroke]="r.abierta && !on ? '#c6c6d0' : r.color"
+          stroke-width="2"
+        />
+      }
+      <circle cx="30" cy="85" r="13" fill="#f1efff" />
+      <circle cx="30" cy="85" r="7" [attr.fill]="indigo" />
+    </svg>
+  </div>
+  <div class="destinos-movil">
+    @for (r of ramas(); track r.tipo) {
+      <button
+        type="button"
+        [class.on]="r.tipo === elegido()"
+        [style.--c]="r.color"
+        [attr.aria-pressed]="r.tipo === elegido()"
+        (click)="elegir(r.tipo)"
+      >
+        <i></i>
+        <b>{{ r.titulo }}</b>
+        <strong>{{ r.encaje !== null ? r.encaje + ' %' : '+' }}</strong>
+      </button>
+    }
+  </div>
+</div>
