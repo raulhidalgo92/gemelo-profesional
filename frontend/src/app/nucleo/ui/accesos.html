@@ -1,0 +1,25 @@
+<section class="tarjeta grid p-0! xl:grid-cols-3" aria-label="Accesos">
+  @for (a of accesos(); track a.titulo) {
+    <ng-template #contenido>
+      <span
+        class="icono-acceso grid size-[42px] shrink-0 place-items-center rounded-xl bg-fondo text-tinta-tenue"
+      >
+        <lucide-icon [img]="a.icono" [size]="19" [strokeWidth]="1.75" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <b class="block text-[14.5px] leading-snug font-semibold">{{ a.titulo }}</b>
+        <small class="block truncate text-[13px] text-tinta-tenue">{{ a.detalle }}</small>
+      </span>
+    </ng-template>
+    @if (destino()) {
+      <a [routerLink]="a.ruta" class="acceso abierto flex items-center gap-[13px] px-5 py-[18px]">
+        <ng-container *ngTemplateOutlet="contenido" />
+        <lucide-icon class="ir shrink-0 text-tinta-tenue" [img]="flecha" [size]="16" />
+      </a>
+    } @else {
+      <div class="acceso flex items-center gap-[13px] px-5 py-[18px]">
+        <ng-container *ngTemplateOutlet="contenido" />
+      </div>
+    }
+  }
+</section>

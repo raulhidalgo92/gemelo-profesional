@@ -20,6 +20,7 @@
   --color-acento-suave: #f1efff;
   --color-ok: #12a150;
   --color-error: #d92d20;
+  --color-hueso: #f0f0f4;
 
   --radius-xl: 0.875rem;
   --shadow-suave: 0 1px 2px rgb(23 23 28 / 4%), 0 8px 24px -12px rgb(23 23 28 / 12%);
@@ -104,19 +105,18 @@
   .pagina-estrecha {
     @apply mx-auto max-w-[720px];
   }
-  /* Apartados sin tarjetas: título arriba y contenido debajo. Entre apartados solo hay espacio;
-     las líneas finas separan los elementos de un mismo apartado */
-  .apartado {
-    @apply mt-12;
-  }
   .apartado-titulo {
     @apply text-[17px] leading-snug font-semibold tracking-tight;
   }
-  .apartado-ayuda {
-    @apply mt-0.5 text-[13.5px] leading-relaxed text-tinta-suave;
+  /* Hoja: una tarjeta con apartados separados por líneas finas (Mi cuenta, Privacidad) */
+  .hoja {
+    @apply rounded-[20px] border border-borde bg-superficie px-5 py-1.5 sm:px-8;
   }
-  .apartado-contenido {
-    @apply mt-4;
+  .hoja > section {
+    @apply py-[26px];
+  }
+  .hoja > section + section {
+    @apply border-t border-seleccion;
   }
 
   /* Texto corrido dentro de una tarjeta */
@@ -232,78 +232,38 @@
     }
   }
 
-  /* Botón pequeño de las filas de ajustes (Mi cuenta) */
-  .boton-fila {
-    display: inline-flex;
+  /* Botón de icono junto a un campo: guardar (✓), cancelar (×) o editar */
+  .boton-mini {
+    display: grid;
     flex: none;
-    align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 13px;
-    border: 1px solid var(--color-borde);
-    border-radius: 10px;
-    background: var(--color-superficie);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    color: var(--color-tinta-tenue);
     transition:
-      background 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      opacity 0.2s ease,
-      transform 0.12s ease;
+      background 0.2s,
+      color 0.2s,
+      opacity 0.2s;
   }
-  .boton-fila:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .boton-fila:active:not(:disabled) {
-      transform: none;
-    }
-  }
-  /* El botón que abre un formulario se queda «pulsado» mientras está abierto */
-  .boton-fila[aria-expanded='true'] {
-    border-color: var(--color-seleccion);
-    background: var(--color-seleccion);
-  }
-  .boton-fila:hover:not(:disabled) {
-    border-color: rgb(23 23 28 / 20%);
+  .boton-mini:hover:not(:disabled) {
     background: var(--color-fondo);
+    color: var(--color-tinta);
   }
-  .boton-fila:focus-visible {
+  .boton-mini.confirmar {
+    color: var(--color-acento);
+  }
+  .boton-mini.confirmar:hover:not(:disabled) {
+    background: var(--color-acento-suave);
+    color: #332c78;
+  }
+  .boton-mini:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
+    box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
   }
-  .boton-fila:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  .boton-fila.oscuro {
-    border-color: var(--color-tinta);
-    background: var(--color-tinta);
-    color: #fff;
-  }
-  .boton-fila.oscuro:hover:not(:disabled) {
-    background: #2a2a33;
-  }
-  /* Eliminar: neutro, solo el texto en rojo */
-  .boton-fila.peligro {
-    color: #b42318;
-  }
-  .boton-fila.peligro:hover {
-    border-color: #f6d2cd;
-    background: #fef6f5;
-    color: #b42318;
-  }
-  .boton-fila.rojo {
-    border-color: #fecdca;
-    background: #fef3f2;
-    color: #b42318;
-  }
-  .boton-fila.rojo:hover:not(:disabled) {
-    border-color: #b42318;
-    background: #b42318;
-    color: #fff;
+  .boton-mini:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
 
   /* Aviso flotante abajo, centrado sobre el contenido (a la derecha del menú en escritorio) */
@@ -359,6 +319,66 @@
   }
 
   /* Compatibilidad con las páginas existentes */
+  /* Banner en tinta con un halo de acento (Mi gemelo, Mi futuro) */
+  .banner-tinta {
+    @apply relative block overflow-hidden rounded-[18px] bg-tinta px-5 py-5 text-white sm:px-7 sm:py-6;
+  }
+  .banner-tinta::before {
+    content: '';
+    position: absolute;
+    top: -330px;
+    left: -180px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: rgb(91 79 245 / 40%);
+    filter: blur(55px);
+  }
+  .banner-tinta > * {
+    position: relative;
+  }
+  .banner-rotulo {
+    @apply block text-xs font-semibold tracking-[0.06em] text-[#c9c4ff] uppercase;
+  }
+  .banner-titulo {
+    @apply mt-1 text-xl leading-tight font-semibold tracking-tight sm:text-2xl;
+  }
+
+  /* Siluetas de carga: la forma de la pantalla en gris mientras llegan los datos, para que
+     nada salte al cargar. Un solo brillo recorre todas las piezas a la vez: comparten la
+     misma referencia (fixed) y el reflejo pasa por ellas juntas, no cada una por su cuenta */
+  .hueso {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(100deg, var(--color-hueso) 30%, #f8f8fb 50%, var(--color-hueso) 70%)
+      fixed;
+    background-size: 200vw 100%;
+    animation: brillo 1.6s ease-in-out infinite;
+  }
+  @keyframes brillo {
+    from {
+      background-position: 100vw 0;
+    }
+    to {
+      background-position: -100vw 0;
+    }
+  }
+  /* El contenido sustituye a las siluetas con un fundido */
+  .fundido {
+    animation: fundido 0.45s ease-out;
+  }
+  @keyframes fundido {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hueso,
+    .fundido {
+      animation: none;
+    }
+  }
+
   .tarjeta {
     @apply rounded-2xl border border-borde bg-superficie p-6 shadow-suave;
   }

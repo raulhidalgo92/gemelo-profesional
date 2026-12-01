@@ -1,0 +1,50 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+}
+
+.lienzo {
+  position: relative;
+  aspect-ratio: 1000 / 250;
+}
+.lienzo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.linea {
+  fill: none;
+  stroke: var(--color-hueso);
+  stroke-linecap: round;
+}
+.punto {
+  fill: var(--color-hueso);
+}
+.rotulo {
+  position: absolute;
+  left: 82.7%;
+  right: 4%;
+  display: grid;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+.lienzo > .hueso {
+  position: absolute;
+}
+
+/* Como el banner del camino */
+.banner-hueso {
+  display: block;
+  height: 180px;
+  margin-top: 16px;
+  border-radius: 18px;
+}
+
+@media (max-width: 760px) {
+  .rotulo {
+    left: 78%;
+  }
+}

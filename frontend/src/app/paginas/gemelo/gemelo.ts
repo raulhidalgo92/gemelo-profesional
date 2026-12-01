@@ -1,27 +1,26 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   ArrowRight,
   Award,
   BadgeCheck,
-  Briefcase,
+  Check,
   FileUp,
   Flag,
-  GraduationCap,
   LucideAngularModule,
   MessageCircle,
-  Mic,
   Mountain,
   Sparkles,
 } from 'lucide-angular';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, map, of, timer } from 'rxjs';
 
 import { GemeloService } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
+import { Accesos } from '../../nucleo/ui/accesos';
 import { Avatar } from '../../nucleo/ui/avatar';
 import {
   aniosExperiencia,
@@ -34,8 +33,12 @@ import {
   tareas,
 } from './panel';
 import { ActualizarCv, CvAplicado } from './actualizar-cv';
+import { EsqueletoGemelo } from './esqueleto';
 import { TodasCompetencias } from './todas';
 import { Trayectoria } from './trayectoria';
+
+/** Tiempo mínimo de las siluetas de carga (ms): a este panel se vuelve a menudo */
+const MIN_ESQUELETO = 300;
 
 const ICONOS_LOGRO = {
   creado: Sparkles,
@@ -50,8 +53,10 @@ const ICONOS_LOGRO = {
 @Component({
   selector: 'app-gemelo',
   imports: [
+    Accesos,
     ActualizarCv,
     Avatar,
+    EsqueletoGemelo,
     LucideAngularModule,
     NgTemplateOutlet,
     RouterLink,
@@ -65,21 +70,29 @@ export class GemeloPagina {
   private readonly sesion = inject(SesionService);
   private readonly gemelo = inject(GemeloService);
 
-  protected readonly iconos = { ArrowRight, FileUp };
+  protected readonly iconos = { ArrowRight, Check, FileUp };
   protected readonly iconosLogro = ICONOS_LOGRO;
-  protected readonly accesos = [
-    { titulo: 'Ofertas para ti', icono: Briefcase },
-    { titulo: 'Formaciones clave', icono: GraduationCap },
-    { titulo: 'Entrevistas por practicar', icono: Mic },
-  ];
 
   /** undefined: cargando · null: error */
   protected readonly datos = toSignal(
-    forkJoin({ resumen: this.gemelo.resumen(), competencias: this.gemelo.competencias() }).pipe(
-      catchError(() => of(null)),
-    ),
+    forkJoin({
+      datos: forkJoin({
+        resumen: this.gemelo.resumen(),
+        competencias: this.gemelo.competencias(),
+      }).pipe(catchError(() => of(null))),
+      // Las siluetas se ven un mínimo para que no parpadeen si la respuesta es inmediata
+      espera: timer(MIN_ESQUELETO),
+    }).pipe(map(({ datos }) => datos)),
     { initialValue: undefined },
   );
+
+  /** Aviso que deja otra pantalla al traer aquí (por ejemplo, «Contraseña cambiada») */
+  protected readonly aviso = signal<string>(history.state?.aviso ?? '');
+
+  constructor() {
+    const reloj = setTimeout(() => this.aviso.set(''), 3500);
+    inject(DestroyRef).onDestroy(() => clearTimeout(reloj));
+  }
 
   private readonly hoy = new Date();
   protected readonly nombre = computed(() => this.sesion.usuario()?.nombre ?? '');
@@ -88,6 +101,7 @@ export class GemeloPagina {
   protected readonly perfil = linkedSignal(() => this.datos()?.resumen.perfil ?? null);
   private readonly actualizadoEn = linkedSignal(() => this.datos()?.resumen.actualizado_en);
   protected readonly competencias = linkedSignal(() => this.datos()?.competencias ?? []);
+  protected readonly destino = computed(() => this.datos()?.resumen.destino ?? null);
 
   /** Puesto · años de experiencia · inglés */
   protected readonly datosPerfil = computed(() => {
@@ -115,7 +129,7 @@ export class GemeloPagina {
     // El gemelo está creado cuando hay un CV analizado, que siempre deja su trayectoria
     // (las competencias solas pueden venir de añadirlas a mano o de un CV antiguo)
     conCv: !!this.perfil(),
-    conDestino: false, // el destino llega en la siguiente fase
+    conDestino: !!this.destino(),
     demostradas: this.demostradas(),
     entrevistas: 0,
   }));

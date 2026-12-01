@@ -1,0 +1,22 @@
+<section class="tarjeta px-7! py-5!">
+  <div class="lienzo">
+    <svg viewBox="0 0 1000 250" aria-hidden="true">
+      <path [attr.d]="'M30 ' + y + ' H' + xh" class="linea" stroke-width="9" />
+      @for (r of ramas; track r.y) {
+        <path [attr.d]="r.d" class="linea" stroke-width="11" />
+      }
+      <circle [attr.cx]="xh" [attr.cy]="y" r="9" class="punto" />
+    </svg>
+    <i class="hueso" style="left: 3.5%; top: 34%; width: 13%; height: 14px"></i>
+    <i class="hueso" style="left: 38%; top: 58%; width: 13%; height: 14px"></i>
+    <i class="hueso" style="left: 36%; top: 34%; width: 16%; height: 14px"></i>
+    @for (r of ramas; track r.y) {
+      <span class="rotulo" [style.top.%]="(r.y / 250) * 100">
+        <i class="hueso" style="width: 70%; height: 13px"></i>
+        <i class="hueso" style="width: 45%; height: 10px"></i>
+      </span>
+    }
+  </div>
+</section>
+
+<div class="hueso banner-hueso"></div>

@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CompetenciaGemelo, GemeloService, ResumenGemelo } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
@@ -43,14 +44,45 @@ function crear(resumen: ResumenGemelo, competencias: CompetenciaGemelo[]): HTMLE
       },
     ],
   });
+  // El panel muestra las siluetas un mínimo de tiempo: se adelanta el reloj
+  vi.useFakeTimers();
   const fixture = TestBed.createComponent(GemeloPagina);
+  fixture.detectChanges();
+  vi.advanceTimersByTime(300);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
 
 describe('GemeloPagina', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('mientras carga muestra las siluetas del panel', () => {
+    TestBed.configureTestingModule({
+      imports: [GemeloPagina],
+      providers: [
+        provideRouter([]),
+        { provide: SesionService, useValue: { usuario: signal({ nombre: 'Laura' }) } },
+        {
+          provide: GemeloService,
+          useValue: {
+            resumen: () => of({ perfil: null, actualizado_en: null, destino: null }),
+            competencias: () => of([]),
+          },
+        },
+      ],
+    });
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(GemeloPagina);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-esqueleto-gemelo')).not.toBeNull();
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+    expect(el.querySelector('app-esqueleto-gemelo')).toBeNull();
+  });
+
   it('resume el perfil, la trayectoria y las competencias por alcance', () => {
-    const el = crear({ perfil: PERFIL, actualizado_en: new Date().toISOString() }, [
+    const el = crear({ perfil: PERFIL, actualizado_en: new Date().toISOString(), destino: null }, [
       competencia('inglés', 'transversal', true),
       competencia('contabilidad', 'sector-specific'),
       competencia('facturación', 'sector-specific'),
@@ -71,15 +103,40 @@ describe('GemeloPagina', () => {
   });
 
   it('con competencias pero sin trayectoria, el gemelo aún no está creado', () => {
-    const el = crear({ perfil: null, actualizado_en: null }, [
+    const el = crear({ perfil: null, actualizado_en: null, destino: null }, [
       competencia('inglés', 'transversal'),
     ]);
     expect(el.textContent!.replace(/\s+/g, '')).toContain('SiguientetareaSubetuCV');
     expect(el.querySelectorAll('.logro.conseguido')).toHaveLength(0);
   });
 
+  it('con destino, los accesos se abren y hablan de ese puesto', () => {
+    const destino = {
+      titulo: 'Analista contable',
+      ofertas: 337,
+      cursos: 1,
+      horas_formacion: 25,
+      faltan: 2,
+    };
+    const el = crear({ perfil: PERFIL, actualizado_en: null, destino }, []);
+    const texto = el.textContent!.replace(/\s+/g, ' ');
+
+    expect(el.querySelector('a.destino b')?.textContent).toContain('Analista contable');
+    const accesos = [...el.querySelectorAll<HTMLAnchorElement>('a.acceso')];
+    expect(accesos.map((a) => a.getAttribute('href'))).toEqual([
+      '/empleo',
+      '/formacion',
+      '/entrenador',
+    ]);
+    expect(texto).toContain('337 ofertas abiertas');
+    expect(texto).toContain('1 curso del SEPE · 25 h');
+    expect(texto).toContain('Para Analista contable');
+    expect(texto).not.toContain('Las verás al elegir tu destino');
+    expect(el.textContent!.replace(/\s+/g, '')).not.toContain('SiguientetareaEligetudestino');
+  });
+
   it('sin CV invita a subirlo', () => {
-    const el = crear({ perfil: null, actualizado_en: null }, []);
+    const el = crear({ perfil: null, actualizado_en: null, destino: null }, []);
     expect(el.querySelector('app-trayectoria')!.textContent).toContain('Subir CV');
     expect(el.textContent!.replace(/\s+/g, '')).toContain('SiguientetareaSubetuCV');
     expect(el.querySelectorAll('.logro.conseguido')).toHaveLength(0);

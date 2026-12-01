@@ -1,10 +1,12 @@
 # Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 # SPDX-License-Identifier: Apache-2.0
-"""Vectores semánticos (embeddings) de las competencias y ocupaciones ESCO.
+"""Vectores semánticos (embeddings) de las competencias y ocupaciones ESCO y de las
+especialidades formativas del SEPE.
 
 Permiten buscar por significado y no solo por texto: es lo que hace posible
-relacionar «Angular» con «desarrollar interfaces de usuario». Solo se calculan
-los conceptos que todavía no tienen vector, así que la orden se puede relanzar.
+relacionar «Angular» con «desarrollar interfaces de usuario», o la competencia
+«estadística» con el curso «Aplicación SPSS y análisis estadístico». Solo se calculan
+los elementos que todavía no tienen vector, así que la orden se puede relanzar.
 """
 
 import logging
@@ -15,7 +17,7 @@ from sqlalchemy import select, update
 
 from gemelo_core.db import sesion
 from gemelo_core.ia import TAREA_DOCUMENTO, ClienteIA, ErrorIA, cliente_ia
-from gemelo_core.modelos import Competencia, Ocupacion
+from gemelo_core.modelos import Competencia, EspecialidadFormativa, Ocupacion
 from ingesta.fuentes._util import lotes
 
 log = logging.getLogger(__name__)
@@ -34,6 +36,16 @@ def texto_concepto(titulo: str, alternativos: str | None, descripcion: str | Non
             partes.append("También: " + ", ".join(sinonimos) + ".")
     if descripcion:
         partes.append(descripcion.strip())
+    return "\n".join(partes)[:MAX_CARACTERES]
+
+
+def texto_especialidad(denominacion: str, familia: str | None, area: str | None) -> str:
+    """Texto que representa una especialidad: su denominación y dónde se encuadra.
+    El catálogo escribe las denominaciones en mayúsculas; se pasan a minúsculas."""
+    partes = [denominacion.strip().capitalize()]
+    encuadre = [x.strip().lower() for x in (familia, area) if x and x.strip()]
+    if encuadre:
+        partes.append("Formación de " + " · ".join(encuadre) + ".")
     return "\n".join(partes)[:MAX_CARACTERES]
 
 
@@ -67,23 +79,31 @@ def vectorizar(cliente: ClienteIA, textos: list[str]) -> list[list[float]]:
         )
 
 
-def _procesar(modelo, cliente: ClienteIA, limite: int | None) -> int:
+# Qué vectorizar de cada tabla: su clave, las columnas del texto y cómo se compone
+FUENTES = [
+    (Competencia, "uri", ("titulo", "titulos_alternativos", "descripcion"), texto_concepto),
+    (Ocupacion, "uri", ("titulo", "titulos_alternativos", "descripcion"), texto_concepto),
+    (EspecialidadFormativa, "codigo", ("denominacion", "familia", "area"), texto_especialidad),
+]
+
+
+def _procesar(modelo, clave: str, columnas, componer, cliente: ClienteIA, limite: int | None):
     with sesion() as s:
-        consulta = select(
-            modelo.uri, modelo.titulo, modelo.titulos_alternativos, modelo.descripcion
-        ).where(modelo.embedding.is_(None))
+        consulta = select(getattr(modelo, clave), *(getattr(modelo, c) for c in columnas)).where(
+            modelo.embedding.is_(None)
+        )
         if limite:
             consulta = consulta.limit(limite)
         pendientes = s.execute(consulta).all()
 
-    log.info("%s: %d conceptos sin vector", modelo.__tablename__, len(pendientes))
+    log.info("%s: %d elementos sin vector", modelo.__tablename__, len(pendientes))
     hechos = 0
     for lote in lotes(pendientes, TAM_LOTE):
-        vectores = vectorizar(cliente, [texto_concepto(f[1], f[2], f[3]) for f in lote])
+        vectores = vectorizar(cliente, [componer(*f[1:]) for f in lote])
         with sesion() as s:
             s.execute(
                 update(modelo),
-                [{"uri": f[0], "embedding": v} for f, v in zip(lote, vectores, strict=True)],
+                [{clave: f[0], "embedding": v} for f, v in zip(lote, vectores, strict=True)],
             )
         hechos += len(lote)
         log.info("%s: %d/%d", modelo.__tablename__, hechos, len(pendientes))
@@ -92,5 +112,5 @@ def _procesar(modelo, cliente: ClienteIA, limite: int | None) -> int:
 
 def cargar(limite: int | None = None) -> None:
     cliente = cliente_ia()
-    total = sum(_procesar(m, cliente, limite) for m in (Competencia, Ocupacion))
-    log.info("Embeddings completados: %d conceptos", total)
+    total = sum(_procesar(*fuente, cliente, limite) for fuente in FUENTES)
+    log.info("Embeddings completados: %d elementos", total)

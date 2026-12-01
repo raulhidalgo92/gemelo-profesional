@@ -34,3 +34,19 @@ def test_vectorizar_pasa_a_uno_en_uno_si_no_admite_lotes(monkeypatch):
     cliente = ClienteFalso()
     vectores = embeddings.vectorizar(cliente, ["a", "bb", "ccc"])
     assert vectores == [[1.0], [2.0], [3.0]]
+
+
+def test_texto_especialidad_quita_mayusculas_y_anade_el_encuadre():
+    texto = embeddings.texto_especialidad(
+        "APLICACIÓN SPSS Y ANÁLISIS ESTADÍSTICO",
+        "Administración y gestión",
+        "Gestión de la información",
+    )
+    assert texto == (
+        "Aplicación spss y análisis estadístico\n"
+        "Formación de administración y gestión · gestión de la información."
+    )
+
+
+def test_texto_especialidad_sin_familia():
+    assert embeddings.texto_especialidad("INGLÉS A1", None, " ") == "Inglés a1"

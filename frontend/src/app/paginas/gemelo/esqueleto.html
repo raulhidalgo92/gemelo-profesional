@@ -1,0 +1,71 @@
+<div class="hueso banner"></div>
+
+<section class="tarjeta mb-4 grid p-0! xl:grid-cols-3">
+  @for (a of tres; track a) {
+    <div class="acceso flex items-center gap-[13px] px-5 py-[18px]">
+      <i class="hueso size-[42px] shrink-0 rounded-xl!"></i>
+      <span class="grid flex-1 gap-2">
+        <i class="hueso h-3.5 w-32"></i>
+        <i class="hueso h-3 w-40"></i>
+      </span>
+    </div>
+  }
+</section>
+
+<div class="mb-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+  <section class="tarjeta alto">
+    <div class="flex justify-between">
+      <i class="hueso h-4.5 w-32"></i>
+      <i class="hueso h-3 w-24"></i>
+    </div>
+    <i class="hueso mt-6 h-3.5 w-full"></i>
+    <i class="hueso mt-2.5 h-3.5 w-4/5"></i>
+    <div class="linea-tiempo mt-8">
+      @for (p of cinco; track p) {
+        <i class="hueso size-9 rounded-full!"></i>
+      }
+    </div>
+    <i class="hueso mt-14 h-4 w-3/5"></i>
+    <i class="hueso mt-2.5 h-3 w-32"></i>
+  </section>
+
+  <section class="tarjeta alto">
+    <div class="flex justify-between">
+      <i class="hueso h-4.5 w-24"></i>
+      <i class="hueso h-4.5 w-12"></i>
+    </div>
+    <div class="mt-6 grid grid-cols-5 gap-1">
+      @for (p of cinco; track p) {
+        <i class="hueso h-1.5 rounded-full!"></i>
+      }
+    </div>
+    <i class="hueso mt-7 h-3 w-24"></i>
+    <i class="hueso mt-2 h-4 w-48"></i>
+    <i class="hueso mt-9 h-4 w-24"></i>
+    <div class="mt-5 flex gap-3.5">
+      @for (l of seis; track l) {
+        <i class="hueso size-10 rounded-full!"></i>
+      }
+    </div>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <div class="flex justify-between">
+    <i class="hueso h-4.5 w-40"></i>
+    <i class="hueso h-3.5 w-52"></i>
+  </div>
+  <div class="mt-7 grid gap-7 sm:grid-cols-2 xl:grid-cols-4">
+    @for (c of cuatro; track c) {
+      <div class="grid content-start gap-2">
+        <i class="hueso h-3.5 w-36"></i>
+        <i class="hueso h-3 w-28"></i>
+        <i class="hueso mt-3 h-6 w-16"></i>
+        <i class="hueso mt-1 h-1.5 w-full rounded-full!"></i>
+        <i class="hueso mt-4 h-3 w-4/5"></i>
+        <i class="hueso h-3 w-3/5"></i>
+        <i class="hueso h-3 w-2/3"></i>
+      </div>
+    }
+  </div>
+</section>

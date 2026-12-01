@@ -59,10 +59,23 @@ export interface AnalisisCv {
   trayectoria_cambia: boolean;
 }
 
+/** Puesto elegido en «Mi futuro», con lo que el panel necesita para orientar al usuario. */
+export interface DestinoResumen {
+  titulo: string;
+  /** Ofertas abiertas de su familia profesional */
+  ofertas: number;
+  /** Cursos del SEPE que cubren lo que falta y sus horas */
+  cursos: number;
+  horas_formacion: number;
+  /** Competencias del puesto que todavía faltan */
+  faltan: number;
+}
+
 /** Sin perfil: todavía no hay un CV del que se haya extraído la trayectoria. */
 export interface ResumenGemelo {
   perfil: PerfilCv | null;
   actualizado_en: string | null;
+  destino: DestinoResumen | null;
 }
 
 const TIPOS_CV = [

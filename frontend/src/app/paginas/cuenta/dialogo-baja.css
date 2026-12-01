@@ -1,0 +1,147 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.dialogo {
+  width: min(400px, calc(100vw - 32px));
+  border-radius: 20px;
+}
+form {
+  position: relative;
+  padding: 36px 28px 22px;
+  text-align: center;
+}
+.cerrar {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.aviso {
+  margin-top: 6px;
+  color: var(--color-tinta-suave);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+label {
+  display: block;
+  margin: 20px 0 6px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+.error {
+  margin-top: 6px;
+  color: var(--color-error);
+  font-size: 13px;
+  text-align: left;
+}
+
+/* Gris hasta escribir la contraseña; rojo cuando se puede pulsar */
+.eliminar {
+  width: 100%;
+  height: 46px;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #b42318;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.12s;
+}
+.eliminar:hover:not(:disabled) {
+  background: #9c1f15;
+}
+.eliminar:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.eliminar:disabled {
+  background: var(--color-seleccion);
+  color: var(--color-tinta-tenue);
+  cursor: default;
+}
+.descarga {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--color-tinta-suave);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.descarga:hover {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}
+.eliminar:focus-visible,
+.descarga:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
+}
+
+/* El gemelo nace del círculo, respira y se aleja (--k, de 0 a 1) al escribir; al confirmar se va */
+.gemelo {
+  display: block;
+  width: 120px;
+  height: 64px;
+  margin: 0 auto 16px;
+  overflow: visible;
+}
+.todo {
+  transform: translateX(calc(var(--k, 0) * -7px));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lejos {
+  transform: translateX(calc(var(--k, 0) * 14px));
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.6s;
+}
+.dialogo[open] .vivo {
+  animation:
+    nace 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+    respira 2.4s 0.9s ease-in-out infinite alternate;
+}
+.otro {
+  fill: color-mix(in srgb, #dcdce4 calc(var(--k, 0) * 100%), #9b93ff);
+  transition: fill 0.7s;
+}
+@keyframes nace {
+  from {
+    transform: translateX(-10px);
+  }
+}
+@keyframes respira {
+  to {
+    transform: translateX(1.4px);
+  }
+}
+.adios .todo {
+  transform: translateX(5px);
+  transition-duration: 0.9s;
+}
+.adios .lejos {
+  transform: translateX(26px);
+  opacity: 0;
+  transition-duration: 0.9s, 0.55s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogo[open] .vivo {
+    animation: none;
+  }
+  .todo,
+  .lejos,
+  .otro {
+    transition: none;
+  }
+}
