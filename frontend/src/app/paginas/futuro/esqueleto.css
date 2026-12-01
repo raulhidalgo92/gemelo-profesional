@@ -35,40 +35,15 @@
   position: absolute;
 }
 
-/* Las mismas medidas que la tarjeta del camino */
-.detalle {
-  display: flex;
-  flex-direction: column;
-  min-height: 372px;
-  margin-top: 14px;
-  padding: 22px 28px;
-}
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.columnas {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 56px;
-  margin: 14px 0;
-  padding: 14px 0;
-  border-top: 1px solid var(--color-seleccion);
-  border-bottom: 1px solid var(--color-seleccion);
+/* Como el banner del camino */
+.banner-hueso {
+  display: block;
+  height: 180px;
+  margin-top: 16px;
+  border-radius: 18px;
 }
 
-@media (max-width: 900px) {
-  .columnas {
-    grid-template-columns: 1fr;
-    row-gap: 22px;
-  }
-}
 @media (max-width: 760px) {
-  .detalle {
-    padding: 18px;
-  }
   .rotulo {
     left: 78%;
   }

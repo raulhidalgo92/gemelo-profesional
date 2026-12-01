@@ -28,7 +28,7 @@ Los destinos son las ocupaciones que la matriz *Related Occupations* de O*NET re
 
 `encaje = competencias esenciales del destino que el usuario cubre / competencias esenciales del destino`.
 
-Una competencia está cubierta si alguna del gemelo tiene una similitud coseno ≥ **0,80** con ella. La coincidencia exacta de URI se descartó porque daba 1 o 2 coincidencias de 20 con perfiles razonables; 0,75 resultó demasiado permisivo. La tarjeta muestra, para cada competencia cubierta, la competencia del usuario que la cubre: es la explicación del porcentaje.
+Una competencia está cubierta si alguna del gemelo tiene una similitud coseno ≥ **0,80** con ella. La coincidencia exacta de URI se descartó porque daba 1 o 2 coincidencias de 20 con perfiles razonables; 0,75 resultó demasiado permisivo. La API devuelve, para cada competencia cubierta, la competencia del usuario que la cubre; la página lo resume en «11 de 15 competencias».
 
 ### 4. Tres caminos con sentidos distintos
 
@@ -40,17 +40,17 @@ Antes, se descartan los destinos de menor nivel que el puesto actual (gran grupo
 | Crecer en lo tuyo | Un puesto de dirección (gran grupo ISCO 1) o, si no hay, de un gran grupo superior; primero los de relación directa en O*NET |
 | Algo nuevo | El mejor encaje en otra familia profesional (subgrupo ISCO de dos dígitos distinto del actual y de los otros dos caminos) |
 
-Cada camino explica **por qué** se propone con los datos que lo sostienen (relación O*NET directa o habitual, desde qué puesto, si es el de más ofertas). El usuario también puede buscar **cualquier otro puesto** de ESCO; en ese caso se le dice si O*NET lo relaciona con su trayectoria.
+La API acompaña cada camino de **por qué** se propone, con los datos que lo sostienen (relación O*NET directa o habitual, desde qué puesto, si es el de más ofertas). El usuario también puede buscar **cualquier otro puesto** de ESCO; en ese caso indica si O*NET lo relaciona con su trayectoria. La página resume cada camino en su tipo, cuánto lleva cubierto el usuario y cómo cambia el salario.
 
 ### 5. Cifras y formación
 
 - **Salario medio**: media anual del INE (Encuesta de Estructura Salarial) del subgrupo CNO-11 que corresponde al grupo ISCO del destino, igual que en el módulo de mercado (`servicios/salarios.py`).
 - **Ofertas**: ofertas abiertas del mismo subgrupo ISCO de dos dígitos; un puesto concreto apenas tiene ofertas propias, pero su familia refleja la demanda.
-- **Formación**: cada competencia que falta se enlaza con la especialidad del SEPE más parecida en significado (similitud ≥ **0,78** entre embeddings de la competencia y de la denominación del curso). La coincidencia por texto daba resultados sin sentido («economía» → un curso sobre residuos plásticos). Las 7.544 especialidades se vectorizaron una vez con la orden `embeddings` de la ingesta. El curso que cubre más competencias es el **primer paso**. Si alguna competencia queda sin curso, las horas se muestran como mínimo («desde 145 h»).
+- **Formación**: cada competencia que falta se enlaza con la especialidad del SEPE más parecida en significado (similitud ≥ **0,78** entre embeddings de la competencia y de la denominación del curso). La coincidencia por texto daba resultados sin sentido («economía» → un curso sobre residuos plásticos). Las 7.544 especialidades se vectorizaron una vez con la orden `embeddings` de la ingesta. Los cursos se ordenan del que más competencias cubre al que menos.
 
 ### 6. Visualización
 
-Un Sankey dibujado con SVG propio (sin librería): la trayectoria a escala en el tiempo hasta «Hoy» y, desde ahí, una rama por camino, del mismo grosor (el encaje se lee en la etiqueta, no en el ancho). La cuarta rama, «Elige cualquier puesto», se dibuja hueca hasta que el usuario elige uno. Se prefirió SVG propio a ECharts o D3 porque el diagrama mezcla una línea de tiempo con un Sankey, es pequeño y así se controla cada detalle (animación de relleno, etiquetas que no se solapan, versión móvil).
+Un Sankey dibujado con SVG propio (sin librería): la trayectoria a escala en el tiempo hasta «Hoy» y, desde ahí, una rama por camino, del mismo grosor (cuánto se cubre se lee en el banner, no en el ancho). La cuarta rama, «Elige cualquier puesto», se dibuja hueca hasta que el usuario elige uno. Se prefirió SVG propio a ECharts o D3 porque el diagrama mezcla una línea de tiempo con un Sankey, es pequeño y así se controla cada detalle (animación de relleno, etiquetas que no se solapan, versión móvil).
 
 ## Consecuencias
 

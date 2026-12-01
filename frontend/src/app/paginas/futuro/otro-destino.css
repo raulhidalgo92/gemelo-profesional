@@ -3,61 +3,33 @@
 
 :host {
   display: block;
-  --c: #f59e0b;
 }
-.titulo {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-.titulo small {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--c) 15%, #fff);
-  color: color-mix(in srgb, var(--c) 72%, var(--color-tinta));
-  font-size: 12px;
-  font-weight: 600;
-}
-.titulo h2 {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.ayuda {
-  margin: 6px 0 12px;
-  color: var(--color-tinta-suave);
-  font-size: 13.5px;
-}
-
 .buscador {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 42px;
-  padding: 0 13px;
-  border: 1px solid var(--color-borde);
-  border-radius: 12px;
-  color: var(--color-tinta-tenue);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+  position: relative;
+  display: block;
+  margin-top: 16px;
 }
-.buscador:focus-within {
-  border-color: var(--color-acento);
-  box-shadow: 0 0 0 4px rgb(91 79 245 / 13%);
+.buscador lucide-icon {
+  position: absolute;
+  top: 15px;
+  left: 14px;
+  color: var(--color-tinta-tenue);
 }
 .buscador input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: var(--color-tinta);
-  font-size: 14px;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+  outline: none;
+  font-size: 14.5px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.buscador input:focus {
+  border-color: #c9c4ff;
+  box-shadow: 0 0 0 4px rgb(91 79 245 / 10%);
 }
 .buscador input::-webkit-search-cancel-button {
   display: none;
@@ -66,17 +38,17 @@
 .resultados {
   display: grid;
   gap: 2px;
-  margin-top: 8px;
+  margin: 10px -12px 0;
 }
 .resultados button {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 9px 10px;
-  border-radius: 10px;
+  padding: 12px;
+  border-radius: 14px;
   text-align: left;
-  transition: background 0.15s;
+  transition: background 0.2s;
 }
 .resultados button:hover {
   background: var(--color-fondo);
@@ -85,60 +57,87 @@
   outline: none;
   box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
 }
-.nombre {
+.resultados b {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 500;
-  text-overflow: ellipsis;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tienes {
+  display: grid;
+  flex: none;
+  gap: 7px;
+  width: 156px;
   white-space: nowrap;
-}
-.encaje {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 110px;
   color: var(--color-tinta-suave);
-  font-size: 12.5px;
+  font-size: 13px;
 }
-.encaje i {
-  display: block;
-  width: 60px;
+.tienes strong {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+.linea {
+  width: 132px;
   height: 5px;
   overflow: hidden;
-  border-radius: 9px;
-  background: var(--color-seleccion);
+  border-radius: 3px;
+  background: #ebebf0;
 }
-.encaje i::after {
-  content: '';
+.linea i {
   display: block;
   width: var(--p);
   height: 100%;
-  border-radius: 9px;
-  background: #332c78;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a49cff, var(--color-acento));
+  transform-origin: left;
+  animation: crece 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-.salario {
-  width: 84px;
-  color: var(--color-tinta-suave);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+@keyframes crece {
+  from {
+    transform: scaleX(0);
+  }
 }
 .flecha {
+  flex: none;
   color: #332c78;
-  transition: transform 0.2s;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .resultados button:hover .flecha {
   transform: translateX(3px);
 }
 .vacio {
-  padding: 10px;
+  padding: 14px 12px;
   color: var(--color-tinta-tenue);
-  font-size: 13px;
+  font-size: 13.5px;
 }
-@media (max-width: 560px) {
-  .salario {
-    display: none;
+
+@media (max-width: 760px) {
+  .resultados button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .tienes {
+    grid-area: 2 / 1;
+    gap: 6px;
+    width: auto;
+  }
+  .tienes strong {
+    color: inherit;
+    font-weight: 400;
+  }
+  .linea {
+    width: 150px;
+    height: 4px;
+  }
+  .flecha {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linea i {
+    animation: none;
   }
 }

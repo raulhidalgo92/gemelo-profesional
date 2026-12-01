@@ -70,24 +70,21 @@ export interface Tramo {
   xEtiqueta: number;
   alineacion: 'inicio' | 'centro' | 'fin';
   arriba: boolean;
-  /** Si hubo un tiempo sin trabajo antes de este puesto, desde dónde (se dibuja discontinuo) */
-  hueco: number | null;
 }
 
-/** Tramos de la trayectoria a escala en el tiempo, desde el primer año hasta «Hoy».
+/** Tramos de la trayectoria a escala en el tiempo, desde el primer año hasta «Hoy». La línea
+ *  es continua: cada tramo llega al menos hasta el siguiente (solo se conocen los años).
  *  Las experiencias sin año de inicio no se pueden situar y no se dibujan. */
 export function tramos(experiencias: Experiencia[], ahora: number): Tramo[] {
   const conFecha = experiencias.filter((e) => e.inicio !== null);
   if (!conFecha.length) return [];
   const desde = Math.min(...conFecha.map((e) => e.inicio!));
   const escala = (anio: number) => X0 + ((anio - desde) / Math.max(ahora - desde, 1)) * (XH - X0);
-  let finAnterior: number | null = null;
   return conFecha.map((e, i) => {
     const actual = e.fin === null;
     const x1 = escala(e.inicio!);
-    const x2 = actual ? XH : escala(Math.min(e.fin!, ahora));
-    const hueco = finAnterior !== null && x1 - finAnterior > 1 ? finAnterior : null;
-    finAnterior = x2;
+    const siguiente = i + 1 < conFecha.length ? escala(conFecha[i + 1].inicio!) : XH;
+    const x2 = actual ? XH : Math.max(escala(Math.min(e.fin!, ahora)), siguiente);
     // La primera arranca con la línea; la actual termina antes de «Hoy» (suele ser corta)
     const alineacion = actual ? 'fin' : i === 0 ? 'inicio' : 'centro';
     const xEtiqueta = actual ? XH - 14 : i === 0 ? x1 - 4 : (x1 + x2) / 2;
@@ -101,7 +98,6 @@ export function tramos(experiencias: Experiencia[], ahora: number): Tramo[] {
       xEtiqueta,
       alineacion,
       arriba: i % 2 === 0,
-      hueco,
     };
   });
 }

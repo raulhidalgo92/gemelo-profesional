@@ -1,5 +1,5 @@
 <!-- Escritorio: la trayectoria en el tiempo y los caminos que se abren en «Hoy» -->
-<div class="sankey">
+<div class="sankey" [class.sin-elegir]="!elegido()">
   <svg [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" aria-hidden="true">
     <defs>
       @for (r of ramas(); track r.tipo) {
@@ -39,20 +39,6 @@
         stroke-width="9"
         [attr.stroke-linecap]="$first ? 'round' : 'butt'"
       />
-    }
-    @for (t of tramos(); track $index) {
-      @if (t.hueco !== null) {
-        <!-- Un tiempo entre dos puestos -->
-        <path
-          [attr.data-aparece]="llegaA(t.hueco)"
-          [attr.data-dur-aparece]="(t.x1 - t.hueco) / velocidad"
-          [attr.d]="'M' + (t.hueco + 6) + ' ' + y + ' H' + (t.x1 - 6)"
-          stroke="#cfcfd8"
-          stroke-width="2"
-          stroke-dasharray="2 4"
-          stroke-linecap="round"
-        />
-      }
     }
     @for (t of tramos(); track $index) {
       @if (!$first) {
@@ -146,7 +132,7 @@
               [attr.stroke]="'url(#futuro-' + r.tipo + ')'"
               [attr.stroke-width]="grosor"
               stroke-linecap="round"
-              [attr.opacity]="apagado"
+              [attr.opacity]="apagado()"
             />
             @if (on) {
               <path
@@ -239,18 +225,13 @@
       (click)="elegir(r.tipo)"
     >
       <b [attr.title]="r.titulo">{{ r.titulo }}</b>
-      <span>
-        @if (r.encaje !== null) {
-          <strong>{{ r.encaje }} %</strong> ·
-        }
-        {{ r.detalle }}
-      </span>
+      <span>{{ r.detalle }}</span>
     </button>
   }
 </div>
 
 <!-- Móvil: las etapas en lista, las ramas debajo y los destinos como botones -->
-<div class="movil">
+<div class="movil" [class.sin-elegir]="!elegido()">
   <ul class="etapas">
     @for (t of tramos(); track $index) {
       <li [class.actual]="t.actual">
@@ -278,7 +259,7 @@
             [attr.stroke]="r.color"
             stroke-width="6"
             stroke-linecap="round"
-            [attr.opacity]="on ? 1 : apagado"
+            [attr.opacity]="on ? 1 : apagado()"
           />
         }
         <circle
@@ -299,13 +280,13 @@
       <button
         type="button"
         [class.on]="r.tipo === elegido()"
-        [style.--c]="r.color"
+        [style.--c]="r.abierta && r.tipo !== elegido() ? '#b9b9c4' : r.color"
         [attr.aria-pressed]="r.tipo === elegido()"
         (click)="elegir(r.tipo)"
       >
         <i></i>
         <b>{{ r.titulo }}</b>
-        <strong>{{ r.encaje !== null ? r.encaje + ' %' : '+' }}</strong>
+        <small>{{ r.abierta ? '+' : r.detalle }}</small>
       </button>
     }
   </div>

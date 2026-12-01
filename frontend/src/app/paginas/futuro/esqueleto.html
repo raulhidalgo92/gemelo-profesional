@@ -19,38 +19,4 @@
   </div>
 </section>
 
-<section class="tarjeta detalle">
-  <div class="fila">
-    <div class="grid gap-2.5">
-      <i class="hueso" style="width: 96px; height: 22px; border-radius: 99px"></i>
-      <i class="hueso" style="width: 220px; height: 22px"></i>
-    </div>
-    <div class="flex gap-7">
-      @for (c of [0, 1, 2]; track c) {
-        <div class="grid gap-2">
-          <i class="hueso" style="width: 64px; height: 10px"></i>
-          <i class="hueso" style="width: 84px; height: 18px"></i>
-        </div>
-      }
-    </div>
-  </div>
-  <div class="columnas">
-    @for (c of [0, 1]; track c) {
-      <div class="grid content-start gap-3">
-        <i class="hueso" style="width: 60%; height: 12px"></i>
-        <div class="flex gap-1.5">
-          <i class="hueso" style="width: 120px; height: 24px; border-radius: 99px"></i>
-          <i class="hueso" style="width: 96px; height: 24px; border-radius: 99px"></i>
-        </div>
-        <i class="hueso mt-2" style="width: 34%; height: 10px"></i>
-        @for (f of [0, 1, 2]; track f) {
-          <i class="hueso" [style.width.%]="88 - f * 14" style="height: 12px"></i>
-        }
-      </div>
-    }
-  </div>
-  <div class="fila mt-auto">
-    <i class="hueso" style="width: 55%; height: 12px"></i>
-    <i class="hueso" style="width: 170px; height: 16px"></i>
-  </div>
-</section>
+<div class="hueso banner-hueso"></div>

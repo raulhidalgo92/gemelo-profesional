@@ -1,10 +1,12 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
   inject,
+  Injector,
   linkedSignal,
   signal,
   viewChild,
@@ -15,7 +17,8 @@ import { Check, FileUp, LucideAngularModule } from 'lucide-angular';
 import { catchError, forkJoin, map, of, timer } from 'rxjs';
 
 import { Camino, FuturoService, Puesto, TipoCamino } from '../../nucleo/futuro.service';
-import { DetalleCamino } from './detalle-camino';
+import { Accesos, DestinoAccesos } from '../../nucleo/ui/accesos';
+import { BannerCamino } from './banner-camino';
 import { EsqueletoFuturo } from './esqueleto';
 import { OtroDestino } from './otro-destino';
 import { Sankey } from './sankey';
@@ -26,13 +29,23 @@ const MIN_ESQUELETO = 500;
 /** «Mi futuro»: de dónde vienes, dónde estás y hacia dónde puedes ir. */
 @Component({
   selector: 'app-futuro',
-  imports: [DetalleCamino, EsqueletoFuturo, LucideAngularModule, OtroDestino, RouterLink, Sankey],
+  imports: [
+    Accesos,
+    BannerCamino,
+    EsqueletoFuturo,
+    LucideAngularModule,
+    OtroDestino,
+    RouterLink,
+    Sankey,
+  ],
   templateUrl: './futuro.html',
   styleUrl: './futuro.css',
 })
 export class FuturoPagina {
   private readonly servicio = inject(FuturoService);
+  private readonly injector = inject(Injector);
   private readonly sankey = viewChild(Sankey);
+  private readonly buscador = viewChild(OtroDestino);
 
   protected readonly iconos = { Check, FileUp };
 
@@ -50,18 +63,11 @@ export class FuturoPagina {
   protected readonly otro = linkedSignal<Camino | null>(() => this.datos()?.otro_destino ?? null);
   protected readonly destino = linkedSignal(() => this.datos()?.destino_uri ?? null);
 
-  /** Se empieza por el destino elegido; si no hay, por el giro cercano */
-  protected readonly elegido = linkedSignal<TipoCamino>(() => {
+  /** Se empieza por el destino guardado; si no hay, sin pulsar ninguno */
+  protected readonly elegido = linkedSignal<TipoCamino | null>(() => {
     const d = this.datos();
-    if (!d) return 'giro';
-    if (d.otro_destino) return 'otro';
-    const caminos = d.caminos;
-    return (
-      caminos.find((c) => c.ocupacion_uri === d.destino_uri)?.tipo ??
-      caminos.find((c) => c.tipo === 'giro')?.tipo ??
-      caminos[0]?.tipo ??
-      'otro'
-    );
+    if (d?.otro_destino) return 'otro';
+    return d?.caminos.find((c) => c.ocupacion_uri === d.destino_uri)?.tipo ?? null;
   });
 
   protected readonly visible = computed(() =>
@@ -97,6 +103,7 @@ export class FuturoPagina {
 
   protected cambiarOtro(): void {
     this.otro.set(null);
+    afterNextRender(() => this.buscador()?.enfocar(), { injector: this.injector });
   }
 
   protected elegirDestino(camino: Camino): void {
@@ -112,6 +119,11 @@ export class FuturoPagina {
         this.avisar('No hemos podido guardar tu destino. Inténtalo de nuevo.');
       },
     });
+  }
+
+  /** Lo que la franja cuenta de las demás páginas */
+  protected accesos(c: Camino): DestinoAccesos {
+    return { ...c, cursos: c.cursos.length };
   }
 
   private avisar(texto: string): void {

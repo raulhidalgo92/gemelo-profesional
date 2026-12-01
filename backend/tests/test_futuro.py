@@ -287,7 +287,14 @@ def test_sin_cv_no_hay_caminos(bd, laura):
 def test_buscar_cualquier_puesto_con_su_encaje(laura):
     r = laura.get("/api/futuro/puestos", params={"q": "archiv"})
     assert r.status_code == 200
-    assert [(p["titulo"], p["encaje"]) for p in r.json()] == [("Archivero", 40)]
+    assert [(p["titulo"], p["cubiertas"], p["competencias_total"]) for p in r.json()] == [
+        ("Archivero", 2, 5)
+    ]
+
+
+def test_los_puestos_buscados_van_de_mas_a_menos_encaje(laura):
+    puestos = laura.get("/api/futuro/puestos", params={"q": "fin"}).json()
+    assert [p["titulo"] for p in puestos] == ["Analista financiero", "Director financiero"]
 
 
 def test_el_camino_hasta_cualquier_puesto(laura):

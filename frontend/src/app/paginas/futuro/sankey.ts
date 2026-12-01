@@ -32,9 +32,10 @@ import {
   Y,
 } from './geometria';
 
-/** Opacidad de las ramas no elegidas */
+/** Opacidad de las ramas no elegidas, y de todas si aún no hay ninguna */
 const APAGADO = 0.38;
-/** Grosor de las ramas: todas iguales, el encaje se lee en la etiqueta */
+const SIN_ELEGIR = 0.7;
+/** Grosor de las ramas: todas iguales */
 const GROSOR = 11;
 const GRIS_TRAMOS = ['#e3e3e9', '#cfcfd8'];
 const INDIGO = '#332c78';
@@ -43,9 +44,8 @@ const DURACION_RELLENO = 750;
 interface Rama {
   tipo: TipoCamino;
   titulo: string;
-  /** Segunda línea de la etiqueta: «73 % · Un giro cercano» */
+  /** Segunda línea de la etiqueta: «Un giro cercano», «Tu destino» */
   detalle: string;
-  encaje: number | null;
   color: string;
   y: number;
   d: string;
@@ -72,7 +72,10 @@ export class Sankey {
   readonly caminos = input.required<Camino[]>();
   /** Camino hasta el puesto que el usuario ha buscado en «otro destino» */
   readonly otro = input<Camino | null>(null);
-  readonly elegido = model.required<TipoCamino>();
+  /** El destino guardado: su etiqueta dice «Tu destino» */
+  readonly destino = input<string | null>(null);
+  /** null: todavía sin pulsar ninguno; todas las ramas se ven igual */
+  readonly elegido = model.required<TipoCamino | null>();
 
   protected readonly ancho = ANCHO;
   protected readonly alto = ALTO;
@@ -80,7 +83,7 @@ export class Sankey {
   protected readonly xh = XH;
   protected readonly xd = XD;
   protected readonly grosor = GROSOR;
-  protected readonly apagado = APAGADO;
+  protected readonly apagado = computed(() => (this.elegido() ? APAGADO : SIN_ELEGIR));
   protected readonly indigo = INDIGO;
   protected readonly pct = pct;
   protected readonly llegaA = llegaA;
@@ -104,8 +107,11 @@ export class Sankey {
       return {
         tipo,
         titulo: c?.titulo ?? 'Elige cualquier puesto',
-        detalle: c ? `${ETIQUETA[tipo]}` : 'Para reciclarte o dar un giro',
-        encaje: c?.encaje ?? null,
+        detalle: !c
+          ? 'Para reciclarte o dar un giro'
+          : c.ocupacion_uri === this.destino()
+            ? 'Tu destino'
+            : ETIQUETA[tipo],
         color: COLOR[tipo],
         y: alturas[i],
         d: curva(XH, Y, XD, alturas[i]),
@@ -156,7 +162,7 @@ export class Sankey {
 
   /** Al cargar, una sola línea avanza a velocidad constante desde el primer puesto hasta
    *  «Hoy» y allí se abre en todas las ramas a la vez. Cada pieza sabe cuándo empieza
-   *  (`data-retraso`) y cuánto dura (`data-dur`); nodos, huecos y etiquetas aparecen cuando
+   *  (`data-retraso`) y cuánto dura (`data-dur`); nodos y etiquetas aparecen cuando
    *  la línea llega a ellos (`data-aparece`). */
   private trazar(): void {
     if (sinMovimiento()) return;
@@ -173,7 +179,7 @@ export class Sankey {
       el.style.transition = 'none';
       el.style.opacity = '0';
       el.getBoundingClientRect();
-      el.style.transition = `opacity ${el.dataset['durAparece'] ?? 250}ms ease-out ${el.dataset['aparece']}ms`;
+      el.style.transition = `opacity 250ms ease-out ${el.dataset['aparece']}ms`;
       el.style.opacity = '';
       // Después, cada elemento recupera sus propias transiciones (el fondo de las etiquetas…)
       el.addEventListener('transitionend', () => (el.style.transition = ''), { once: true });
