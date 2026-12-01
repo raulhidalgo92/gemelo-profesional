@@ -57,9 +57,9 @@ class CaminoSalida(BaseModel):
 class PuestoSalida(BaseModel):
     ocupacion_uri: str
     titulo: str
-    encaje: int
-    salario: float | None
-    ofertas: int
+    # Competencias esenciales del puesto y cuántas cubre ya el usuario
+    cubiertas: int
+    competencias_total: int
 
 
 class FuturoSalida(BaseModel):
@@ -116,13 +116,12 @@ def _otro(s: Session, gemelo: Gemelo, destino: Ocupacion) -> CaminoSalida:
     return _camino(s, gemelo, destino, "otro", relacion)
 
 
-def _puesto(s: Session, ocupacion: Ocupacion, total: int, cubiertas: int) -> PuestoSalida:
+def _puesto(ocupacion: Ocupacion, total: int, cubiertas: int) -> PuestoSalida:
     return PuestoSalida(
         ocupacion_uri=ocupacion.uri,
         titulo=titulo_corto(ocupacion.titulo),
-        encaje=round(100 * cubiertas / total) if total else 0,
-        salario=futuro.salario_medio(s, ocupacion.grupo_isco),
-        ofertas=futuro.ofertas_del_grupo(s, ocupacion.grupo_isco),
+        cubiertas=cubiertas,
+        competencias_total=total,
     )
 
 
@@ -163,7 +162,7 @@ def mi_futuro(usuario: UsuarioActual, s: SesionDB, ia: IA) -> FuturoSalida:
         otros = sorted((c for c in validos if c.uri not in propuestos), key=lambda c: -c.encaje)[
             :MAX_SUGERENCIAS
         ]
-        sugerencias = [_puesto(s, s.get(Ocupacion, c.uri), c.total, c.cubiertas) for c in otros]
+        sugerencias = [_puesto(s.get(Ocupacion, c.uri), c.total, c.cubiertas) for c in otros]
 
     otro = None
     if gemelo.destino_uri and gemelo.destino_uri not in {c.ocupacion_uri for c in caminos}:
@@ -184,7 +183,7 @@ def mi_futuro(usuario: UsuarioActual, s: SesionDB, ia: IA) -> FuturoSalida:
 def buscar_puestos(
     q: Annotated[str, Query(min_length=2, max_length=80)], usuario: UsuarioActual, s: SesionDB
 ) -> list[PuestoSalida]:
-    """Cualquier puesto de ESCO por su nombre (o sus sinónimos), con su encaje."""
+    """Cualquier puesto de ESCO por su nombre (o sus sinónimos), de más a menos encaje."""
     gemelo = _gemelo(s, usuario)
     patron = func.unaccent(f"%{q.strip()}%")
     parecido = func.similarity(func.unaccent(Ocupacion.titulo), func.unaccent(q))
@@ -200,7 +199,8 @@ def buscar_puestos(
         .limit(MAX_SUGERENCIAS)
     ).all()
     cobertura = futuro.cobertura(s, gemelo.id, [o.uri for o in ocupaciones]) if gemelo else {}
-    return [_puesto(s, o, *cobertura.get(o.uri, (0, 0))) for o in ocupaciones]
+    puestos = [_puesto(o, *cobertura.get(o.uri, (0, 0))) for o in ocupaciones]
+    return sorted(puestos, key=lambda p: -p.cubiertas / max(p.competencias_total, 1))
 
 
 @router.get("/caminos")

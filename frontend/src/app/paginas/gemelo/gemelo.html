@@ -38,19 +38,15 @@
   }
   @default {
     <div class="fundido">
-      <a routerLink="/futuro" class="destino mb-4 block rounded-[18px] px-7 py-6 text-white">
-        <small class="text-xs font-semibold tracking-[0.06em] text-[#c9c4ff] uppercase">{{
-          destino() ? 'Tu destino' : 'Primer paso'
-        }}</small>
+      <a routerLink="/futuro" class="banner-tinta destino mb-4">
+        <small class="banner-rotulo">{{ destino() ? 'Tu destino' : 'Primer paso' }}</small>
         <span class="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <span>
-            <b class="block text-2xl font-semibold tracking-tight">{{
-              destino()?.titulo ?? '¿A dónde quieres llegar?'
-            }}</b>
+            <b class="banner-titulo block">{{ destino()?.titulo ?? '¿A dónde quieres llegar?' }}</b>
             <span class="mt-0.5 block text-sm text-white/70">
               {{
                 destino()
-                  ? 'Mira qué te falta para llegar y con qué cursos acercarte.'
+                  ? 'Mira cuánto llevas y por dónde seguir.'
                   : 'Elige un puesto y verás qué te falta, qué ofertas encajan y qué formación te acerca.'
               }}
             </span>
@@ -62,38 +58,7 @@
         </span>
       </a>
 
-      <section class="tarjeta mb-4 grid p-0! xl:grid-cols-3" aria-label="Accesos">
-        @for (a of accesos(); track a.titulo) {
-          <ng-template #contenido>
-            <span
-              class="icono-acceso grid size-[42px] shrink-0 place-items-center rounded-xl bg-fondo text-tinta-tenue"
-            >
-              <lucide-icon [img]="a.icono" [size]="19" [strokeWidth]="1.75" />
-            </span>
-            <span class="min-w-0 flex-1">
-              <b class="block text-[14.5px] leading-snug font-semibold">{{ a.titulo }}</b>
-              <small class="block truncate text-[13px] text-tinta-tenue">{{ a.detalle }}</small>
-            </span>
-          </ng-template>
-          @if (destino()) {
-            <a
-              [routerLink]="a.ruta"
-              class="acceso abierto flex items-center gap-[13px] px-5 py-[18px]"
-            >
-              <ng-container *ngTemplateOutlet="contenido" />
-              <lucide-icon
-                class="ir shrink-0 text-tinta-tenue"
-                [img]="iconos.ArrowRight"
-                [size]="16"
-              />
-            </a>
-          } @else {
-            <div class="acceso flex items-center gap-[13px] px-5 py-[18px]">
-              <ng-container *ngTemplateOutlet="contenido" />
-            </div>
-          }
-        }
-      </section>
+      <app-accesos class="mb-4" [destino]="destino()" />
 
       <div class="mb-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
         <app-trayectoria [perfil]="perfil()" [actualizado]="actualizado()" (subir)="cv.abrir()" />

@@ -1,15 +1,11 @@
-<div class="titulo">
-  <small>Otro destino</small>
-  <h2>¿A qué puesto te gustaría llegar?</h2>
-</div>
-<p class="ayuda">
-  Busca cualquier puesto, aunque sea de otro sector, y te diremos cuánto encaja contigo hoy.
-</p>
+<h2 class="titulo-seccion">¿A qué puesto te gustaría llegar?</h2>
+<p class="mt-0.5 text-[13.5px] text-tinta-suave">Puede ser de cualquier sector.</p>
 <label class="buscador">
-  <lucide-icon [img]="iconos.Search" [size]="18" />
+  <lucide-icon [img]="iconos.Search" [size]="17" />
   <input
+    #campo
     type="search"
-    placeholder="Por ejemplo, «compras», «datos» o «recursos humanos»"
+    placeholder="Por ejemplo, «compras» o «datos»"
     aria-label="Buscar un puesto"
     maxlength="80"
     [value]="busqueda()"
@@ -20,11 +16,15 @@
   @for (p of puestos(); track p.ocupacion_uri) {
     <li>
       <button type="button" (click)="elegido.emit(p)">
-        <span class="nombre">{{ p.titulo }}</span>
-        <span class="encaje" [title]="p.encaje + ' % de encaje'">
-          <i [style.--p]="p.encaje + '%'"></i>{{ p.encaje }} %
-        </span>
-        <span class="salario">{{ p.salario !== null ? euros(p.salario) : '—' }}</span>
+        <b>{{ p.titulo }}</b>
+        @if (p.competencias_total) {
+          <span class="tienes" [style.--p]="(p.cubiertas / p.competencias_total) * 100 + '%'">
+            <span
+              ><strong>{{ p.cubiertas }} de {{ p.competencias_total }}</strong> competencias</span
+            >
+            <span class="linea"><i></i></span>
+          </span>
+        }
         <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
       </button>
     </li>

@@ -2,33 +2,18 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
 .fuentes {
+  margin-top: 22px;
   color: var(--color-tinta-tenue);
-  font-size: 11.5px;
+  font-size: 12px;
+  text-align: center;
 }
-
-.detalle {
-  display: flex;
-  flex-direction: column;
-  margin-top: 14px;
-  padding: 22px 28px;
+.entra {
+  animation: entra 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@media (min-width: 901px) {
-  .detalle.otro {
-    min-height: 372px;
-  }
-}
-@media (max-width: 760px) {
-  .detalle {
-    padding: 18px;
-  }
-}
-.detalle-entra {
-  animation: detalle-entra 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes detalle-entra {
+@keyframes entra {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(5px);
   }
 }
 
@@ -37,7 +22,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detalle-entra {
+  .entra {
     animation: none;
   }
 }

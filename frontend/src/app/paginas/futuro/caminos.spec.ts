@@ -2,39 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 
-import { Camino } from '../../nucleo/futuro.service';
-import { hoyEtiqueta, horasFormacion, nombreCurso, origenes, tresFilas } from './caminos';
+import { hoyEtiqueta, textoSalario } from './caminos';
 
 describe('presentación de los caminos', () => {
-  it('agrupa las competencias del puesto por la competencia tuya que las cubre', () => {
-    const tiene = [
-      { titulo: 'estados financieros', por: 'contabilidad' },
-      { titulo: 'planificar presupuestos', por: 'gestionar presupuestos' },
-      { titulo: 'técnicas de contabilidad', por: 'contabilidad' },
-    ];
-    expect(origenes(tiene)).toEqual([
-      ['contabilidad', 2],
-      ['gestionar presupuestos', 1],
-    ]);
-  });
-
-  it('muestra como mucho tres filas y resume el resto', () => {
-    expect(tresFilas([1, 2, 3])).toEqual({ filas: [1, 2, 3], resto: 0 });
-    expect(tresFilas([1, 2, 3, 4, 5])).toEqual({ filas: [1, 2], resto: 3 });
-  });
-
-  it('pasa los cursos del SEPE a texto normal sin perder las siglas', () => {
-    expect(nombreCurso('APLICACIÓN SPSS Y ANÁLISIS ESTADÍSTICO')).toBe(
-      'Aplicación SPSS y análisis estadístico',
+  it('compara el salario con el del puesto actual', () => {
+    expect(textoSalario(43594, 30825)).toBe(
+      'Salario medio: 43.594 €, 12.769 € más que el de tu puesto actual',
     );
-    expect(nombreCurso('GESTIÓN DE PROYECTOS DE TIC')).toBe('Gestión de proyectos de TIC');
-  });
-
-  it('las horas de formación son un mínimo si los cursos no lo cubren todo', () => {
-    const camino = { cursos: [{}], horas_formacion: 145 } as Camino;
-    expect(horasFormacion({ ...camino, formacion_completa: true })).toBe('145 h');
-    expect(horasFormacion({ ...camino, formacion_completa: false })).toBe('desde 145 h');
-    expect(horasFormacion({ ...camino, cursos: [] })).toBe('—');
+    expect(textoSalario(28000, 30825)).toContain('2825 € menos que el de tu puesto actual');
+    expect(textoSalario(30825, 30825)).toContain('como el de tu puesto actual');
+    expect(textoSalario(43594, null)).toBe('Salario medio: 43.594 €');
+    expect(textoSalario(null, 30825)).toBe('Sin datos del salario medio');
   });
 
   it('marca hoy con el mes y el año', () => {

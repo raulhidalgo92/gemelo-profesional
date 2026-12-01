@@ -45,9 +45,9 @@ export interface Camino {
 export interface Puesto {
   ocupacion_uri: string;
   titulo: string;
-  encaje: number;
-  salario: number | null;
-  ofertas: number;
+  /** Competencias esenciales del puesto que ya se cubren */
+  cubiertas: number;
+  competencias_total: number;
 }
 
 export interface Futuro {

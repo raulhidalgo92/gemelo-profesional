@@ -8,14 +8,11 @@ import {
   ArrowRight,
   Award,
   BadgeCheck,
-  Briefcase,
   Check,
   FileUp,
   Flag,
-  GraduationCap,
   LucideAngularModule,
   MessageCircle,
-  Mic,
   Mountain,
   Sparkles,
 } from 'lucide-angular';
@@ -23,6 +20,7 @@ import { catchError, forkJoin, map, of, timer } from 'rxjs';
 
 import { GemeloService } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
+import { Accesos } from '../../nucleo/ui/accesos';
 import { Avatar } from '../../nucleo/ui/avatar';
 import {
   aniosExperiencia,
@@ -55,6 +53,7 @@ const ICONOS_LOGRO = {
 @Component({
   selector: 'app-gemelo',
   imports: [
+    Accesos,
     ActualizarCv,
     Avatar,
     EsqueletoGemelo,
@@ -103,36 +102,6 @@ export class GemeloPagina {
   private readonly actualizadoEn = linkedSignal(() => this.datos()?.resumen.actualizado_en);
   protected readonly competencias = linkedSignal(() => this.datos()?.competencias ?? []);
   protected readonly destino = computed(() => this.datos()?.resumen.destino ?? null);
-
-  /** Ofertas, formación y entrevistas: se abren al elegir destino y hablan de ese puesto */
-  protected readonly accesos = computed(() => {
-    const d = this.destino();
-    const bloqueado = 'Las verás al elegir tu destino';
-    return [
-      {
-        titulo: 'Ofertas para ti',
-        icono: Briefcase,
-        ruta: '/empleo',
-        detalle: d ? `${d.ofertas} ofertas abiertas` : bloqueado,
-      },
-      {
-        titulo: 'Formaciones clave',
-        icono: GraduationCap,
-        ruta: '/formacion',
-        detalle: !d
-          ? bloqueado
-          : d.cursos
-            ? `${d.cursos} ${d.cursos === 1 ? 'curso' : 'cursos'} del SEPE · ${d.horas_formacion} h`
-            : 'Ya tienes lo que pide el puesto',
-      },
-      {
-        titulo: 'Entrevistas por practicar',
-        icono: Mic,
-        ruta: '/entrenador',
-        detalle: d ? `Para ${d.titulo}` : bloqueado,
-      },
-    ];
-  });
 
   /** Puesto · años de experiencia · inglés */
   protected readonly datosPerfil = computed(() => {

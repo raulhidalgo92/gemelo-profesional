@@ -26,9 +26,9 @@ describe('geometría del Sankey', () => {
     expect(t[2].x2).toBe(XH);
     // La primera etiqueta arranca con la línea y la actual termina en «Hoy»
     expect(t.map((x) => x.alineacion)).toEqual(['inicio', 'centro', 'fin']);
-    // Entre 2025 y 2026 no hubo puesto: se marca el hueco
-    expect(t[1].hueco).toBeNull();
-    expect(t[2].hueco).toBe(t[1].x2);
+    // La línea es continua, aunque haya un año entre dos puestos
+    expect(t[0].x2).toBe(t[1].x1);
+    expect(t[1].x2).toBe(t[2].x1);
   });
 
   it('no dibuja las experiencias sin año de inicio', () => {

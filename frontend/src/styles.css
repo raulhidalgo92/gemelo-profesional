@@ -319,51 +319,29 @@
   }
 
   /* Compatibilidad con las páginas existentes */
-  /* Dato con su explicación: un «ⓘ» tenue y, al pasar el ratón o con el teclado, de qué se
-     trata y de dónde sale. Uso: <span class="con-info" tabindex="0">Dato <icono/>
-     <span class="ayuda" role="tooltip">…</span></span> */
-  .con-info {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    width: max-content;
-    cursor: help;
+  /* Banner en tinta con un halo de acento (Mi gemelo, Mi futuro) */
+  .banner-tinta {
+    @apply relative block overflow-hidden rounded-[18px] bg-tinta px-5 py-5 text-white sm:px-7 sm:py-6;
   }
-  .con-info > lucide-icon {
-    color: #b3b3bf;
-    transition: color 0.15s;
-  }
-  .con-info:hover > lucide-icon,
-  .con-info:focus-visible > lucide-icon {
-    color: var(--color-tinta-suave);
-  }
-  .con-info:focus-visible {
-    outline: none;
-    border-radius: 4px;
-    box-shadow: 0 0 0 3px rgb(91 79 245 / 20%);
-  }
-  .con-info .ayuda {
+  .banner-tinta::before {
+    content: '';
     position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 6;
-    display: none;
-    width: 240px;
-    padding: 9px 11px;
-    border-radius: 10px;
-    background: var(--color-tinta);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1.45;
-    text-align: left;
-    white-space: normal;
-    box-shadow: 0 10px 24px -12px var(--color-tinta);
+    top: -330px;
+    left: -180px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: rgb(91 79 245 / 40%);
+    filter: blur(55px);
   }
-  .con-info:hover .ayuda,
-  .con-info:focus-visible .con-info .ayuda {
-    display: block;
+  .banner-tinta > * {
+    position: relative;
+  }
+  .banner-rotulo {
+    @apply block text-xs font-semibold tracking-[0.06em] text-[#c9c4ff] uppercase;
+  }
+  .banner-titulo {
+    @apply mt-1 text-xl leading-tight font-semibold tracking-tight sm:text-2xl;
   }
 
   /* Siluetas de carga: la forma de la pantalla en gris mientras llegan los datos, para que

@@ -1,9 +1,8 @@
-<header class="cabecera-pagina items-end!">
+<header class="cabecera-pagina">
   <div>
     <h1 class="titulo-pagina">Mi futuro</h1>
     <p class="subtitulo-pagina">De dónde vienes, dónde estás y hacia dónde puedes ir.</p>
   </div>
-  <p class="fuentes">Datos: ESCO · O*NET · INE · SEPE · Feina Activa · ECyL</p>
 </header>
 
 @switch (datos()) {
@@ -39,6 +38,7 @@
           [experiencias]="d.experiencias"
           [caminos]="caminos()"
           [otro]="otro()"
+          [destino]="destino()"
           [(elegido)]="elegido"
         />
       </section>
@@ -46,26 +46,39 @@
       @let camino = visible();
       @if (camino) {
         @for (c of [camino]; track c.ocupacion_uri) {
-          <app-detalle-camino
-            class="tarjeta detalle"
-            animate.enter="detalle-entra"
+          @let esDestino = c.ocupacion_uri === destino();
+          <app-banner-camino
+            class="banner-tinta mt-4"
+            animate.enter="entra"
             [camino]="c"
             [salarioActual]="d.salario_actual"
-            [esDestino]="c.ocupacion_uri === destino()"
+            [esDestino]="esDestino"
             [guardando]="guardando()"
             (elegir)="elegirDestino(c)"
             (cambiar)="cambiarOtro()"
           />
+          @if (esDestino) {
+            <app-accesos class="mt-4" animate.enter="entra" [destino]="accesos(c)" />
+          }
         }
-      } @else {
-        <section class="tarjeta detalle otro" animate.enter="detalle-entra">
+      } @else if (elegido() === 'otro') {
+        <section class="tarjeta mt-4" animate.enter="entra">
           @if (cargandoOtro()) {
             <p class="text-tinta-tenue">Calculando el camino…</p>
           } @else {
             <app-otro-destino [sugerencias]="d.sugerencias" (elegido)="alElegirPuesto($event)" />
           }
         </section>
+      } @else {
+        <section class="banner-tinta mt-4" animate.enter="entra">
+          <small class="banner-rotulo">Primer paso</small>
+          <h2 class="banner-titulo">¿A dónde quieres llegar?</h2>
+          <p class="mt-0.5 text-sm text-white/70">
+            Pulsa uno de los caminos y verás cuánto llevas y qué cambiaría.
+          </p>
+        </section>
       }
+      <p class="fuentes">Con datos de ESCO, O*NET, INE, SEPE, Feina Activa y ECyL</p>
     }
   }
 }

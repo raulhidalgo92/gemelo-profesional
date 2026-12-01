@@ -1,0 +1,44 @@
+<div class="superior">
+  <div class="min-w-0">
+    <small class="banner-rotulo"><i></i>{{ etiqueta() }}</small>
+    <h2 class="banner-titulo">
+      {{ camino().titulo }}
+      @if (camino().tipo === 'otro') {
+        <button
+          type="button"
+          class="cambiar"
+          title="Cambiar puesto"
+          aria-label="Cambiar puesto"
+          (click)="cambiar.emit()"
+        >
+          <lucide-icon [img]="iconos.Pencil" [size]="14" />
+        </button>
+      }
+    </h2>
+  </div>
+  @if (tramos().length) {
+    <p class="cuanto">
+      <b
+        ><em>{{ camino().tiene.length }}</em> de {{ tramos().length }}</b
+      >competencias
+    </p>
+  }
+</div>
+<div class="tramos" [class.muchos]="tramos().length > 30" aria-hidden="true">
+  @for (cubierta of tramos(); track $index) {
+    <i [class.si]="cubierta" [style.--n]="$index"></i>
+  }
+</div>
+<div class="inferior">
+  <span>{{ salario() }}</span>
+  @if (esDestino()) {
+    <span class="accion hecho">
+      <lucide-icon [img]="iconos.Check" [size]="17" />Es tu destino
+    </span>
+  } @else {
+    <button type="button" class="accion" [disabled]="guardando()" (click)="elegir.emit()">
+      Elegir como mi destino
+      <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="17" />
+    </button>
+  }
+</div>

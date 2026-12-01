@@ -133,16 +133,9 @@
   font-size: clamp(11px, 1.2cqi, 12px);
   line-height: 1.4;
 }
-.destino strong {
-  color: var(--c);
-  font-weight: 650;
-}
 .destino.apagado b {
   color: var(--color-tinta-suave);
   font-weight: 500;
-}
-.destino.apagado strong {
-  opacity: 0.75;
 }
 .destino.abierta.apagado b {
   color: var(--color-tinta-tenue);
@@ -255,9 +248,23 @@
   color: var(--color-tinta-suave);
   font-weight: 500;
 }
-.destinos-movil strong {
-  color: var(--c);
-  font-size: 13.5px;
+.destinos-movil small {
+  flex: none;
+  color: var(--color-tinta-tenue);
+  font-size: 12.5px;
+}
+
+/* Sin ninguno pulsado, todos los destinos pesan lo mismo */
+.sin-elegir .destino.apagado b,
+.sin-elegir .destinos-movil button b {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+.sin-elegir .destino.abierta.apagado b {
+  color: var(--color-tinta-suave);
+}
+.sin-elegir .zona:hover .cinta {
+  opacity: 1;
 }
 
 @media (max-width: 760px) {
