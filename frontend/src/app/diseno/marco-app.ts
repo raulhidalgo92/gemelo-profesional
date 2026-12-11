@@ -62,7 +62,7 @@ export class MarcoApp {
     { ruta: '/gemelo', icono: Sparkles, texto: 'Mi gemelo' },
     { ruta: '/futuro', icono: Compass, texto: 'Mi futuro' },
     { ruta: '/empleo', icono: Briefcase, texto: 'Empleo' },
-    { ruta: '/formacion', icono: GraduationCap, texto: 'Formarte' },
+    { ruta: '/formacion', icono: GraduationCap, texto: 'Formación' },
     { ruta: '/entrenador', icono: Mic, texto: 'Entrenador' },
   ];
 }

@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.api.deps import IA, SesionDB, UsuarioActual
-from app.servicios import empleo, futuro, seguridad
+from app.servicios import empleo, formacion, futuro, seguridad
 from app.servicios.empleo import Encaje, OfertaEncaje
 from app.servicios.futuro import titulo_corto
 from gemelo_core.ia import ErrorIA
@@ -38,6 +38,8 @@ class OfertaSalida(BaseModel):
 class OfertasSalida(BaseModel):
     # None: el usuario todavía no ha elegido destino
     destino: str | None
+    # Curso por el que se filtra: solo las ofertas que piden algo de lo que enseña
+    curso: str | None = None
     total: int
     provincias: list[str]
     ofertas: list[OfertaSalida]
@@ -99,18 +101,32 @@ def ofertas(
     usuario: UsuarioActual,
     s: SesionDB,
     provincia: Annotated[str | None, Query(max_length=128)] = None,
+    curso: Annotated[str | None, Query(max_length=64)] = None,
     desde: Annotated[int, Query(ge=0)] = 0,
 ) -> OfertasSalida:
-    """Ofertas de la familia profesional del destino, de la que más encaja a la que menos."""
+    """Ofertas de la familia profesional del destino, de la que más encaja a la que menos.
+
+    Con `curso`, solo las que piden algo de lo que enseña ese curso de la ruta de Formación
+    (las mismas que cuenta su página)."""
     gemelo, destino = _gemelo_y_destino(s, usuario)
     if destino is None:
         return OfertasSalida(destino=None, total=0, provincias=[], ofertas=[])
     lista = empleo.ofertas_para(s, gemelo.id, destino.grupo_isco) if destino.grupo_isco else []
+    nombre_curso = None
+    if curso:
+        elegido = next(
+            (c for c in formacion.ruta(s, gemelo, destino).cursos if c.codigo == curso), None
+        )
+        if elegido is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "curso_fuera_de_ruta")
+        nombre_curso = elegido.denominacion
+        lista = [o for o in lista if o.id in elegido.ids_ofertas]
     provincias = sorted({o.provincia for o in lista if o.provincia})
     if provincia:
         lista = [o for o in lista if o.provincia == provincia]
     return OfertasSalida(
         destino=titulo_corto(destino.titulo),
+        curso=nombre_curso,
         total=len(lista),
         provincias=provincias,
         ofertas=[_salida(o) for o in lista[desde : desde + POR_PAGINA]],

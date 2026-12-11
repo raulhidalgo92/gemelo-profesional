@@ -1,0 +1,55 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* El medidor se sale un poco de su hueco, como en el prototipo */
+.dibujo app-medidor {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 190px;
+  transform: translateY(-50%);
+}
+
+/* «Ver más» también lo cruza la línea punteada de la ruta, que termina en él */
+.ruta .ver-mas {
+  position: relative;
+  padding-block: 16px;
+}
+.ruta .ver-mas::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 50%;
+  left: 32px;
+  border-left: 2px dashed #d6d1fd;
+}
+.ruta .ver-mas:first-child::before {
+  display: none;
+}
+.ruta .ver-mas .ico {
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* Sin destino: la forma de la ruta en gris */
+.huecos.ruta i.paso {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin: 0 2px;
+  border: 1.5px solid #e3e0f6;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.fuentes {
+  margin-top: 22px;
+  color: var(--color-tinta-tenue);
+  font-size: 12px;
+  text-align: center;
+}

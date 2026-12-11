@@ -26,7 +26,7 @@ export function tituloEncaje(cubiertas: number, total: number): string {
   return `Te faltan ${faltan} competencias`;
 }
 
-/** Lo que dice el acceso a Formarte desde una oferta */
+/** Lo que dice el acceso a Formación desde una oferta */
 export function textoCursos(cursos: number, faltan: number): string {
   if (!faltan) return 'Ya tienes lo que pide';
   if (!cursos) return 'Sin cursos del SEPE para lo que falta';

@@ -59,7 +59,7 @@
         </a>
         <section class="caja-lista">
           <h2 class="apartado-titulo">Para ti</h2>
-          <p class="ayuda">Tus ofertas aparecerán aquí al elegir tu destino.</p>
+          <p class="ayuda-lista">Tus ofertas aparecerán aquí al elegir tu destino.</p>
           <div class="huecos" aria-hidden="true">
             @for (ancho of [34, 28, 40]; track ancho) {
               <div>
@@ -75,12 +75,20 @@
       } @else {
         <section class="franja">
           <div class="min-w-0">
-            <h2>
-              Hay
-              <em>{{ totalDestino() }} {{ totalDestino() === 1 ? 'oferta' : 'ofertas' }}</em>
-              para tu destino
-            </h2>
-            <p>Publicadas en Cataluña y en Castilla y León.</p>
+            @if (d.curso) {
+              <h2>
+                <em>{{ totalDestino() }} {{ totalDestino() === 1 ? 'oferta' : 'ofertas' }}</em>
+                de tu destino {{ totalDestino() === 1 ? 'pide' : 'piden' }} lo que enseña el curso
+              </h2>
+              <p>{{ d.curso }}, gratuito del SEPE.</p>
+            } @else {
+              <h2>
+                Hay
+                <em>{{ totalDestino() }} {{ totalDestino() === 1 ? 'oferta' : 'ofertas' }}</em>
+                para tu destino
+              </h2>
+              <p>Publicadas en Cataluña y en Castilla y León.</p>
+            }
           </div>
           <div class="dibujo">
             <svg viewBox="0 0 360 210" aria-hidden="true">
@@ -140,31 +148,49 @@
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 id="titulo-para-ti" class="apartado-titulo">Para ti</h2>
-              <p class="ayuda">Primero, las que más se parecen a lo que ya sabes.</p>
+              <p class="ayuda-lista">Primero, las que más se parecen a lo que ya sabes.</p>
             </div>
-            @if (d.provincias.length > 1) {
-              <label class="zona">
-                <lucide-icon [img]="iconos.MapPin" [size]="14" />
-                <span>{{ provincia() || 'Todas las provincias' }}</span>
-                <lucide-icon [img]="iconos.ChevronDown" [size]="14" />
-                <select
-                  aria-label="Provincia"
-                  [value]="provincia()"
-                  (change)="cambiarProvincia($any($event.target).value)"
+            <div class="filtros">
+              @if (d.curso) {
+                <a
+                  routerLink="/empleo"
+                  class="filtro"
+                  [attr.aria-label]="'Quitar el filtro: ' + d.curso"
                 >
-                  <option value="">Todas las provincias</option>
-                  @for (p of d.provincias; track p) {
-                    <option [value]="p">{{ p }}</option>
-                  }
-                </select>
-              </label>
-            }
+                  <span>Piden: {{ d.curso }}</span>
+                  <lucide-icon [img]="iconos.X" [size]="14" />
+                </a>
+              }
+              @if (d.provincias.length > 1) {
+                <label class="zona">
+                  <lucide-icon [img]="iconos.MapPin" [size]="14" />
+                  <span>{{ provincia() || 'Todas las provincias' }}</span>
+                  <lucide-icon [img]="iconos.ChevronDown" [size]="14" />
+                  <select
+                    aria-label="Provincia"
+                    [value]="provincia()"
+                    (change)="cambiarProvincia($any($event.target).value)"
+                  >
+                    <option value="">Todas las provincias</option>
+                    @for (p of d.provincias; track p) {
+                      <option [value]="p">{{ p }}</option>
+                    }
+                  </select>
+                </label>
+              }
+            </div>
           </div>
           <div class="lista">
             @for (o of visibles(); track o.id) {
               <app-fila-oferta [oferta]="o" />
             } @empty {
-              <p class="nada">Ahora mismo no hay ofertas abiertas para tu destino.</p>
+              <p class="nada">
+                {{
+                  d.curso
+                    ? 'Ahora mismo ninguna oferta abierta pide lo que enseña este curso.'
+                    : 'Ahora mismo no hay ofertas abiertas para tu destino.'
+                }}
+              </p>
             }
             @if (resto() > 0) {
               <button type="button" class="ver-mas" [disabled]="cargandoMas()" (click)="verMas()">
@@ -178,7 +204,7 @@
 
       <section class="bloque" aria-labelledby="titulo-pegar">
         <h2 id="titulo-pegar" class="apartado-titulo">¿Has visto una oferta en otro sitio?</h2>
-        <p class="ayuda mb-4">Te decimos cuánto encaja contigo.</p>
+        <p class="ayuda-lista mb-4">Te decimos cuánto encaja contigo.</p>
         <app-pegar-oferta [enfocar]="comparar()" />
       </section>
     </div>

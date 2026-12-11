@@ -19,7 +19,7 @@
                                         │
                                         ▼
                               FRONTEND (Angular)
-              Mi futuro · Empleo · Formarte · Entrenador
+              Mi futuro · Empleo · Formación · Entrenador
 ```
 
 ## Servicios

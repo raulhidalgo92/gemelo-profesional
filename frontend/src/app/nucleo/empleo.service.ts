@@ -21,6 +21,8 @@ export interface OfertaResumen {
 export interface Ofertas {
   /** null: todavía sin destino */
   destino: string | null;
+  /** Curso de Formación por el que se filtra: solo las ofertas que piden lo que enseña */
+  curso?: string | null;
   total: number;
   provincias: string[];
   ofertas: OfertaResumen[];
@@ -64,9 +66,10 @@ export class EmpleoService {
   /** Resultado de la última oferta pegada: no se guarda en el servidor */
   readonly pegada = signal<OfertaPegada | null>(null);
 
-  ofertas(provincia: string, desde = 0): Observable<Ofertas> {
+  ofertas(provincia: string, desde = 0, curso = ''): Observable<Ofertas> {
     const params: Record<string, string | number> = { desde };
     if (provincia) params['provincia'] = provincia;
+    if (curso) params['curso'] = curso;
     return this.http.get<Ofertas>('/api/empleo/ofertas', { params });
   }
 
