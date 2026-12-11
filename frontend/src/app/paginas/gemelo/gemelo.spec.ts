@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { MIN_ESQUELETO } from '../../nucleo/esqueleto';
 import { CompetenciaGemelo, GemeloService, ResumenGemelo } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
 import { GemeloPagina } from './gemelo';
@@ -48,7 +49,7 @@ function crear(resumen: ResumenGemelo, competencias: CompetenciaGemelo[]): HTMLE
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(GemeloPagina);
   fixture.detectChanges();
-  vi.advanceTimersByTime(300);
+  vi.advanceTimersByTime(MIN_ESQUELETO);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -76,7 +77,7 @@ describe('GemeloPagina', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-esqueleto-gemelo')).not.toBeNull();
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(MIN_ESQUELETO);
     fixture.detectChanges();
     expect(el.querySelector('app-esqueleto-gemelo')).toBeNull();
   });

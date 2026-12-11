@@ -1,0 +1,186 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<header class="cabecera-pagina">
+  <div>
+    <h1 class="titulo-pagina">Empleo</h1>
+    <p class="subtitulo-pagina">
+      @if (datos()?.destino; as destino) {
+        Ofertas reales que te acercan a <b class="font-semibold text-tinta">{{ destino }}</b
+        >.
+      } @else {
+        Ofertas reales para el puesto al que quieras llegar.
+      }
+    </p>
+  </div>
+</header>
+
+@switch (datos()) {
+  @case (undefined) {
+    <div class="hueso franja-hueso"></div>
+    <section class="caja-lista" aria-busy="true" aria-label="Cargando tus ofertas">
+      <i class="hueso h-[18px] w-24"></i>
+      <i class="hueso mt-2 h-3.5 w-72 max-w-full"></i>
+      <div class="mt-5 grid gap-5">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <div class="flex items-center gap-4">
+            <i class="hueso size-[42px] shrink-0 rounded-[13px]!"></i>
+            <span class="grid flex-1 gap-2">
+              <i class="hueso h-3.5 w-1/2"></i>
+              <i class="hueso h-3 w-1/4"></i>
+            </span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+  @case (null) {
+    <p class="text-tinta-suave">
+      No hemos podido cargar tus ofertas. Recarga la página en un momento.
+    </p>
+  }
+  @default {
+    @let d = datos()!;
+    <div class="fundido">
+      @if (!d.destino) {
+        <a routerLink="/futuro" class="banner-tinta primer mb-5">
+          <small class="banner-rotulo">Primer paso</small>
+          <span class="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <span>
+              <b class="banner-titulo block">¿A dónde quieres llegar?</b>
+              <span class="mt-0.5 block text-sm text-white/70">
+                Elige un puesto y verás las ofertas que mejor encajan contigo.
+              </span>
+            </span>
+            <span class="ir inline-flex items-center gap-1.5 text-sm font-semibold">
+              Elegir mi destino
+              <lucide-icon [img]="iconos.ArrowRight" [size]="16" />
+            </span>
+          </span>
+        </a>
+        <section class="caja-lista">
+          <h2 class="apartado-titulo">Para ti</h2>
+          <p class="ayuda">Tus ofertas aparecerán aquí al elegir tu destino.</p>
+          <div class="huecos" aria-hidden="true">
+            @for (ancho of [34, 28, 40]; track ancho) {
+              <div>
+                <i class="sello"></i>
+                <span class="grid flex-1 gap-2">
+                  <i class="h-[15px]" [style.width.%]="ancho"></i>
+                  <i class="h-3 w-1/5 opacity-75"></i>
+                </span>
+              </div>
+            }
+          </div>
+        </section>
+      } @else {
+        <section class="franja">
+          <div class="min-w-0">
+            <h2>
+              Hay
+              <em>{{ totalDestino() }} {{ totalDestino() === 1 ? 'oferta' : 'ofertas' }}</em>
+              para tu destino
+            </h2>
+            <p>Publicadas en Cataluña y en Castilla y León.</p>
+          </div>
+          <div class="dibujo">
+            <svg viewBox="0 0 360 210" aria-hidden="true">
+              <g class="yo">
+                <rect x="38" y="36" width="112" height="140" rx="16" fill="#fff" stroke="#e4e1fb" />
+                <circle cx="64" cy="64" r="13" fill="#efedff" />
+                <circle cx="61.4" cy="64" r="5.2" fill="#5b4ff5" opacity=".85" />
+                <circle cx="66.6" cy="64" r="5.2" fill="#332c78" opacity=".8" />
+                <rect x="84" y="57" width="48" height="6" rx="3" fill="#e4e1fb" />
+                <rect x="84" y="68" width="30" height="5" rx="2.5" fill="#efeff3" />
+                <rect x="54" y="94" width="50" height="16" rx="8" fill="#f1efff" />
+                <rect x="54" y="117" width="66" height="16" rx="8" fill="#f1efff" />
+                <rect x="54" y="140" width="40" height="16" rx="8" fill="#f1efff" />
+              </g>
+              <g class="of">
+                <rect
+                  x="210"
+                  y="26"
+                  width="112"
+                  height="140"
+                  rx="16"
+                  fill="#fff"
+                  stroke="#e7e7ec"
+                />
+                <rect x="226" y="44" width="34" height="34" rx="10" fill="#f1efff" />
+                <path
+                  d="M237 60v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4m-15 0h18v10h-18z"
+                  fill="none"
+                  stroke="#5b4ff5"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <rect x="268" y="50" width="40" height="6" rx="3" fill="#e7e7ec" />
+                <rect x="268" y="62" width="26" height="5" rx="2.5" fill="#efeff3" />
+                <rect x="226" y="96" width="80" height="5" rx="2.5" fill="#efeff3" />
+                <rect x="226" y="109" width="66" height="5" rx="2.5" fill="#efeff3" />
+                <rect x="226" y="122" width="74" height="5" rx="2.5" fill="#efeff3" />
+              </g>
+              <path
+                d="M150 104C170 104 190 96 210 96"
+                fill="none"
+                stroke="#b9b3fb"
+                stroke-width="2"
+                stroke-dasharray="4 5"
+              />
+              <g class="marca">
+                <circle cx="180" cy="100" r="30" fill="#fff" />
+                <circle cx="173" cy="100" r="13" fill="#5b4ff5" />
+                <circle cx="187" cy="100" r="13" fill="#9b93ff" />
+                <path d="M180 89.05A13 13 0 0 1 180 110.95A13 13 0 0 1 180 89.05Z" fill="#2c2199" />
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section class="caja-lista" aria-labelledby="titulo-para-ti">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 id="titulo-para-ti" class="apartado-titulo">Para ti</h2>
+              <p class="ayuda">Primero, las que más se parecen a lo que ya sabes.</p>
+            </div>
+            @if (d.provincias.length > 1) {
+              <label class="zona">
+                <lucide-icon [img]="iconos.MapPin" [size]="14" />
+                <span>{{ provincia() || 'Todas las provincias' }}</span>
+                <lucide-icon [img]="iconos.ChevronDown" [size]="14" />
+                <select
+                  aria-label="Provincia"
+                  [value]="provincia()"
+                  (change)="cambiarProvincia($any($event.target).value)"
+                >
+                  <option value="">Todas las provincias</option>
+                  @for (p of d.provincias; track p) {
+                    <option [value]="p">{{ p }}</option>
+                  }
+                </select>
+              </label>
+            }
+          </div>
+          <div class="lista">
+            @for (o of visibles(); track o.id) {
+              <app-fila-oferta [oferta]="o" />
+            } @empty {
+              <p class="nada">Ahora mismo no hay ofertas abiertas para tu destino.</p>
+            }
+            @if (resto() > 0) {
+              <button type="button" class="ver-mas" [disabled]="cargandoMas()" (click)="verMas()">
+                <span class="ico"><lucide-icon [img]="iconos.ChevronDown" [size]="18" /></span>
+                <b>{{ cargandoMas() ? 'Cargando…' : 'Ver ' + siguientes() + ' más' }}</b>
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="bloque" aria-labelledby="titulo-pegar">
+        <h2 id="titulo-pegar" class="apartado-titulo">¿Has visto una oferta en otro sitio?</h2>
+        <p class="ayuda mb-4">Te decimos cuánto encaja contigo.</p>
+        <app-pegar-oferta [enfocar]="comparar()" />
+      </section>
+    </div>
+  }
+}

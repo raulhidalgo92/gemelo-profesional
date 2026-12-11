@@ -1,0 +1,231 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Cabecera, como la de «Mi gemelo»: quién publica y qué ofrece */
+.quien {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.quien h1 {
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 4px;
+  color: var(--color-tinta-suave);
+  font-size: 14.5px;
+}
+.datos b {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+.datos i {
+  color: var(--color-tinta-tenue);
+  font-style: normal;
+}
+
+/* El banner del encaje: un tramo por competencia de la oferta */
+.superior {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.cuanto {
+  flex: none;
+  color: rgb(255 255 255 / 70%);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: right;
+}
+.cuanto b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.cuanto em {
+  color: #fff;
+  font-size: 40px;
+  font-style: normal;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.tramos {
+  display: flex;
+  gap: 4px;
+  margin-top: 22px;
+}
+.tramos.muchos {
+  gap: 2px;
+}
+.tramos i {
+  flex: 1;
+  height: 6px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 18%);
+}
+.tramos i.si {
+  background: #a49cff;
+  transform-origin: left;
+  animation: crece 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--n) * 28ms) backwards;
+}
+@keyframes crece {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+/* Qué puedes hacer: la franja dividida de «Mi gemelo» */
+.pasos {
+  display: grid;
+  overflow: hidden;
+  margin-top: 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 18px;
+  background: var(--color-superficie);
+}
+@media (min-width: 1280px) {
+  .pasos {
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .paso + .paso {
+    border-left: 1px solid var(--color-borde);
+  }
+}
+@media (max-width: 1279px) {
+  .paso + .paso {
+    border-top: 1px solid var(--color-borde);
+  }
+}
+.paso {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 20px;
+  transition: background 0.15s;
+}
+.paso:hover {
+  background: var(--color-fondo);
+}
+.paso:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px rgb(91 79 245 / 20%);
+}
+.ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+}
+.tx {
+  min-width: 0;
+  flex: 1;
+}
+.tx b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.375;
+}
+.tx small {
+  display: block;
+  color: var(--color-tinta-tenue);
+  font-size: 13px;
+}
+.ir {
+  flex: none;
+  color: #332c78;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.paso:hover .ir,
+.todas:hover .ico lucide-icon {
+  transform: translateX(3px);
+}
+.paso:hover .ir.sube {
+  transform: translate(2px, -2px);
+}
+
+/* Debajo, otras ofertas para seguir mirando */
+.debajo {
+  margin-top: 16px;
+  padding: 24px 26px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 20px;
+  background: var(--color-superficie);
+}
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 14px -12px 0;
+}
+.todas {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  transition: background 0.2s;
+}
+.todas:hover {
+  background: var(--color-fondo);
+}
+.todas:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 24%);
+}
+.todas b {
+  color: #332c78;
+  font-weight: 600;
+}
+.todas .ico {
+  border: 1.5px dashed #d6d1fd;
+  border-radius: 13px;
+  background: none;
+}
+.todas .ico lucide-icon {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 640px) {
+  .quien {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .quien h1 {
+    font-size: 23px;
+  }
+  .superior {
+    gap: 14px;
+  }
+  .cuanto em {
+    font-size: 32px;
+  }
+  .tramos {
+    gap: 3px;
+  }
+  .debajo {
+    padding: 20px 18px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tramos i.si {
+    animation: none;
+  }
+}

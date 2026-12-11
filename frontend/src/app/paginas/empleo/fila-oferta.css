@@ -1,0 +1,121 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+  /* En la rejilla de la lista: sin esto, un título largo ensancha la fila y la saca de la
+     tarjeta en lugar de cortarse con puntos suspensivos */
+  min-width: 0;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.fila:hover {
+  background: var(--color-fondo);
+}
+.fila:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 24%);
+}
+.tx {
+  min-width: 0;
+  flex: 1;
+}
+.tx b {
+  display: block;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx small {
+  display: block;
+  overflow: hidden;
+  color: var(--color-tinta-tenue);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cuantas {
+  display: grid;
+  flex: none;
+  justify-items: start;
+  gap: 7px;
+  width: 140px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+}
+.cuantas b {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+
+/* El encaje como una línea: la parte llena, las competencias que ya tienes */
+.linea {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 132px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ebebf0;
+}
+.linea i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a49cff, var(--color-acento));
+  transform-origin: left;
+  animation: crece 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes crece {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+.ir {
+  flex: none;
+  color: #332c78;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fila:hover .ir {
+  transform: translateX(3px);
+}
+
+/* En el móvil, el encaje pasa debajo del título */
+.movil {
+  display: none;
+}
+@media (max-width: 640px) {
+  .fila {
+    gap: 12px;
+  }
+  .cuantas,
+  .ancho {
+    display: none;
+  }
+  .movil {
+    display: inline;
+  }
+  .linea.movil {
+    display: block;
+    width: 100%;
+    max-width: 150px;
+    height: 4px;
+    margin-top: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linea i {
+    animation: none;
+  }
+}

@@ -1,0 +1,132 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+}
+/* La misma caja de escribir que el Entrenador */
+.caja {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid var(--color-seleccion);
+  border-radius: 24px;
+  background: var(--color-fondo);
+  cursor: text;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.caja:focus-within {
+  border-color: #dcd8fb;
+  background: #fff;
+  box-shadow: 0 8px 28px -14px rgb(51 44 120 / 30%);
+}
+textarea {
+  display: block;
+  width: 100%;
+  height: 104px;
+  max-height: 260px;
+  padding: 10px 12px 10px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+  outline: none;
+  resize: none;
+}
+textarea::placeholder {
+  color: var(--color-tinta-tenue);
+}
+.abajo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+}
+.nota {
+  cursor: default;
+  color: var(--color-tinta-tenue);
+  font-size: 12.5px;
+}
+.nota.error {
+  color: var(--color-error);
+}
+.enviar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-tinta);
+  color: #fff;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  animation: brota 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.enviar:hover {
+  background: #2a2a33;
+}
+.enviar:active {
+  transform: scale(0.94);
+}
+.enviar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 30%);
+}
+@keyframes brota {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Mientras compara: el gemelo se mueve en lugar de la caja (el texto se conserva) */
+.mira {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 164px;
+  border-radius: 24px;
+  background: var(--color-fondo);
+  color: var(--color-tinta-suave);
+}
+.ocupada .caja {
+  display: none;
+}
+.ocupada .mira {
+  display: flex;
+  animation: aparece 0.3s;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+.mira svg {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+}
+.mira .iz {
+  animation: a-iz 0.6s ease-in-out infinite alternate;
+}
+.mira .de {
+  animation: a-de 0.6s ease-in-out infinite alternate;
+}
+@keyframes a-iz {
+  to {
+    transform: translateX(5px);
+  }
+}
+@keyframes a-de {
+  to {
+    transform: translateX(-5px);
+  }
+}

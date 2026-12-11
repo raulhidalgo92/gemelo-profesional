@@ -16,8 +16,9 @@ import {
   Mountain,
   Sparkles,
 } from 'lucide-angular';
-import { catchError, forkJoin, map, of, timer } from 'rxjs';
+import { forkJoin } from 'rxjs';
 
+import { conEsqueleto } from '../../nucleo/esqueleto';
 import { GemeloService } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
 import { Accesos } from '../../nucleo/ui/accesos';
@@ -36,9 +37,6 @@ import { ActualizarCv, CvAplicado } from './actualizar-cv';
 import { EsqueletoGemelo } from './esqueleto';
 import { TodasCompetencias } from './todas';
 import { Trayectoria } from './trayectoria';
-
-/** Tiempo mínimo de las siluetas de carga (ms): a este panel se vuelve a menudo */
-const MIN_ESQUELETO = 300;
 
 const ICONOS_LOGRO = {
   creado: Sparkles,
@@ -75,14 +73,9 @@ export class GemeloPagina {
 
   /** undefined: cargando · null: error */
   protected readonly datos = toSignal(
-    forkJoin({
-      datos: forkJoin({
-        resumen: this.gemelo.resumen(),
-        competencias: this.gemelo.competencias(),
-      }).pipe(catchError(() => of(null))),
-      // Las siluetas se ven un mínimo para que no parpadeen si la respuesta es inmediata
-      espera: timer(MIN_ESQUELETO),
-    }).pipe(map(({ datos }) => datos)),
+    conEsqueleto(
+      forkJoin({ resumen: this.gemelo.resumen(), competencias: this.gemelo.competencias() }),
+    ),
     { initialValue: undefined },
   );
 

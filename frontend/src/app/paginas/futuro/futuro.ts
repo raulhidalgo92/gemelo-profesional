@@ -14,8 +14,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Check, FileUp, LucideAngularModule } from 'lucide-angular';
-import { catchError, forkJoin, map, of, timer } from 'rxjs';
 
+import { conEsqueleto } from '../../nucleo/esqueleto';
 import { Camino, FuturoService, Puesto, TipoCamino } from '../../nucleo/futuro.service';
 import { Accesos, DestinoAccesos } from '../../nucleo/ui/accesos';
 import { BannerCamino } from './banner-camino';
@@ -24,7 +24,6 @@ import { OtroDestino } from './otro-destino';
 import { Sankey } from './sankey';
 
 const DURACION_AVISO = 3500;
-const MIN_ESQUELETO = 500;
 
 /** «Mi futuro»: de dónde vienes, dónde estás y hacia dónde puedes ir. */
 @Component({
@@ -51,12 +50,9 @@ export class FuturoPagina {
 
   /** undefined: cargando · null: error. El esqueleto se ve al menos medio segundo: si los
    *  caminos ya estaban calculados, la respuesta llega tan rápido que parpadearía. */
-  protected readonly datos = toSignal(
-    forkJoin([this.servicio.futuro().pipe(catchError(() => of(null))), timer(MIN_ESQUELETO)]).pipe(
-      map(([futuro]) => futuro),
-    ),
-    { initialValue: undefined },
-  );
+  protected readonly datos = toSignal(conEsqueleto(this.servicio.futuro()), {
+    initialValue: undefined,
+  });
 
   protected readonly caminos = computed(() => this.datos()?.caminos ?? []);
   /** Camino hasta el puesto buscado en «otro destino» (null: todavía sin elegir) */

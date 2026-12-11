@@ -1,0 +1,117 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+@switch (vista()) {
+  @case (undefined) {
+    <div class="mb-5 flex items-center gap-4" aria-busy="true" aria-label="Cargando la oferta">
+      <i class="hueso size-14 shrink-0 rounded-[17px]!"></i>
+      <span class="grid flex-1 gap-2.5">
+        <i class="hueso h-6 w-2/3"></i>
+        <i class="hueso h-3.5 w-1/3"></i>
+      </span>
+    </div>
+    <div class="hueso h-[152px] rounded-[18px]!"></div>
+  }
+  @case (null) {
+    <section class="tarjeta">
+      <h1 class="titulo-seccion">Esta oferta ya no está disponible</h1>
+      <p class="texto-tarjeta mt-1.5">
+        Puede que se haya retirado o que la página se haya recargado. Las ofertas se renuevan cada
+        noche.
+      </p>
+      <a routerLink="/empleo" class="boton-secundario mt-5">Ver tus ofertas</a>
+    </section>
+  }
+  @default {
+    @let v = vista()!;
+    <div class="fundido">
+      <header class="quien">
+        <app-sello [empresa]="v.empresa" [pegada]="v.pegada" [grande]="true" />
+        <div class="min-w-0">
+          <h1>{{ v.titulo }}</h1>
+          <p class="datos">
+            @for (dato of v.datos; track $index) {
+              @if ($first) {
+                <b>{{ dato }}</b>
+              } @else {
+                <i aria-hidden="true">·</i><span>{{ dato }}</span>
+              }
+            }
+          </p>
+        </div>
+      </header>
+
+      <section class="banner-tinta" aria-label="Tu encaje">
+        <div class="superior">
+          <div class="min-w-0">
+            <small class="banner-rotulo">Tu encaje</small>
+            <h2 class="banner-titulo">{{ titular(v) }}</h2>
+          </div>
+          <p class="cuanto">
+            <b
+              ><em>{{ v.cubiertas }}</em> de {{ v.competencias_total }}</b
+            >competencias
+          </p>
+        </div>
+        <div class="tramos" [class.muchos]="tramos().length > 30" aria-hidden="true">
+          @for (cubierta of tramos(); track $index) {
+            <i [class.si]="cubierta" [style.--n]="$index"></i>
+          }
+        </div>
+      </section>
+
+      <nav class="pasos" aria-label="Qué puedes hacer">
+        @if (v.original; as o) {
+          <a [href]="o.url" target="_blank" rel="noopener noreferrer" class="paso">
+            <span class="ico"><lucide-icon [img]="iconos.Briefcase" [size]="19" /></span>
+            <span class="tx">
+              <b>Ver la oferta en {{ o.fuente }}</b>
+              <small>{{ o.cuando ? 'Publicada ' + o.cuando : 'Se abre en su web' }}</small>
+            </span>
+            <lucide-icon class="ir sube" [img]="iconos.ExternalLink" [size]="16" />
+          </a>
+        }
+        <a routerLink="/entrenador" class="paso">
+          <span class="ico"><lucide-icon [img]="iconos.Mic" [size]="19" /></span>
+          <span class="tx">
+            <b>Practicar la entrevista</b>
+            <small>Unos 10 minutos</small>
+          </span>
+          <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+        </a>
+        <a routerLink="/formacion" class="paso">
+          <span class="ico"><lucide-icon [img]="iconos.GraduationCap" [size]="19" /></span>
+          <span class="tx">
+            <b>Formarte en lo que te falta</b>
+            <small>{{ cursos(v) }}</small>
+          </span>
+          <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+        </a>
+        @if (v.pegada) {
+          <a routerLink="/empleo" fragment="comparar" class="paso">
+            <span class="ico"><lucide-icon [img]="iconos.ClipboardPlus" [size]="19" /></span>
+            <span class="tx">
+              <b>Comparar otra oferta</b>
+              <small>Pega otro texto</small>
+            </span>
+            <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+          </a>
+        }
+      </nav>
+
+      @if (v.parecidas.length) {
+        <section class="debajo" aria-labelledby="titulo-debajo">
+          <h2 id="titulo-debajo" class="apartado-titulo">También encajan contigo</h2>
+          <div class="lista">
+            @for (o of v.parecidas; track o.id) {
+              <app-fila-oferta [oferta]="o" />
+            }
+            <a routerLink="/empleo" class="todas">
+              <span class="ico"><lucide-icon [img]="iconos.ArrowRight" [size]="18" /></span>
+              <b>Ver todas tus ofertas</b>
+            </a>
+          </div>
+        </section>
+      }
+    </div>
+  }
+}

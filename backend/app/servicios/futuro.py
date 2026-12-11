@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.servicios.salarios import distribucion_de_isco
 from gemelo_core.ia import TAREA_CONSULTA, ClienteIA, ErrorIA
-from gemelo_core.modelos import Gemelo, Ocupacion, Oferta
+from gemelo_core.modelos import Gemelo, Ocupacion, Oferta, OfertaCompetencia
 from gemelo_core.trayectoria import Experiencia
 
 log = logging.getLogger(__name__)
@@ -34,6 +34,8 @@ UMBRAL_CUBIERTA = 0.80
 UMBRAL_CURSO = 0.78
 # Destinos con menos competencias esenciales en ESCO no dan un encaje fiable
 MIN_ESENCIALES = 5
+# Ofertas con menos competencias detectadas no dan un encaje fiable
+MIN_COMPETENCIAS_OFERTA = 3
 # Ocupaciones ESCO candidatas para situar un puesto (antes de ordenarlas por competencias)
 CANDIDATAS_PUESTO = 10
 # Peso de las competencias en común frente al parecido del título al situar un puesto
@@ -345,18 +347,23 @@ def salario_medio(s: Session, isco: str | None) -> float | None:
 
 def ofertas_del_grupo(s: Session, isco: str | None) -> int:
     """Ofertas abiertas del mismo subgrupo ISCO (dos dígitos): un puesto concreto apenas
-    tiene ofertas propias, pero su familia profesional sí refleja la demanda."""
+    tiene ofertas propias, pero su familia profesional sí refleja la demanda. Son las mismas
+    que se ven en «Empleo»: con suficientes competencias y sin repetir."""
     if not isco:
         return 0
-    return (
-        s.scalar(
-            select(func.count())
-            .select_from(Oferta)
-            .join(Ocupacion, Ocupacion.uri == Oferta.ocupacion_uri)
-            .where(func.left(Ocupacion.grupo_isco, 2) == isco[:2])
-        )
-        or 0
+    comparables = (
+        select(OfertaCompetencia.oferta_id)
+        .group_by(OfertaCompetencia.oferta_id)
+        .having(func.count() >= MIN_COMPETENCIAS_OFERTA)
     )
+    unicas = (
+        select(func.lower(Oferta.titulo), Oferta.empresa, Oferta.ubicacion)
+        .join(Ocupacion, Ocupacion.uri == Oferta.ocupacion_uri)
+        .where(func.left(Ocupacion.grupo_isco, 2) == isco[:2], Oferta.id.in_(comparables))
+        .distinct()
+        .subquery()
+    )
+    return s.scalar(select(func.count()).select_from(unicas)) or 0
 
 
 # ---------------------------------------------------------------------------

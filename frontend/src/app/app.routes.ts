@@ -107,6 +107,16 @@ export const routes: Routes = [
         loadComponent: () => import('./paginas/empleo/empleo').then((m) => m.EmpleoPagina),
       },
       {
+        path: 'empleo/pegada',
+        title: 'Oferta pegada · Empleo',
+        loadComponent: () => import('./paginas/empleo/oferta').then((m) => m.OfertaPagina),
+      },
+      {
+        path: 'empleo/:id',
+        title: 'Oferta · Empleo',
+        loadComponent: () => import('./paginas/empleo/oferta').then((m) => m.OfertaPagina),
+      },
+      {
         path: 'formacion',
         title: 'Formarte',
         loadComponent: () => import('./paginas/formacion/formacion').then((m) => m.FormacionPagina),
