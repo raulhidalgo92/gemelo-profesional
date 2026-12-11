@@ -1,0 +1,108 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+@switch (curso()) {
+  @case (undefined) {
+    <div class="mb-5 flex items-center gap-4" aria-busy="true" aria-label="Cargando el curso">
+      <i class="hueso size-14 shrink-0 rounded-[17px]!"></i>
+      <span class="grid flex-1 gap-2.5">
+        <i class="hueso h-6 w-2/3"></i>
+        <i class="hueso h-3.5 w-1/3"></i>
+      </span>
+    </div>
+    <div class="hueso h-[152px] rounded-[18px]!"></div>
+  }
+  @case (null) {
+    <section class="tarjeta">
+      <h1 class="titulo-seccion">Este curso ya no está en tu ruta</h1>
+      <p class="texto-tarjeta mt-1.5">
+        La ruta cambia con tu gemelo y con tu destino. Mira la que te proponemos ahora.
+      </p>
+      <a routerLink="/formacion" class="boton-secundario mt-5">Ver tu ruta</a>
+    </section>
+  }
+  @default {
+    @let c = curso()!;
+    <div class="fundido">
+      <header class="quien">
+        <span class="birrete" aria-hidden="true">
+          <lucide-icon [img]="iconos.GraduationCap" [size]="24" />
+        </span>
+        <div class="min-w-0">
+          <h1>{{ c.denominacion }}</h1>
+          <p class="datos">
+            @for (dato of datos(c); track $index) {
+              @if ($first) {
+                <b>{{ dato }}</b>
+              } @else {
+                <i aria-hidden="true">·</i><span>{{ dato }}</span>
+              }
+            }
+          </p>
+        </div>
+      </header>
+
+      <section class="banner-tinta" aria-label="Al terminarlo">
+        <div class="superior">
+          <div class="min-w-0">
+            <small class="banner-rotulo">Al terminarlo</small>
+            <h2 class="banner-titulo">{{ titular(c) }}</h2>
+          </div>
+          <p class="cuanto">
+            <b
+              ><em>{{ c.llegas }}</em> de {{ total() }}</b
+            >competencias
+          </p>
+        </div>
+        <div class="tramos" [class.muchos]="tramos().length > 30" aria-hidden="true">
+          @for (t of tramos(); track $index) {
+            <i [class]="t" [style.--n]="$index"></i>
+          }
+        </div>
+      </section>
+
+      <nav class="pasos" aria-label="Qué puedes hacer">
+        <a [href]="catalogo" target="_blank" rel="noopener noreferrer" class="paso">
+          <span class="ico"><lucide-icon [img]="iconos.GraduationCap" [size]="19" /></span>
+          <span class="tx">
+            <b>Ver el curso en el SEPE</b>
+            <small>Búscalo con el código {{ c.codigo }}</small>
+          </span>
+          <lucide-icon class="ir sube" [img]="iconos.ExternalLink" [size]="16" />
+        </a>
+        <a routerLink="/entrenador" class="paso">
+          <span class="ico"><lucide-icon [img]="iconos.Mic" [size]="19" /></span>
+          <span class="tx">
+            <b>Practicar lo aprendido</b>
+            <small>Unos 10 minutos</small>
+          </span>
+          <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+        </a>
+        <a routerLink="/empleo" [queryParams]="{ curso: c.codigo }" class="paso">
+          <span class="ico"><lucide-icon [img]="iconos.Briefcase" [size]="19" /></span>
+          <span class="tx">
+            <b>Ofertas que lo piden</b>
+            <small
+              >{{ c.ofertas }} {{ c.ofertas === 1 ? 'oferta' : 'ofertas' }} de tu destino</small
+            >
+          </span>
+          <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+        </a>
+      </nav>
+
+      @if (otros().length) {
+        <section class="debajo" aria-labelledby="titulo-debajo">
+          <h2 id="titulo-debajo" class="apartado-titulo">También te acercan</h2>
+          <div class="lista">
+            @for (o of otros(); track o.c.codigo) {
+              <app-fila-curso class="suelta" [curso]="o.c" [numero]="o.numero" [total]="total()" />
+            }
+            <a routerLink="/formacion" class="todas">
+              <span class="ico"><lucide-icon [img]="iconos.ArrowRight" [size]="18" /></span>
+              <b>Ver toda tu ruta</b>
+            </a>
+          </div>
+        </section>
+      }
+    </div>
+  }
+}

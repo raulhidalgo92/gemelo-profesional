@@ -1,0 +1,177 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+/* La ruta: una línea punteada une los números de una fila a la siguiente */
+:host::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -2px;
+  left: 32px;
+  border-left: 2px dashed #d6d1fd;
+}
+:host(:first-child)::before {
+  top: 50%;
+}
+:host(:last-child)::before {
+  bottom: 50%;
+}
+:host(:only-child)::before {
+  display: none;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 12px;
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.fila:hover {
+  background: var(--color-fondo);
+}
+.fila:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 24%);
+}
+.orden {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 2px;
+  border: 1.5px solid #dcd8fb;
+  border-radius: 50%;
+  background: #fff;
+  color: #332c78;
+  font-size: 14px;
+  font-weight: 650;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+}
+.fila:hover .orden {
+  border-color: var(--color-acento);
+  background: var(--color-acento);
+  color: #fff;
+}
+.orden.mas {
+  border-style: dashed;
+  color: #a49cff;
+}
+.tx {
+  min-width: 0;
+  flex: 1;
+}
+.tx b {
+  display: block;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx small {
+  display: block;
+  overflow: hidden;
+  color: var(--color-tinta-tenue);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cuantas {
+  display: grid;
+  flex: none;
+  justify-items: start;
+  gap: 7px;
+  width: 160px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.cuantas b {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+
+/* Lo que ya llevas, en lila; lo que suma este curso, en verde */
+.linea {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 132px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ebebf0;
+}
+.linea i,
+.linea u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-origin: left;
+}
+.linea i {
+  left: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a49cff, var(--color-acento));
+  animation: crece 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.linea u {
+  border-radius: 0 3px 3px 0;
+  background: #5bd69a;
+  animation: crece 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s backwards;
+}
+@keyframes crece {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+.ir {
+  flex: none;
+  color: #332c78;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fila:hover .ir {
+  transform: translateX(3px);
+}
+
+.movil {
+  display: none;
+}
+@media (max-width: 760px) {
+  .fila {
+    gap: 12px;
+  }
+  .cuantas {
+    display: none;
+  }
+  .movil {
+    display: inline;
+  }
+  .linea.movil {
+    display: block;
+    width: 100%;
+    max-width: 150px;
+    height: 4px;
+    margin-top: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linea i,
+  .linea u {
+    animation: none;
+  }
+}

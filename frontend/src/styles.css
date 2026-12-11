@@ -318,6 +318,177 @@
     color: var(--color-tinta);
   }
 
+  /* Listas de módulo (Empleo, Formación): franja que resume la página, una tarjeta con la
+     lista, «Ver más» y, sin destino, el primer paso y la forma de lo que aparecerá */
+  .ayuda-lista {
+    margin-top: 4px;
+    color: var(--color-tinta-suave);
+    font-size: 13.5px;
+  }
+
+  /* Franja baja que resume la página */
+  .franja {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 112px;
+    margin-bottom: 20px;
+    padding: 0 28px;
+    border: 1px solid #ecebfa;
+    border-radius: 20px;
+    background: radial-gradient(90% 220% at 100% 0%, #ebe8ff 0%, #f6f5ff 42%, #fff 78%);
+  }
+  .franja h2 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .franja em {
+    color: var(--color-acento);
+    font-style: normal;
+  }
+  .franja p {
+    margin-top: 3px;
+    color: var(--color-tinta-suave);
+    font-size: 14px;
+  }
+  .franja-hueso {
+    height: 112px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+  }
+
+  /* La lista, en una sola tarjeta */
+  .caja-lista,
+  .bloque {
+    padding: 24px 26px 16px;
+    border: 1px solid var(--color-borde);
+    border-radius: 20px;
+    background: var(--color-superficie);
+  }
+  .bloque {
+    margin-top: 16px;
+    padding-bottom: 24px;
+  }
+  .lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin: 14px -12px 0;
+  }
+  .nada {
+    padding: 22px 12px;
+    color: var(--color-tinta-tenue);
+    font-size: 14px;
+  }
+  .ver-mas {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    transition: background 0.2s;
+  }
+  .ver-mas:hover:not(:disabled) {
+    background: var(--color-fondo);
+  }
+  .ver-mas b {
+    color: #332c78;
+    font-weight: 600;
+  }
+  .ver-mas .ico {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1.5px dashed #d6d1fd;
+    border-radius: 13px;
+    color: var(--color-acento);
+    transition: border-color 0.2s;
+  }
+  .ver-mas:hover .ico {
+    border-color: #a59df8;
+  }
+  .ver-mas:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(91 79 245 / 24%);
+  }
+
+  /* Recién llegado: el primer paso y, debajo, la forma de lo que aparecerá */
+  .primer {
+    transition: box-shadow 0.18s;
+  }
+  .primer:hover {
+    box-shadow: 0 12px 28px -16px rgb(23 23 28 / 60%);
+  }
+  .primer .ir lucide-icon {
+    transition: transform 0.2s;
+  }
+  .primer:hover .ir lucide-icon {
+    transform: translateX(3px);
+  }
+  .huecos {
+    display: grid;
+    gap: 2px;
+    margin: 14px 0 6px;
+    mask-image: linear-gradient(#000 8%, rgb(0 0 0 / 55%) 55%, transparent);
+  }
+  .huecos > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 66px;
+  }
+  .huecos i {
+    display: block;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e6e5ee, #f1f0f6);
+  }
+  .huecos i.sello {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  /* Ilustración a la derecha de la franja */
+  .dibujo {
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    width: 190px;
+  }
+  .dibujo svg {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 190px;
+    transform: translateY(-50%);
+  }
+  @media (max-width: 760px) {
+    .franja {
+      min-height: 0;
+      padding: 18px 20px;
+    }
+    .franja h2 {
+      font-size: 17px;
+    }
+    .dibujo {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .caja-lista,
+    .bloque {
+      padding: 20px 18px 12px;
+    }
+  }
+
   /* Compatibilidad con las páginas existentes */
   /* Banner en tinta con un halo de acento (Mi gemelo, Mi futuro) */
   .banner-tinta {

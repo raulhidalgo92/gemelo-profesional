@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { signal, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,10 +50,18 @@ function servicio(datos: Partial<EmpleoService> = {}) {
   };
 }
 
-function crear<T>(componente: Type<T>, falso: object, id?: string) {
+function crear<T>(componente: Type<T>, falso: object, id?: string, curso?: string) {
+  const ruta = curso
+    ? [
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: of(convertToParamMap({ curso })), fragment: of(null) },
+        },
+      ]
+    : [];
   TestBed.configureTestingModule({
     imports: [componente],
-    providers: [provideRouter([]), { provide: EmpleoService, useValue: falso }],
+    providers: [provideRouter([]), { provide: EmpleoService, useValue: falso }, ...ruta],
   });
   // Las siluetas se ven un mínimo: se adelanta el reloj
   vi.useFakeTimers();
@@ -68,7 +76,7 @@ function crear<T>(componente: Type<T>, falso: object, id?: string) {
 afterEach(() => vi.useRealTimers());
 
 describe('textos del encaje', () => {
-  it('dice cuántas faltan y qué ofrece Formarte', () => {
+  it('dice cuántas faltan y qué ofrece Formación', () => {
     expect(tituloEncaje(7, 7)).toBe('Tienes todo lo que pide');
     expect(tituloEncaje(6, 7)).toBe('Solo te falta una competencia');
     expect(tituloEncaje(4, 7)).toBe('Te faltan 3 competencias');
@@ -112,7 +120,7 @@ describe('EmpleoPagina', () => {
     // Se ven 25: las 20 recibidas no bastan y se piden las siguientes al servidor
     el.querySelector<HTMLButtonElement>('.ver-mas')!.click();
     fixture.detectChanges();
-    expect(falso.ofertas).toHaveBeenLastCalledWith('', 20);
+    expect(falso.ofertas).toHaveBeenLastCalledWith('', 20, '');
     expect(el.querySelectorAll('app-fila-oferta')).toHaveLength(23);
     expect(el.querySelector('.ver-mas')!.textContent).toContain('Ver 7 más');
   });
@@ -177,5 +185,19 @@ describe('OfertaPagina', () => {
   it('sin oferta pegada en memoria avisa de que ya no está', () => {
     const el: HTMLElement = crear(OfertaPagina, servicio()).nativeElement;
     expect(el.textContent).toContain('Esta oferta ya no está disponible');
+  });
+});
+
+describe('EmpleoPagina filtrada por un curso', () => {
+  it('pide solo las ofertas del curso y deja quitar el filtro', () => {
+    const falso = servicio({
+      ofertas: vi.fn(() => of({ ...OFERTAS, curso: 'Análisis financiero', total: 3 })),
+    });
+    const el = crear(EmpleoPagina, falso, undefined, 'ADGN0012').nativeElement as HTMLElement;
+    expect(falso.ofertas).toHaveBeenCalledWith('', 0, 'ADGN0012');
+    expect(el.querySelector('.franja h2')!.textContent).toContain(
+      '3 ofertas de tu destino piden lo que enseña el curso',
+    );
+    expect(el.querySelector('a.filtro')!.textContent).toContain('Análisis financiero');
   });
 });

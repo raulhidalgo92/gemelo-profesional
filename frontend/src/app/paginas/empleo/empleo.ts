@@ -1,10 +1,11 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ArrowRight, ChevronDown, LucideAngularModule, MapPin } from 'lucide-angular';
-import { map } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ArrowRight, ChevronDown, LucideAngularModule, MapPin, X } from 'lucide-angular';
+import { catchError, distinctUntilChanged, EMPTY, map, Observable, throwError } from 'rxjs';
 
 import { EmpleoService, OfertaResumen, Ofertas } from '../../nucleo/empleo.service';
 import { conEsqueleto } from '../../nucleo/esqueleto';
@@ -25,16 +26,19 @@ const POR_VEZ = 20;
 })
 export class EmpleoPagina {
   private readonly servicio = inject(EmpleoService);
+  private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
 
-  protected readonly iconos = { ArrowRight, ChevronDown, MapPin };
-  protected readonly comparar = toSignal(
-    inject(ActivatedRoute).fragment.pipe(map((f) => f === 'comparar')),
-    { initialValue: false },
-  );
+  protected readonly iconos = { ArrowRight, ChevronDown, MapPin, X };
+  protected readonly comparar = toSignal(this.ruta.fragment.pipe(map((f) => f === 'comparar')), {
+    initialValue: false,
+  });
 
   /** undefined: cargando · null: error */
   protected readonly datos = signal<Ofertas | null | undefined>(undefined);
   protected readonly provincia = signal('');
+  /** Código del curso de Formación por el que se filtra (`?curso=`), o vacío */
+  private readonly curso = signal('');
   /** Las del destino en todas las provincias, para la franja */
   protected readonly totalDestino = signal(0);
   /** Ofertas ya recibidas (llegan por páginas) y cuántas se ven */
@@ -47,8 +51,22 @@ export class EmpleoPagina {
   protected readonly siguientes = computed(() => Math.min(this.resto(), POR_VEZ));
 
   constructor() {
-    // La primera vez, con las siluetas; al cambiar de provincia, la lista se sustituye sin más
-    conEsqueleto(this.servicio.ofertas('')).subscribe((d) => this.recibir(d));
+    // La primera vez, con las siluetas; al cambiar de provincia o quitar el filtro del curso,
+    // la lista se sustituye sin más
+    let primera = true;
+    this.ruta.queryParamMap
+      .pipe(
+        map((p) => p.get('curso') ?? ''),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((curso) => {
+        this.curso.set(curso);
+        this.provincia.set('');
+        if (primera) conEsqueleto(this.pedir()).subscribe((d) => this.recibir(d));
+        else this.cargar();
+        primera = false;
+      });
   }
 
   protected cambiarProvincia(valor: string): void {
@@ -64,7 +82,7 @@ export class EmpleoPagina {
       return;
     }
     this.cargandoMas.set(true);
-    this.servicio.ofertas(this.provincia(), recibidas.length).subscribe({
+    this.pedir(recibidas.length).subscribe({
       next: (d) => {
         this.recibidas.update((xs) => [...xs, ...d.ofertas]);
         this.cuantas.set(quiere);
@@ -74,8 +92,19 @@ export class EmpleoPagina {
     });
   }
 
+  /** Un curso que ya no está en la ruta (la ruta cambia con el gemelo): se quita el filtro */
+  private pedir(desde = 0): Observable<Ofertas> {
+    return this.servicio.ofertas(this.provincia(), desde, this.curso()).pipe(
+      catchError((e: HttpErrorResponse) => {
+        if (e.status !== 404 || !this.curso()) return throwError(() => e);
+        this.router.navigate(['/empleo'], { replaceUrl: true });
+        return EMPTY;
+      }),
+    );
+  }
+
   private cargar(): void {
-    this.servicio.ofertas(this.provincia()).subscribe({
+    this.pedir().subscribe({
       next: (d) => this.recibir(d),
       error: () => this.datos.set(null),
     });

@@ -7,7 +7,7 @@ Desarrollo iterativo e incremental: cada iteración entrega una parte del sistem
 | 0 · Base | Infraestructura, esqueleto dockerizado, modelo de datos, ingesta ESCO y O*NET | Buscador de competencias ESCO |
 | 1 · Gemelo | Registro con consentimiento, subida de CV/LinkedIn, extracción y normalización a ESCO | Perfil con competencias declaradas |
 | 2 · Empleo | Ingesta nocturna de ofertas, extracción de competencias, encaje explicado, oferta pegada | Lista de ofertas con % de encaje |
-| 3 · Formarte y Entrenador | Priorización de competencias por ofertas que abren; entrevista por texto y voz; nivel de inglés; evidencias | Competencias demostradas |
+| 3 · Formación y Entrenador | Priorización de competencias por ofertas que abren; entrevista por texto y voz; nivel de inglés; evidencias | Competencias demostradas |
 | 4 · Mi futuro | Transiciones O*NET ↔ ESCO, Sankey, ruta paso a paso, recálculo | Diagrama de trayectorias |
 | 5 · Evaluación | Conjunto etiquetado, métricas, acuerdo con evaluadores humanos, piloto con usuarios (SUS) | Resultados para la memoria |
 

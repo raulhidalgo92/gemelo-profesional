@@ -118,8 +118,13 @@ export const routes: Routes = [
       },
       {
         path: 'formacion',
-        title: 'Formarte',
+        title: 'Formación',
         loadComponent: () => import('./paginas/formacion/formacion').then((m) => m.FormacionPagina),
+      },
+      {
+        path: 'formacion/:codigo',
+        title: 'Curso · Formación',
+        loadComponent: () => import('./paginas/formacion/curso').then((m) => m.CursoPagina),
       },
       {
         path: 'entrenador',
