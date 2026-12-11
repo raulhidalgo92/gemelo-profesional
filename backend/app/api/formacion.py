@@ -13,11 +13,13 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.api.deps import SesionDB
+from app.api.deps import SesionDB, UsuarioActual
+from app.servicios import formacion
 from gemelo_core.modelos import (
     CorrespondenciaCnoIsco,
     EspecialidadFormativa,
     EspecialidadOcupacion,
+    Gemelo,
     Ocupacion,
 )
 
@@ -32,6 +34,30 @@ class EspecialidadSalida(BaseModel):
     horas: int | None
     modalidad: str | None
     motivo: str
+
+
+class CursoRutaSalida(BaseModel):
+    codigo: str
+    denominacion: str
+    horas: int | None
+    modalidad: str | None
+    # Competencias que faltan y que enseña: por qué está en la ruta
+    cubre: list[str]
+    # Competencias del destino antes y después de hacerlo, siguiendo la ruta en orden
+    antes: int
+    llegas: int
+    # Ofertas abiertas del destino que piden algo de lo que enseña
+    ofertas: int
+    # False: no cubre lo que pide el puesto en ESCO, pero sí lo que piden sus ofertas
+    en_ruta: bool
+
+
+class RutaSalida(BaseModel):
+    # None: el usuario todavía no ha elegido destino
+    destino: str | None
+    cubiertas: int
+    total: int
+    cursos: list[CursoRutaSalida]
 
 
 class FormacionOcupacion(BaseModel):
@@ -66,6 +92,22 @@ def agrupar(
         )
         for e, ocupaciones in sorted(por_codigo.values(), key=orden)[:limite]
     ]
+
+
+@router.get("/ruta")
+def ruta(usuario: UsuarioActual, s: SesionDB) -> RutaSalida:
+    """Cursos del SEPE hacia el destino, en el orden en que conviene hacerlos."""
+    gemelo = s.scalar(select(Gemelo).where(Gemelo.usuario_id == usuario.id))
+    destino = s.get(Ocupacion, gemelo.destino_uri) if gemelo and gemelo.destino_uri else None
+    if gemelo is None or destino is None:
+        return RutaSalida(destino=None, cubiertas=0, total=0, cursos=[])
+    r = formacion.ruta(s, gemelo, destino)
+    return RutaSalida(
+        destino=r.destino,
+        cubiertas=r.cubiertas,
+        total=r.total,
+        cursos=[CursoRutaSalida.model_validate(c, from_attributes=True) for c in r.cursos],
+    )
 
 
 @router.get("/especialidades", response_model=FormacionOcupacion)

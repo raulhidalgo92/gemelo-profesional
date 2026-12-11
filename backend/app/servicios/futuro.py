@@ -257,6 +257,8 @@ class Curso:
     denominacion: str
     horas: int | None
     cubre: list[str] = field(default_factory=list)
+    # URI ESCO de las competencias que cubre (en el mismo orden que `cubre`)
+    uris: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -316,7 +318,7 @@ def cursos_para(s: Session, competencias: list[str]) -> list[Curso]:
     filas = s.execute(
         text(
             """
-            SELECT c.titulo AS competencia, e.codigo, e.denominacion, e.horas, e.parecido
+            SELECT c.uri, c.titulo AS competencia, e.codigo, e.denominacion, e.horas, e.parecido
             FROM competencia c
             CROSS JOIN LATERAL (
               SELECT e.codigo, e.denominacion, e.horas,
@@ -336,6 +338,7 @@ def cursos_para(s: Session, competencias: list[str]) -> list[Curso]:
         nombre = f.denominacion.strip().lower()
         curso = por_nombre.setdefault(nombre, Curso(f.codigo, f.denominacion, f.horas))
         curso.cubre.append(f.competencia)
+        curso.uris.append(f.uri)
     return sorted(por_nombre.values(), key=lambda c: (-len(c.cubre), c.horas or 0, c.codigo))
 
 
