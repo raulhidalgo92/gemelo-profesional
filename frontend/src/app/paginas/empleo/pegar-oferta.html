@@ -1,0 +1,38 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<form class="pega" [class.ocupada]="ocupada()" (submit)="$event.preventDefault(); enviar()">
+  <div class="caja" (click)="enfocarCampo($event, campo)">
+    <textarea
+      #campo
+      placeholder="Pega aquí el texto de la oferta"
+      aria-label="Texto de la oferta"
+      aria-describedby="nota-pegar"
+      maxlength="20000"
+      [attr.aria-invalid]="error() || null"
+      (input)="escribir(campo)"
+      (keydown)="teclas($event)"
+    ></textarea>
+    <div class="abajo">
+      <p id="nota-pegar" class="nota" [class.error]="error()" aria-live="polite">{{ nota() }}</p>
+      @if (texto().trim()) {
+        <button
+          type="submit"
+          class="enviar"
+          aria-label="Comparar con mi gemelo"
+          title="Comparar con mi gemelo (Ctrl + Intro)"
+        >
+          <lucide-icon [img]="flecha" [size]="18" />
+        </button>
+      }
+    </div>
+  </div>
+  <div class="mira" role="status">
+    @if (ocupada()) {
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle class="iz" cx="11" cy="16" r="10" fill="#5b4ff5" opacity=".92" />
+        <circle class="de" cx="21" cy="16" r="10" fill="#9b93ff" opacity=".88" />
+      </svg>
+      <span>{{ ocupada() }}</span>
+    }
+  </div>
+</form>

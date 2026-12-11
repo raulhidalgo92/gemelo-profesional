@@ -8,6 +8,8 @@
    «Mi futuro» (similitud entre embeddings).
 3. Orden: las que más encajan, con ventaja para las de la misma ocupación que el destino;
    a igualdad, las más recientes.
+4. Oferta pegada: se extraen sus competencias con el mismo procedimiento que las ofertas
+   abiertas y se compara igual, sin guardar el texto.
 """
 
 import re
@@ -19,11 +21,16 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.servicios.futuro import MIN_COMPETENCIAS_OFERTA, UMBRAL_CUBIERTA
+from gemelo_core.extraccion import asociar_a_esco, ocupacion_probable, proponer_terminos
+from gemelo_core.ia import ClienteIA
+from gemelo_core.seudonimizacion import eliminar_datos_contacto, seudonimizar
 
 # Un «3 de 3» no puede ir por delante de un «11 de 12»: se suma a las que pide la oferta
 SUAVIZADO = 2
 # Ventaja de las ofertas de la misma ocupación (subgrupo ISCO de tres dígitos) que el destino
 VENTAJA_OCUPACION = 0.15
+# Comienzo de una oferta pegada con el que se deduce el puesto: suele empezar por él
+MAX_CONTEXTO = 300
 
 
 @dataclass
@@ -101,23 +108,34 @@ class Encaje:
 
 
 def encaje(s: Session, gemelo_id: int, oferta_id: int) -> Encaje:
+    """Encaje con una oferta guardada."""
+    uris = s.scalars(
+        text("SELECT competencia_uri FROM oferta_competencia WHERE oferta_id = :oferta"),
+        {"oferta": oferta_id},
+    ).all()
+    return encaje_con(s, gemelo_id, list(uris))
+
+
+def encaje_con(s: Session, gemelo_id: int, uris: list[str]) -> Encaje:
+    """Qué competencias de `uris` cubre ya el gemelo (y con cuál de las suyas)."""
+    if not uris:
+        return Encaje(tiene=[], faltan=[])
     filas = s.execute(
         text(
             """
             SELECT c.uri, c.titulo, m.titulo AS suya, m.parecido
-            FROM oferta_competencia oc
-            JOIN competencia c ON c.uri = oc.competencia_uri
+            FROM competencia c
             LEFT JOIN LATERAL (
               SELECT u.titulo, 1 - (c.embedding <=> u.embedding) AS parecido
               FROM gemelo_competencia gc JOIN competencia u ON u.uri = gc.competencia_uri
               WHERE gc.gemelo_id = :gemelo AND u.embedding IS NOT NULL
               ORDER BY c.embedding <=> u.embedding LIMIT 1
             ) m ON true
-            WHERE oc.oferta_id = :oferta
+            WHERE c.uri = ANY(:uris)
             ORDER BY m.parecido DESC NULLS LAST, c.titulo
             """
         ),
-        {"gemelo": gemelo_id, "oferta": oferta_id},
+        {"gemelo": gemelo_id, "uris": uris},
     ).all()
     resultado = Encaje(tiene=[], faltan=[])
     for f in filas:
@@ -128,14 +146,27 @@ def encaje(s: Session, gemelo_id: int, oferta_id: int) -> Encaje:
     return resultado
 
 
+def analizar_pegada(s: Session, ia: ClienteIA, texto: str) -> tuple[str | None, list[str]]:
+    """Puesto (ocupación ESCO) y competencias de una oferta pegada por el usuario.
+
+    El texto se seudonimiza antes de enviarlo al modelo y no se guarda en ningún sitio.
+    """
+    limpio = seudonimizar(eliminar_datos_contacto(texto)).texto
+    terminos = proponer_terminos(ia, limpio)
+    detectadas = asociar_a_esco(s, ia, terminos, contexto=limpio[:MAX_CONTEXTO])
+    ocupacion = ocupacion_probable(s, ia, limpio[:MAX_CONTEXTO])
+    return (ocupacion.uri if ocupacion else None), [c.uri for c in detectadas]
+
+
 # ---------------------------------------------------------------------------
 # Textos de las fuentes, listos para mostrar
 # ---------------------------------------------------------------------------
 
 
 def titulo_legible(titulo: str) -> str:
-    """Muchas ofertas vienen en mayúsculas: se pasan a texto normal."""
-    titulo = " ".join(titulo.split())
+    """Muchas ofertas vienen en mayúsculas: se pasan a texto normal. Algunas de Feina Activa
+    llevan pegado un código interno («CONDUCTOR/ORA DE CAMIÓ_34314»): se quita."""
+    titulo = re.sub(r"_\d+$", "", " ".join(titulo.split()))
     letras = [c for c in titulo if c.isalpha()]
     if letras and sum(c.isupper() for c in letras) > 0.7 * len(letras):
         titulo = titulo.lower()
@@ -148,11 +179,10 @@ def empresa_visible(empresa: str | None) -> str | None:
 
 
 def lugar(ubicacion: str | None, provincia: str | None) -> str | None:
-    """«Sant Antoni De Vilamajor» → «Sant Antoni de Vilamajor»"""
-    sitio = ubicacion or provincia
+    """«Sant Antoni De Vilamajor» → «Sant Antoni de Vilamajor»; «Bañeza (La)» → «La Bañeza»"""
+    sitio = re.sub(r"^(.+) \((El|La|Los|Las)\)$", r"\2 \1", ubicacion or provincia or "")
     return (
-        re.sub(r"(?<= )(De|Del|La|Les|Las|Los|El|I|Y)(?= )", lambda m: m[0].lower(), sitio or "")
-        or None
+        re.sub(r"(?<= )(De|Del|La|Les|Las|Los|El|I|Y)(?= )", lambda m: m[0].lower(), sitio) or None
     )
 
 

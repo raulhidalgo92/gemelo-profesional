@@ -1,0 +1,109 @@
+// Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
+// SPDX-License-Identifier: Apache-2.0
+import { Component, computed, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import {
+  ArrowRight,
+  Briefcase,
+  ClipboardPlus,
+  ExternalLink,
+  GraduationCap,
+  LucideAngularModule,
+  Mic,
+} from 'lucide-angular';
+import { of } from 'rxjs';
+
+import { EmpleoService, Encaje, FUENTES } from '../../nucleo/empleo.service';
+import { conEsqueleto } from '../../nucleo/esqueleto';
+import { publicada, textoCursos, tituloEncaje } from './encaje';
+import { FilaOferta } from './fila-oferta';
+import { Sello } from './sello';
+
+/** Lo que muestra la página, venga de una oferta abierta o de una pegada */
+interface Vista extends Encaje {
+  titulo: string;
+  empresa: string | null;
+  pegada: boolean;
+  /** Empresa, lugar, salario, jornada y contrato que se conozcan */
+  datos: string[];
+  /** Enlace a la oferta original (solo en las abiertas) */
+  original: { url: string; fuente: string; cuando: string | null } | null;
+}
+
+/** Página de una oferta: cuánto encaja contigo y qué puedes hacer. Nada más. */
+@Component({
+  selector: 'app-oferta',
+  imports: [FilaOferta, LucideAngularModule, RouterLink, Sello],
+  templateUrl: './oferta.html',
+  styleUrl: './oferta.css',
+  // Escape vuelve a la lista, como el atrás del navegador
+  host: { '(document:keydown.escape)': 'volver()' },
+})
+export class OfertaPagina {
+  private readonly servicio = inject(EmpleoService);
+  private readonly router = inject(Router);
+
+  /** Parámetro de la ruta; sin él, es la última oferta pegada */
+  readonly id = input<string>();
+
+  protected readonly iconos = {
+    ArrowRight,
+    Briefcase,
+    ClipboardPlus,
+    ExternalLink,
+    GraduationCap,
+    Mic,
+  };
+
+  private readonly abierta = rxResource({
+    params: () => this.id(),
+    stream: ({ params }) =>
+      params ? conEsqueleto(this.servicio.oferta(Number(params))) : of(null),
+  });
+
+  /** undefined: cargando · null: no existe (o la pegada ya no está en memoria) */
+  protected readonly vista = computed<Vista | null | undefined>(() => {
+    if (!this.id()) {
+      const p = this.servicio.pegada();
+      return (
+        p && {
+          ...p,
+          titulo: p.titulo ?? 'Oferta pegada',
+          empresa: null,
+          pegada: true,
+          datos: ['Oferta pegada por ti'],
+          original: null,
+        }
+      );
+    }
+    if (this.abierta.isLoading()) return undefined;
+    const o = this.abierta.hasValue() ? this.abierta.value() : null;
+    if (!o) return null;
+    return {
+      ...o,
+      pegada: false,
+      datos: [o.empresa, o.lugar, o.salario, o.jornada, o.contrato].filter((x): x is string => !!x),
+      original: o.url
+        ? { url: o.url, fuente: FUENTES[o.fuente] ?? o.fuente, cuando: publicada(o.publicada_en) }
+        : null,
+    };
+  });
+
+  protected readonly tramos = computed(() => {
+    const v = this.vista();
+    return v ? Array.from({ length: v.competencias_total }, (_, i) => i < v.cubiertas) : [];
+  });
+
+  protected titular(v: Vista): string {
+    return tituloEncaje(v.cubiertas, v.competencias_total);
+  }
+
+  protected cursos(v: Vista): string {
+    return textoCursos(v.cursos, v.faltan.length);
+  }
+
+  protected volver(): void {
+    if (!document.querySelector('dialog[open]')) this.router.navigate(['/empleo']);
+  }
+}

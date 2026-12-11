@@ -1,0 +1,40 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+:host(.grande) {
+  width: 56px;
+  height: 56px;
+  border-radius: 17px;
+  font-size: 21px;
+}
+:host(.t0) {
+  background: #f1efff;
+  color: #4b3fd0;
+}
+:host(.t1) {
+  background: #e8f2fd;
+  color: #2763a8;
+}
+:host(.t2) {
+  background: #e6f5f1;
+  color: #1d7360;
+}
+:host(.t3) {
+  background: #fbeef5;
+  color: #a13a74;
+}
+:host(.gris) {
+  background: var(--color-seleccion);
+  color: var(--color-tinta-suave);
+}

@@ -7,9 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from app.api import cuenta
+from app.api import cuenta, empleo
+from app.api.deps import obtener_cliente_ia
 from app.main import app
 from app.servicios import correo, futuro
+from app.servicios import empleo as servicio_empleo
 from app.servicios.empleo import contrato, empresa_visible, jornada, lugar, salario, titulo_legible
 from gemelo_core.modelos import (
     Competencia,
@@ -33,10 +35,13 @@ Jornada: Jornada parcial matí (20 hores - jornada setmanal)"""
 def test_los_textos_de_las_fuentes_se_limpian():
     assert titulo_legible("CONTROLLER  FINANCIERO/A") == "Controller financiero/a"
     assert titulo_legible("Analista SAP FI") == "Analista SAP FI"
+    assert titulo_legible("CONDUCTOR/ORA DE CAMIÓ_34314") == "Conductor/ora de camió"
     assert empresa_visible("Oficina de Treball del SOC") is None
     assert empresa_visible("Nexo Asesores") == "Nexo Asesores"
     assert lugar("Sant Antoni De Vilamajor", "Barcelona") == "Sant Antoni de Vilamajor"
     assert lugar(None, "León") == "León"
+    assert lugar("Bañeza (La)", "León") == "La Bañeza"
+    assert lugar("Navas del Marqués (Las)", "Ávila") == "Las Navas del Marqués"
     assert lugar(None, None) is None
 
 
@@ -176,3 +181,72 @@ def test_una_oferta_que_no_existe_da_404(laura):
 
 def test_empleo_exige_sesion(bd):
     assert TestClient(app).get("/api/empleo/ofertas").status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# Oferta pegada (modelo de lenguaje simulado)
+# ---------------------------------------------------------------------------
+
+PEGADA = "Buscamos analista financiero/a. Contabilidad, estadística y fiscalidad. " * 2
+
+
+@pytest.fixture
+def con_ia(laura, monkeypatch):
+    """La extracción devuelve el puesto 2413 y tres competencias, sin llamar al modelo."""
+    empleo.limite_pegadas.reiniciar()
+    monkeypatch.setattr(
+        servicio_empleo, "analizar_pegada", lambda s, ia, texto: ("o/2413", ["c/0", "c/2", "c/3"])
+    )
+    app.dependency_overrides[obtener_cliente_ia] = lambda: object()
+    yield laura
+    app.dependency_overrides.pop(obtener_cliente_ia, None)
+
+
+def test_una_oferta_pegada_se_compara_con_el_gemelo(con_ia):
+    r = con_ia.post("/api/empleo/pegada", json={"texto": PEGADA})
+    assert r.status_code == 200
+    o = r.json()
+    assert (o["titulo"], o["cubiertas"], o["competencias_total"]) == ("Puesto 2413", 1, 3)
+    assert o["faltan"] == ["estadística", "fiscalidad"]
+    assert o["cursos"] == 1
+    assert [p["titulo"] for p in o["parecidas"]] == ["Analista", "Contable", "Fiscalista"]
+
+
+def test_una_oferta_pegada_sin_competencias_no_se_puede_comparar(con_ia, monkeypatch):
+    monkeypatch.setattr(servicio_empleo, "analizar_pegada", lambda s, ia, texto: (None, []))
+    r = con_ia.post("/api/empleo/pegada", json={"texto": PEGADA})
+    assert (r.status_code, r.json()["detail"]) == (422, "sin_competencias")
+
+
+def test_un_texto_demasiado_corto_no_se_analiza(con_ia):
+    assert con_ia.post("/api/empleo/pegada", json={"texto": "Analista"}).status_code == 422
+
+
+def test_las_ofertas_pegadas_tienen_un_limite(con_ia, monkeypatch):
+    monkeypatch.setattr(empleo, "limite_pegadas", empleo.seguridad.Limitador(1, 3600))
+    assert con_ia.post("/api/empleo/pegada", json={"texto": PEGADA}).status_code == 200
+    assert con_ia.post("/api/empleo/pegada", json={"texto": PEGADA}).status_code == 429
+
+
+def test_sin_ia_no_se_analiza_la_oferta(laura):
+    app.dependency_overrides[obtener_cliente_ia] = lambda: None
+    try:
+        r = laura.post("/api/empleo/pegada", json={"texto": PEGADA})
+    finally:
+        app.dependency_overrides.pop(obtener_cliente_ia, None)
+    assert (r.status_code, r.json()["detail"]) == (503, "ia_no_disponible")
+
+
+def test_la_oferta_pegada_se_seudonimiza_antes_del_modelo(monkeypatch):
+    enviados = []
+
+    def proponer(ia, texto):
+        enviados.append(texto)
+        return []
+
+    monkeypatch.setattr(servicio_empleo, "proponer_terminos", proponer)
+    monkeypatch.setattr(servicio_empleo, "asociar_a_esco", lambda *a, **k: [])
+    monkeypatch.setattr(servicio_empleo, "ocupacion_probable", lambda s, ia, t: enviados.append(t))
+    texto = "Analista financiero. Envía tu CV a rrhh@empresa.es o llama al 612 345 678."
+    assert servicio_empleo.analizar_pegada(None, None, texto) == (None, [])
+    assert all("rrhh@empresa.es" not in t and "612 345 678" not in t for t in enviados)
