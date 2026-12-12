@@ -160,10 +160,18 @@
               <p class="error-campo" role="alert">{{ errorArchivo() }}</p>
             }
 
-            <p class="mt-5 flex items-start gap-2.5 text-[13px] leading-relaxed text-tinta-tenue">
-              <lucide-icon [img]="iconos.LockKeyhole" [size]="15" class="mt-0.5 shrink-0" />
-              Borramos el archivo nada más analizarlo y quitamos tus datos de contacto antes de usar
-              la IA. Solo guardamos tus competencias y tu experiencia.
+            <!-- La misma nota que en «Actualizar tu CV» -->
+            <p class="mt-5 flex items-start gap-2.5 text-[13px] leading-[1.45] text-tinta-suave">
+              <lucide-icon
+                class="mt-[2.5px] shrink-0 text-acento"
+                [img]="iconos.ShieldCheck"
+                [size]="16"
+              />
+              <span>
+                <b class="font-semibold text-tinta">No guardamos el archivo.</b>
+                Lo leemos, ocultamos tus datos personales y nos quedamos solo con tu trayectoria y
+                tus competencias.
+              </span>
             </p>
 
             <div class="mt-10 flex items-center justify-between">
@@ -202,14 +210,14 @@
                   <li
                     class="group flex items-start gap-3 rounded-xl border border-borde bg-superficie px-4 py-3 transition hover:border-tinta/20"
                   >
-                    <span class="mt-1 size-2 shrink-0 rounded-full bg-acento"></span>
+                    <span class="mt-[7px] size-2 shrink-0 rounded-full bg-acento"></span>
                     <div class="min-w-0 flex-1">
                       <p class="text-[15px] leading-snug font-medium first-letter:uppercase">
                         {{ c.titulo }}
                       </p>
                       @if (c.origen) {
                         <p class="mt-0.5 truncate text-xs text-tinta-tenue">
-                          En tu CV: «{{ c.origen }}»
+                          En tu CV: “{{ c.origen }}”
                         </p>
                       }
                     </div>

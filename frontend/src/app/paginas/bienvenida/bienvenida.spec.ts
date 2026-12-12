@@ -101,6 +101,6 @@ describe('BienvenidaPagina', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('Tus competencias');
-    expect(el.textContent).toContain('En tu CV: «Contabilidad»');
+    expect(el.textContent).toContain('En tu CV: “Contabilidad”');
   });
 });
