@@ -161,7 +161,7 @@
                   </span>
                   <div class="min-w-0">
                     <b class="first-letter:uppercase">{{ c.titulo }}</b>
-                    <small>En tu CV: «{{ c.termino }}» · {{ alcance(c.alcance) }}</small>
+                    <small>En tu CV: “{{ c.termino }}” · {{ alcance(c.alcance) }}</small>
                   </div>
                 </label>
               }
@@ -189,7 +189,7 @@
                     <b class="first-letter:uppercase">{{ c.titulo }}</b>
                     <small>
                       @if (c.origen) {
-                        En tu CV anterior: «{{ c.origen }}» ·
+                        En tu CV anterior: “{{ c.origen }}” ·
                       }
                       {{ alcance(c.alcance) }}
                     </small>
