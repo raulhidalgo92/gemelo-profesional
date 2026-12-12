@@ -12,6 +12,7 @@
    de parecido.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from sqlalchemy import select, text
@@ -51,6 +52,8 @@ class CursoRuta:
     en_ruta: bool
     # Cuáles son esas ofertas (para filtrar Empleo por curso)
     ids_ofertas: set[int] = field(default_factory=set, repr=False)
+    # URI ESCO de lo que enseña (para filtrar Formación por oferta)
+    uris: list[str] = field(default_factory=list, repr=False)
 
 
 @dataclass
@@ -124,7 +127,15 @@ def _curso(
         ofertas=len(por_curso.get(c.codigo, ())),
         en_ruta=en_ruta,
         ids_ofertas=por_curso.get(c.codigo, set()),
+        uris=c.uris,
     )
+
+
+def cursos_de_oferta(s: Session, r: Ruta, oferta_id: int) -> list[str]:
+    """Códigos de los cursos de la ruta que enseñan algo que pide la oferta (y que, por
+    estar en la ruta, al usuario le falta): lo contrario de filtrar Empleo por curso."""
+    pedidos = ofertas_por_curso(s, [oferta_id], r.cursos)
+    return [c.codigo for c in r.cursos if c.codigo in pedidos]
 
 
 def pedidas_que_faltan(s: Session, gemelo_id: int, ofertas: list[int]) -> list[str]:
@@ -161,7 +172,9 @@ def pedidas_que_faltan(s: Session, gemelo_id: int, ofertas: list[int]) -> list[s
     )
 
 
-def ofertas_por_curso(s: Session, ofertas: list[int], cursos: list[Curso]) -> dict[str, set[int]]:
+def ofertas_por_curso(
+    s: Session, ofertas: list[int], cursos: Sequence[Curso | CursoRuta]
+) -> dict[str, set[int]]:
     """Cuáles de `ofertas` piden alguna competencia que enseña cada curso."""
     uris = {uri: c.codigo for c in cursos for uri in c.uris}
     if not ofertas or not uris:

@@ -26,6 +26,8 @@ export interface Ruta {
   cubiertas: number;
   total: number;
   cursos: CursoRuta[];
+  /** Oferta de Empleo por la que se filtra (`?oferta=`): cuáles de los cursos pide */
+  oferta?: { titulo: string; cursos: string[] } | null;
 }
 
 /** Buscador del catálogo de especialidades del SEPE: no tiene enlace directo a cada una */
@@ -39,9 +41,10 @@ export class FormacionService {
 
   /** La misma ruta para la lista y para la página de cada curso, pedida una vez por visita
    *  (`nueva`: se vuelve a calcular, por ejemplo al entrar de nuevo en la sección). */
-  ruta(nueva = false): Observable<Ruta> {
+  ruta(nueva = false, oferta = ''): Observable<Ruta> {
     if (nueva || !this.cache) {
-      this.cache = this.http.get<Ruta>('/api/formacion/ruta').pipe(shareReplay(1));
+      const params: Record<string, string> = oferta ? { oferta } : {};
+      this.cache = this.http.get<Ruta>('/api/formacion/ruta', { params }).pipe(shareReplay(1));
     }
     return this.cache;
   }
