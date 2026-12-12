@@ -101,11 +101,27 @@
         </section>
 
         <section class="caja-lista" aria-labelledby="titulo-ruta">
-          <h2 id="titulo-ruta" class="apartado-titulo">Tu ruta</h2>
-          <p class="ayuda-lista">{{ resumen() }}</p>
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 id="titulo-ruta" class="apartado-titulo">Tu ruta</h2>
+              <p class="ayuda-lista">{{ resumen() }}</p>
+            </div>
+            <div class="filtros">
+              @if (d.oferta; as o) {
+                <a
+                  routerLink="/formacion"
+                  class="filtro"
+                  [attr.aria-label]="'Quitar el filtro: ' + o.titulo"
+                >
+                  <span>Para: {{ o.titulo }}</span>
+                  <lucide-icon [img]="iconos.X" [size]="14" />
+                </a>
+              }
+            </div>
+          </div>
           <div class="lista ruta">
-            @for (c of visibles(); track c.codigo; let i = $index) {
-              <app-fila-curso [curso]="c" [numero]="c.en_ruta ? i + 1 : 0" [total]="d.total" />
+            @for (c of visibles(); track c.codigo) {
+              <app-fila-curso [curso]="c" [numero]="numero(c)" [total]="d.total" />
             }
             @if (ocultos()) {
               <button type="button" class="ver-mas" (click)="verTodos.set(true)">

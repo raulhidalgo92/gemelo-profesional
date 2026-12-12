@@ -14,13 +14,14 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import SesionDB, UsuarioActual
-from app.servicios import formacion
+from app.servicios import empleo, formacion
 from gemelo_core.modelos import (
     CorrespondenciaCnoIsco,
     EspecialidadFormativa,
     EspecialidadOcupacion,
     Gemelo,
     Ocupacion,
+    Oferta,
 )
 
 router = APIRouter()
@@ -52,12 +53,20 @@ class CursoRutaSalida(BaseModel):
     en_ruta: bool
 
 
+class OfertaFiltro(BaseModel):
+    titulo: str
+    # Cursos de la ruta que enseñan algo que pide la oferta
+    cursos: list[str]
+
+
 class RutaSalida(BaseModel):
     # None: el usuario todavía no ha elegido destino
     destino: str | None
     cubiertas: int
     total: int
     cursos: list[CursoRutaSalida]
+    # Oferta por la que se filtra (`?oferta=`), o None
+    oferta: OfertaFiltro | None = None
 
 
 class FormacionOcupacion(BaseModel):
@@ -95,8 +104,17 @@ def agrupar(
 
 
 @router.get("/ruta")
-def ruta(usuario: UsuarioActual, s: SesionDB) -> RutaSalida:
-    """Cursos del SEPE hacia el destino, en el orden en que conviene hacerlos."""
+def ruta(
+    usuario: UsuarioActual,
+    s: SesionDB,
+    oferta: Annotated[int | None, Query(ge=1)] = None,
+) -> RutaSalida:
+    """Cursos del SEPE hacia el destino, en el orden en que conviene hacerlos.
+
+    Con `oferta`, además, cuáles de ellos enseñan algo que pide esa oferta de Empleo."""
+    fila = s.get(Oferta, oferta) if oferta else None
+    if oferta and fila is None:
+        raise HTTPException(status_code=404, detail="oferta_no_encontrada")
     gemelo = s.scalar(select(Gemelo).where(Gemelo.usuario_id == usuario.id))
     destino = s.get(Ocupacion, gemelo.destino_uri) if gemelo and gemelo.destino_uri else None
     if gemelo is None or destino is None:
@@ -107,6 +125,12 @@ def ruta(usuario: UsuarioActual, s: SesionDB) -> RutaSalida:
         cubiertas=r.cubiertas,
         total=r.total,
         cursos=[CursoRutaSalida.model_validate(c, from_attributes=True) for c in r.cursos],
+        oferta=OfertaFiltro(
+            titulo=empleo.titulo_legible(fila.titulo),
+            cursos=formacion.cursos_de_oferta(s, r, fila.id),
+        )
+        if fila
+        else None,
     )
 
 

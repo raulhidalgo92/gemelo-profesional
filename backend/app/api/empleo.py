@@ -142,6 +142,10 @@ def oferta(oferta_id: int, usuario: UsuarioActual, s: SesionDB) -> OfertaDetalle
         raise HTTPException(status.HTTP_404_NOT_FOUND, "oferta_no_encontrada")
     encaje = _encaje(s, gemelo, destino, empleo.encaje(s, gemelo.id, fila.id), fila.ocupacion_uri)
     encaje.parecidas = [o for o in encaje.parecidas if o.id != fila.id][:MAX_PARECIDAS]
+    if destino is not None:
+        # Los mismos cursos que salen al filtrar Formación por esta oferta
+        r = formacion.ruta(s, gemelo, destino)
+        encaje.cursos = len(formacion.cursos_de_oferta(s, r, fila.id))
     return OfertaDetalle(
         **encaje.model_dump(),
         id=fila.id,

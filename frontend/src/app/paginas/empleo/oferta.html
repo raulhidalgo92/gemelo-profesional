@@ -78,7 +78,7 @@
           </span>
           <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
         </a>
-        <a routerLink="/formacion" class="paso">
+        <a routerLink="/formacion" [queryParams]="v.pegada ? {} : { oferta: id() }" class="paso">
           <span class="ico"><lucide-icon [img]="iconos.GraduationCap" [size]="19" /></span>
           <span class="tx">
             <b>Formarte en lo que te falta</b>

@@ -22,7 +22,7 @@ const POR_VEZ = 20;
   selector: 'app-empleo',
   imports: [FilaOferta, LucideAngularModule, PegarOferta, RouterLink],
   templateUrl: './empleo.html',
-  styleUrl: './empleo.css',
+  styleUrls: ['./filtro.css', './empleo.css'],
 })
 export class EmpleoPagina {
   private readonly servicio = inject(EmpleoService);

@@ -137,6 +137,7 @@ def test_sin_destino_no_hay_ruta(laura, bd):
         "cubiertas": 0,
         "total": 0,
         "cursos": [],
+        "oferta": None,
     }
 
 
@@ -152,3 +153,17 @@ def test_empleo_filtra_las_ofertas_que_cuenta_el_curso(laura):
     assert laura.get("/api/empleo/ofertas", params={"curso": "E2"}).json()["total"] == 1
     r = laura.get("/api/empleo/ofertas", params={"curso": "NO"})
     assert (r.status_code, r.json()["detail"]) == (404, "curso_fuera_de_ruta")
+
+
+def test_formacion_filtra_los_cursos_que_pide_la_oferta(laura):
+    ofertas = {o["titulo"]: o["id"] for o in laura.get("/api/empleo/ofertas").json()["ofertas"]}
+    # La primera oferta pide contabilidad (ya la tiene), SAP y estadística
+    primera = ofertas["Oferta 0"]
+    r = laura.get("/api/formacion/ruta", params={"oferta": primera}).json()
+    assert r["oferta"] == {"titulo": "Oferta 0", "cursos": ["E2", "E4"]}
+    # La lista completa sigue ahí, y la página de la oferta cuenta los mismos cursos
+    assert len(r["cursos"]) > 2
+    assert laura.get(f"/api/empleo/ofertas/{primera}").json()["cursos"] == 2
+    assert laura.get("/api/formacion/ruta").json()["oferta"] is None
+    r = laura.get("/api/formacion/ruta", params={"oferta": 999999})
+    assert (r.status_code, r.json()["detail"]) == (404, "oferta_no_encontrada")
