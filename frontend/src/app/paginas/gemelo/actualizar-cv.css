@@ -213,9 +213,10 @@
   font-size: 13px;
   line-height: 1.45;
 }
+/* 2,5 px: centrado con las minúsculas de la primera línea, como la nota de privacidad */
 .fin lucide-icon {
   flex: none;
-  margin-top: 1px;
+  margin-top: 2.5px;
   color: var(--color-tinta-tenue);
 }
 .fin b {
