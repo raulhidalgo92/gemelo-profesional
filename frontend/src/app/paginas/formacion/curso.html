@@ -12,13 +12,21 @@
     <div class="hueso h-[152px] rounded-[18px]!"></div>
   }
   @case (null) {
-    <section class="tarjeta">
-      <h1 class="titulo-seccion">Este curso ya no está en tu ruta</h1>
-      <p class="texto-tarjeta mt-1.5">
-        La ruta cambia con tu gemelo y con tu destino. Mira la que te proponemos ahora.
-      </p>
-      <a routerLink="/formacion" class="boton-secundario mt-5">Ver tu ruta</a>
-    </section>
+    @if (fallo()) {
+      <section class="tarjeta">
+        <h1 class="titulo-seccion">No hemos podido cargar el curso</h1>
+        <p class="texto-tarjeta mt-1.5">Recarga la página en un momento.</p>
+        <a routerLink="/formacion" class="boton-secundario mt-5">Ver tu ruta</a>
+      </section>
+    } @else {
+      <section class="tarjeta">
+        <h1 class="titulo-seccion">Este curso ya no está en tu ruta</h1>
+        <p class="texto-tarjeta mt-1.5">
+          La ruta cambia con tu gemelo y con tu destino. Mira la que te proponemos ahora.
+        </p>
+        <a routerLink="/formacion" class="boton-secundario mt-5">Ver tu ruta</a>
+      </section>
+    }
   }
   @default {
     @let c = curso()!;

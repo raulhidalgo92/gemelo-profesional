@@ -1,5 +1,6 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import {
   LucideAngularModule,
   Mic,
 } from 'lucide-angular';
-import { of } from 'rxjs';
+import { catchError, of, throwError } from 'rxjs';
 
 import { EmpleoService, Encaje, FUENTES } from '../../nucleo/empleo.service';
 import { conEsqueleto } from '../../nucleo/esqueleto';
@@ -56,11 +57,27 @@ export class OfertaPagina {
     Mic,
   };
 
+  /** La oferta; false si ya no existe (404) y null si no se ha podido cargar */
   private readonly abierta = rxResource({
     params: () => this.id(),
     stream: ({ params }) =>
-      params ? conEsqueleto(this.servicio.oferta(Number(params))) : of(null),
+      params
+        ? conEsqueleto(
+            this.servicio
+              .oferta(Number(params))
+              .pipe(
+                catchError((e: HttpErrorResponse) =>
+                  e.status === 404 ? of(false as const) : throwError(() => e),
+                ),
+              ),
+          )
+        : of(null),
   });
+
+  /** La oferta abierta no se ha podido cargar (error de red o del servidor) */
+  protected readonly fallo = computed(
+    () => !!this.id() && !this.abierta.isLoading() && this.abierta.value() === null,
+  );
 
   /** undefined: cargando · null: no existe (o la pegada ya no está en memoria) */
   protected readonly vista = computed<Vista | null | undefined>(() => {
@@ -103,7 +120,9 @@ export class OfertaPagina {
     return textoCursos(v.cursos, v.faltan.length);
   }
 
+  /** Vuelve a la lista tal como estaba: si venías filtrada por un curso (`?curso=`), sigue así */
   protected volver(): void {
-    if (!document.querySelector('dialog[open]')) this.router.navigate(['/empleo']);
+    if (!document.querySelector('dialog[open]'))
+      this.router.navigate(['/empleo'], { queryParamsHandling: 'preserve' });
   }
 }

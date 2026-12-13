@@ -3,7 +3,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MIN_ESQUELETO } from '../../nucleo/esqueleto';
@@ -40,8 +40,10 @@ const RUTA: Ruta = {
   ],
 };
 
-function crear<T>(componente: Type<T>, ruta: Ruta, codigo?: string, oferta?: string) {
-  const servicio = { ruta: vi.fn(() => of(ruta)) };
+function crear<T>(componente: Type<T>, ruta: Ruta | Error, codigo?: string, oferta?: string) {
+  const servicio = {
+    ruta: vi.fn(() => (ruta instanceof Error ? throwError(() => ruta) : of(ruta))),
+  };
   const activa = oferta
     ? [
         {
@@ -147,5 +149,11 @@ describe('CursoPagina', () => {
   it('un curso que ya no está en la ruta lo avisa', () => {
     const { el } = crear(CursoPagina, RUTA, 'NO');
     expect(el.textContent).toContain('Este curso ya no está en tu ruta');
+  });
+
+  it('si la ruta no carga, no dice que el curso ha salido de ella', () => {
+    const { el } = crear(CursoPagina, new Error('red'), 'C2');
+    expect(el.textContent).toContain('No hemos podido cargar el curso');
+    expect(el.textContent).not.toContain('ya no está en tu ruta');
   });
 });
