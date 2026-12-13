@@ -107,7 +107,7 @@ describe('Mi futuro', () => {
     expect(banner.querySelectorAll('.tramos i.si')).toHaveLength(1);
     expect(banner.querySelectorAll('.tramos i')).toHaveLength(5);
     expect(el.querySelector('.destino[aria-pressed=true]')?.textContent).toContain('Tu destino');
-    expect(el.querySelector('a.acceso[href="/empleo"]')?.textContent).toContain('337 ofertas');
+    expect(el.querySelector('a.acceso[href="/empleo"] .cifra')?.textContent).toBe('337');
   });
 
   it('al pulsar un camino se ve cuánto llevas, y elegirlo lo guarda', () => {
