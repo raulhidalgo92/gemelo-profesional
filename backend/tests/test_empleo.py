@@ -175,6 +175,56 @@ def test_el_detalle_explica_el_encaje(laura):
     assert [p["titulo"] for p in o["parecidas"]] == ["Contable", "Fiscalista"]
 
 
+def test_una_oferta_retirada_de_su_web_no_enlaza(laura, bd, monkeypatch):
+    primera = laura.get("/api/empleo/ofertas").json()["ofertas"][0]["id"]
+    with bd() as s:
+        s.execute(text("UPDATE oferta SET fuente = 'ecyl' WHERE id = :id"), {"id": primera})
+        s.commit()
+    monkeypatch.setattr(servicio_empleo, "enlace_publicado", lambda url: False)
+    o = laura.get(f"/api/empleo/ofertas/{primera}").json()
+    assert (o["url"], o["retirada"]) == (None, True)
+    monkeypatch.setattr(servicio_empleo, "enlace_publicado", lambda url: True)
+    o = laura.get(f"/api/empleo/ofertas/{primera}").json()
+    assert (o["url"], o["retirada"]) == ("https://ejemplo.com", False)
+
+
+class _Respuesta:
+    def __init__(self, estado):
+        self.status_code = estado
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+
+@pytest.mark.parametrize(("estado", "publicado"), [(200, True), (404, False), (410, False)])
+def test_se_comprueba_si_el_enlace_sigue_publicado(monkeypatch, estado, publicado):
+    monkeypatch.setattr(servicio_empleo, "_comprobados", {})
+    pedidas = []
+
+    def falso(metodo, url, **_):
+        pedidas.append((metodo, url))
+        return _Respuesta(estado)
+
+    monkeypatch.setattr(servicio_empleo.httpx, "stream", falso)
+    assert servicio_empleo.enlace_publicado("https://ejemplo.com/o") is publicado
+    # La segunda vez se responde de memoria
+    assert servicio_empleo.enlace_publicado("https://ejemplo.com/o") is publicado
+    assert pedidas == [("GET", "https://ejemplo.com/o")]
+
+
+def test_sin_respuesta_el_enlace_se_da_por_publicado(monkeypatch):
+    monkeypatch.setattr(servicio_empleo, "_comprobados", {})
+
+    def caido(*_, **__):
+        raise servicio_empleo.httpx.ConnectTimeout("sin respuesta")
+
+    monkeypatch.setattr(servicio_empleo.httpx, "stream", caido)
+    assert servicio_empleo.enlace_publicado("https://ejemplo.com/o") is True
+
+
 def test_una_oferta_que_no_existe_da_404(laura):
     assert laura.get("/api/empleo/ofertas/999999").status_code == 404
 

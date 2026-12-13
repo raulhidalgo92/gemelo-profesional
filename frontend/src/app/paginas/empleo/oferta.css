@@ -118,6 +118,14 @@
 .paso:hover {
   background: var(--color-fondo);
 }
+/* Sin enlace que abrir: el paso informa, no se toca */
+.paso.retirada:hover {
+  background: none;
+}
+.retirada .ico {
+  background: var(--color-fondo);
+  color: var(--color-tinta-tenue);
+}
 .paso:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 3px rgb(91 79 245 / 20%);
