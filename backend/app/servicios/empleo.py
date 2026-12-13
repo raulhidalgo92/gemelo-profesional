@@ -10,13 +10,17 @@
    a igualdad, las más recientes.
 4. Oferta pegada: se extraen sus competencias con el mismo procedimiento que las ofertas
    abiertas y se compara igual, sin guardar el texto.
+5. Enlace original: el ECyL retira ofertas antes de que lo refleje su conjunto de datos
+   abiertos, así que al abrir una se comprueba que su página sigue publicada.
 """
 
 import re
+import time
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+import httpx
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -31,6 +35,29 @@ SUAVIZADO = 2
 VENTAJA_OCUPACION = 0.15
 # Comienzo de una oferta pegada con el que se deduce el puesto: suele empezar por él
 MAX_CONTEXTO = 300
+# Fuentes cuyas ofertas pueden retirarse antes de que lo diga su conjunto de datos abiertos
+FUENTES_A_COMPROBAR = {"ecyl"}
+# Cuánto se recuerda (s) si un enlace estaba publicado y cuánto se espera su respuesta
+VIDA_COMPROBACION = 6 * 3600
+ESPERA_ENLACE = 3.0
+_comprobados: dict[str, tuple[float, bool]] = {}
+
+
+def enlace_publicado(url: str) -> bool:
+    """Si la página original de la oferta sigue publicada. Se pide la página (no basta
+    HEAD: el ECyL responde 200 y luego da 404) y se cierra sin leer el contenido. Si no hay
+    respuesta, se da por publicada: mejor un enlace que falle que ocultar uno bueno."""
+    ahora = time.monotonic()
+    guardado = _comprobados.get(url)
+    if guardado and ahora - guardado[0] < VIDA_COMPROBACION:
+        return guardado[1]
+    try:
+        with httpx.stream("GET", url, timeout=ESPERA_ENLACE, follow_redirects=True) as r:
+            publicado = r.status_code not in (404, 410)
+    except httpx.HTTPError:
+        return True
+    _comprobados[url] = (ahora, publicado)
+    return publicado
 
 
 @dataclass

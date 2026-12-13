@@ -64,6 +64,8 @@ class EncajeSalida(BaseModel):
 class OfertaDetalle(EncajeSalida, OfertaSalida):
     fuente: str
     url: str | None
+    # La oferta se ha retirado de la web de su fuente (el enlace ya no lleva a ella)
+    retirada: bool = False
     salario: str | None
     jornada: str | None
     contrato: str | None
@@ -142,6 +144,11 @@ def oferta(oferta_id: int, usuario: UsuarioActual, s: SesionDB) -> OfertaDetalle
         raise HTTPException(status.HTTP_404_NOT_FOUND, "oferta_no_encontrada")
     encaje = _encaje(s, gemelo, destino, empleo.encaje(s, gemelo.id, fila.id), fila.ocupacion_uri)
     encaje.parecidas = [o for o in encaje.parecidas if o.id != fila.id][:MAX_PARECIDAS]
+    retirada = (
+        fila.fuente in empleo.FUENTES_A_COMPROBAR
+        and fila.url is not None
+        and not empleo.enlace_publicado(fila.url)
+    )
     if destino is not None:
         # Los mismos cursos que salen al filtrar Formación por esta oferta
         r = formacion.ruta(s, gemelo, destino)
@@ -154,7 +161,8 @@ def oferta(oferta_id: int, usuario: UsuarioActual, s: SesionDB) -> OfertaDetalle
         lugar=empleo.lugar(fila.ubicacion, fila.provincia),
         publicada_en=fila.publicada_en,
         fuente=fila.fuente,
-        url=fila.url,
+        url=None if retirada else fila.url,
+        retirada=retirada,
         salario=empleo.salario(fila.salario_min, fila.salario_max, fila.salario_periodo),
         jornada=empleo.jornada(fila.texto),
         contrato=empleo.contrato(fila.texto),

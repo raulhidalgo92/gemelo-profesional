@@ -142,6 +142,7 @@ describe('OfertaPagina', () => {
     ...oferta(1),
     fuente: 'feina_activa',
     url: 'https://ejemplo.com/oferta',
+    retirada: false,
     salario: '2.000 €/mes',
     jornada: 'Jornada completa',
     contrato: null,
@@ -163,6 +164,16 @@ describe('OfertaPagina', () => {
     expect(el.querySelector<HTMLAnchorElement>('a[target="_blank"]')!.href).toBe(DETALLE.url);
     expect(el.textContent).toContain('Ver la oferta en Feina Activa');
     expect(el.textContent).toContain('También encajan contigo');
+  });
+
+  it('si la han retirado de su web, lo dice en lugar de enlazarla', async () => {
+    const retirada = { ...DETALLE, fuente: 'ecyl', url: null, retirada: true };
+    const fixture = crear(OfertaPagina, servicio({ oferta: () => of(retirada) }), '1');
+    await vi.advanceTimersByTimeAsync(MIN_ESQUELETO);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('a[target="_blank"]')).toBeNull();
+    expect(el.querySelector('.retirada')!.textContent).toContain('Ya no está en');
   });
 
   it('una oferta pegada no tiene enlace de origen y permite comparar otra', () => {

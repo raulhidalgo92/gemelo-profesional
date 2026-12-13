@@ -30,6 +30,8 @@ interface Vista extends Encaje {
   datos: string[];
   /** Enlace a la oferta original (solo en las abiertas) */
   original: { url: string; fuente: string; cuando: string | null } | null;
+  /** Nombre de la fuente de la que se ha retirado la oferta (su enlace ya no lleva a ella) */
+  retirada: string | null;
 }
 
 /** Página de una oferta: cuánto encaja contigo y qué puedes hacer. Nada más. */
@@ -91,6 +93,7 @@ export class OfertaPagina {
           pegada: true,
           datos: ['Oferta pegada por ti'],
           original: null,
+          retirada: null,
         }
       );
     }
@@ -104,6 +107,7 @@ export class OfertaPagina {
       original: o.url
         ? { url: o.url, fuente: FUENTES[o.fuente] ?? o.fuente, cuando: publicada(o.publicada_en) }
         : null,
+      retirada: o.retirada ? (FUENTES[o.fuente] ?? o.fuente) : null,
     };
   });
 

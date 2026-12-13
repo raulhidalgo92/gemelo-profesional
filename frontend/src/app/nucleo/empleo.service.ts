@@ -42,6 +42,8 @@ export interface Encaje {
 export interface OfertaDetalle extends Encaje, OfertaResumen {
   fuente: string;
   url: string | null;
+  /** Retirada de la web de su fuente: ya no hay enlace que abrir */
+  retirada: boolean;
   salario: string | null;
   jornada: string | null;
   contrato: string | null;

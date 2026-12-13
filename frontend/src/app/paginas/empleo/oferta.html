@@ -81,6 +81,14 @@
             </span>
             <lucide-icon class="ir sube" [img]="iconos.ExternalLink" [size]="16" />
           </a>
+        } @else if (v.retirada) {
+          <div class="paso retirada">
+            <span class="ico"><lucide-icon [img]="iconos.Briefcase" [size]="19" /></span>
+            <span class="tx">
+              <b>Ya no está en {{ v.retirada }}</b>
+              <small>La han retirado de su web; aquí aún ves cuánto encaja contigo</small>
+            </span>
+          </div>
         }
         <a routerLink="/entrenador" class="paso">
           <span class="ico"><lucide-icon [img]="iconos.Mic" [size]="19" /></span>
