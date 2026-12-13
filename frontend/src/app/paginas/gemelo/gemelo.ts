@@ -95,6 +95,19 @@ export class GemeloPagina {
   private readonly actualizadoEn = linkedSignal(() => this.datos()?.resumen.actualizado_en);
   protected readonly competencias = linkedSignal(() => this.datos()?.competencias ?? []);
   protected readonly destino = computed(() => this.datos()?.resumen.destino ?? null);
+  /** Un tramo por competencia del destino; los cubiertos, primero */
+  protected readonly tramos = computed(() => {
+    const d = this.destino();
+    return d ? Array.from({ length: d.tiene + d.faltan }, (_, i) => i < d.tiene) : [];
+  });
+  protected readonly quedan = computed(() => {
+    const n = this.destino()?.faltan ?? 0;
+    return !n
+      ? 'Tienes todas las que pide'
+      : n === 1
+        ? 'Te falta una para llegar'
+        : `Te faltan ${n} para llegar`;
+  });
 
   /** Puesto · años de experiencia · inglés */
   protected readonly datosPerfil = computed(() => {

@@ -12,9 +12,18 @@
       </span>
     </ng-template>
     @if (destino()) {
-      <a [routerLink]="a.ruta" class="acceso abierto flex items-center gap-[13px] px-5 py-[18px]">
+      <a
+        [routerLink]="a.ruta"
+        class="acceso abierto flex items-center gap-[13px] px-5 py-[18px]"
+        [class.con-cifra]="cifras()"
+      >
         <ng-container *ngTemplateOutlet="contenido" />
-        <lucide-icon class="ir shrink-0 text-tinta-tenue" [img]="flecha" [size]="16" />
+        @if (cifras()) {
+          <b class="cifra">{{ a.cifra }}</b>
+          <lucide-icon class="aparece" [img]="flecha" [size]="17" />
+        } @else {
+          <lucide-icon class="ir shrink-0 text-tinta-tenue" [img]="flecha" [size]="16" />
+        }
       </a>
     } @else {
       <div class="acceso flex items-center gap-[13px] px-5 py-[18px]">

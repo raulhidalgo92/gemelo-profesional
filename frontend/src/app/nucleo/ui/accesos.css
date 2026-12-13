@@ -31,3 +31,43 @@
     border-left: 1px solid var(--color-borde);
   }
 }
+
+/* Con cifra (en «Mi gemelo»): icono en lila, subtítulo en gris medio y la cifra grande a la
+   derecha; al pasar por encima, el fondo se aclara y asoma una flecha tras la cifra */
+.acceso.con-cifra .icono-acceso {
+  color: var(--color-acento);
+}
+.con-cifra small {
+  color: var(--color-tinta-suave);
+}
+.acceso.con-cifra:hover {
+  background: #fafafc;
+}
+.cifra {
+  flex: none;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.aparece {
+  flex: none;
+  width: 0;
+  margin-left: -13px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.16s,
+    transform 0.16s,
+    width 0.16s,
+    margin 0.16s;
+}
+.con-cifra:hover .aparece,
+.con-cifra:focus-visible .aparece {
+  width: 17px;
+  margin-left: -3px;
+  opacity: 1;
+  transform: none;
+}

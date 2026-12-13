@@ -90,8 +90,9 @@
             <span class="icono-archivo pequeno">
               <lucide-icon [img]="iconos.FileText" [size]="18" [strokeWidth]="1.75" />
             </span>
-            <div class="min-w-0">
-              <b class="block truncate text-sm font-semibold">{{ nombreArchivo() }}</b>
+            <!-- Las dos líneas, centradas con el icono: sin el hueco que deja la línea de texto -->
+            <div class="grid min-w-0 gap-0.5 leading-tight">
+              <b class="truncate text-sm font-semibold">{{ nombreArchivo() }}</b>
               <small class="text-[12.5px] text-tinta-tenue">Se borra al terminar</small>
             </div>
           </div>

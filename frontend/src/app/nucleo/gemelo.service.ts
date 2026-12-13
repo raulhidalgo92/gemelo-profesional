@@ -67,7 +67,8 @@ export interface DestinoResumen {
   /** Cursos del SEPE que cubren lo que falta y sus horas */
   cursos: number;
   horas_formacion: number;
-  /** Competencias del puesto que todavía faltan */
+  /** Competencias del puesto que ya cubre y las que todavía faltan */
+  tiene: number;
   faltan: number;
 }
 

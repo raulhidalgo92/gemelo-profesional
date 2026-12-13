@@ -4,10 +4,21 @@
 :host {
   display: block;
 }
+/* Mismo alto que el banner del destino (cifra, tramos y pie) en cada anchura */
 .banner {
-  height: 130px;
+  height: 166px;
   margin-bottom: 16px;
   border-radius: 18px;
+}
+@media (max-width: 820px) {
+  .banner {
+    height: 156px;
+  }
+}
+@media (max-width: 639px) {
+  .banner {
+    height: 148px;
+  }
 }
 .alto {
   min-height: 312px;
