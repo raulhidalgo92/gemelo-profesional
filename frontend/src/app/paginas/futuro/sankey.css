@@ -140,6 +140,11 @@
 .destino.abierta.apagado b {
   color: var(--color-tinta-tenue);
 }
+/* «¿Otro puesto en mente?»: borde discontinuo, como un hueco por rellenar */
+.destino.abierta {
+  outline: 1.5px dashed #d6d1fd;
+  outline-offset: -1.5px;
+}
 
 /* El nodo del camino elegido se enciende cuando su rama termina de rellenarse */
 .nodo-llega {

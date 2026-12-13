@@ -58,7 +58,12 @@
             (cambiar)="cambiarOtro()"
           />
           @if (esDestino) {
-            <app-accesos class="mt-4" animate.enter="entra" [destino]="accesos(c)" />
+            <app-accesos
+              class="mt-4"
+              animate.enter="entra"
+              [destino]="accesos(c)"
+              [cifras]="true"
+            />
           }
         }
       } @else if (elegido() === 'otro') {

@@ -106,9 +106,9 @@ export class Sankey {
       const tipo = c?.tipo ?? 'otro';
       return {
         tipo,
-        titulo: c?.titulo ?? 'Elige cualquier puesto',
+        titulo: c?.titulo ?? '¿Otro puesto en mente?',
         detalle: !c
-          ? 'Para reciclarte o dar un giro'
+          ? 'Búscalo y mira qué te falta'
           : c.ocupacion_uri === this.destino()
             ? 'Tu destino'
             : ETIQUETA[tipo],
