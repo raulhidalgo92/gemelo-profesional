@@ -15,7 +15,7 @@ import { Sello } from './sello';
   imports: [LucideAngularModule, RouterLink, Sello],
   template: `
     @let o = oferta();
-    <a class="fila" [routerLink]="['/empleo', o.id]">
+    <a class="fila" [routerLink]="['/empleo', o.id]" queryParamsHandling="preserve">
       <app-sello [empresa]="o.empresa" />
       <span class="tx">
         <b>{{ o.titulo }}</b>

@@ -12,14 +12,26 @@
     <div class="hueso h-[152px] rounded-[18px]!"></div>
   }
   @case (null) {
-    <section class="tarjeta">
-      <h1 class="titulo-seccion">Esta oferta ya no está disponible</h1>
-      <p class="texto-tarjeta mt-1.5">
-        Puede que se haya retirado o que la página se haya recargado. Las ofertas se renuevan cada
-        noche.
-      </p>
-      <a routerLink="/empleo" class="boton-secundario mt-5">Ver tus ofertas</a>
-    </section>
+    @if (fallo()) {
+      <section class="tarjeta">
+        <h1 class="titulo-seccion">No hemos podido cargar la oferta</h1>
+        <p class="texto-tarjeta mt-1.5">Recarga la página en un momento.</p>
+        <a routerLink="/empleo" queryParamsHandling="preserve" class="boton-secundario mt-5">
+          Ver tus ofertas
+        </a>
+      </section>
+    } @else {
+      <section class="tarjeta">
+        <h1 class="titulo-seccion">Esta oferta ya no está disponible</h1>
+        <p class="texto-tarjeta mt-1.5">
+          Puede que se haya retirado o que la página se haya recargado. Las ofertas se renuevan cada
+          noche.
+        </p>
+        <a routerLink="/empleo" queryParamsHandling="preserve" class="boton-secundario mt-5">
+          Ver tus ofertas
+        </a>
+      </section>
+    }
   }
   @default {
     @let v = vista()!;

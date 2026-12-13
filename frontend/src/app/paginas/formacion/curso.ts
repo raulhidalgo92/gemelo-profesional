@@ -42,6 +42,9 @@ export class CursoPagina {
     initialValue: undefined,
   });
 
+  /** La ruta no se ha podido cargar (error de red o del servidor) */
+  protected readonly fallo = computed(() => this.ruta() === null);
+
   /** undefined: cargando · null: el curso no está en tu ruta (o no se ha podido calcular) */
   protected readonly curso = computed<CursoRuta | null | undefined>(() => {
     const r = this.ruta();

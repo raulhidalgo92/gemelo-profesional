@@ -1,9 +1,10 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -180,6 +181,35 @@ describe('OfertaPagina', () => {
     expect(el.textContent).toContain('Te faltan 4 competencias');
     expect(el.textContent).toContain('Comparar otra oferta');
     expect(el.querySelector('a[target="_blank"]')).toBeNull();
+  });
+
+  it('distingue una oferta retirada de un error al cargarla', async () => {
+    const retirada = crear(
+      OfertaPagina,
+      servicio({ oferta: () => throwError(() => new HttpErrorResponse({ status: 404 })) }),
+      '9',
+    );
+    await vi.advanceTimersByTimeAsync(MIN_ESQUELETO);
+    retirada.detectChanges();
+    expect(retirada.nativeElement.textContent).toContain('Esta oferta ya no está disponible');
+    TestBed.resetTestingModule();
+
+    const caida = crear(
+      OfertaPagina,
+      servicio({ oferta: () => throwError(() => new HttpErrorResponse({ status: 500 })) }),
+      '9',
+    );
+    await vi.advanceTimersByTimeAsync(MIN_ESQUELETO);
+    caida.detectChanges();
+    expect(caida.nativeElement.textContent).toContain('No hemos podido cargar la oferta');
+  });
+
+  it('Escape vuelve a la lista sin perder el filtro del curso', () => {
+    const fixture = crear(OfertaPagina, servicio());
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(navegar).toHaveBeenCalledWith(['/empleo'], { queryParamsHandling: 'preserve' });
   });
 
   it('sin oferta pegada en memoria avisa de que ya no está', () => {
