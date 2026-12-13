@@ -104,7 +104,7 @@ describe('panel del gemelo', () => {
       'Demostrada en una entrevista',
     );
     expect(procedencia({ ...base, origen: 'SQL', anadida: false, demostrada: false })).toBe(
-      'En tu CV: «SQL»',
+      'En tu CV: “SQL”',
     );
     expect(procedencia({ ...base, origen: null, anadida: true, demostrada: false })).toBe(
       'Añadida por ti',

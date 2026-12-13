@@ -60,7 +60,7 @@ describe('TodasCompetencias', () => {
     const { fixture, el, pulsar } = crear();
     pulsar('Quitar contabilidad');
     expect(fixture.componentInstance.lista().map((c) => c.titulo)).toEqual(['inglés']);
-    expect(el.textContent).toContain('Has quitado «Contabilidad»');
+    expect(el.textContent).toContain('Has quitado “Contabilidad”');
 
     pulsar('Deshacer');
     expect(fixture.componentInstance.lista()).toHaveLength(2);
@@ -93,6 +93,6 @@ describe('TodasCompetencias', () => {
     fixture.detectChanges();
     expect(gemelo.anadir).toHaveBeenCalledWith('SQL');
     expect(fixture.componentInstance.lista().map((c) => c.titulo)).toContain('SQL');
-    expect(el.textContent).toContain('Has añadido «SQL»');
+    expect(el.textContent).toContain('Has añadido “SQL”');
   });
 });

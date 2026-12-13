@@ -177,7 +177,7 @@ export function buscar(
 /** De dónde sale cada competencia: la explicación que ve el usuario. */
 export function procedencia(c: CompetenciaGemelo): string {
   if (c.demostrada) return 'Demostrada en una entrevista';
-  if (c.origen) return `En tu CV: «${c.origen}»`;
+  if (c.origen) return `En tu CV: “${c.origen}”`;
   return c.anadida ? 'Añadida por ti' : 'En tu CV';
 }
 

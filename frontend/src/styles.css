@@ -160,6 +160,14 @@
   .boton-texto {
     @apply h-auto px-0 text-tinta-suave underline-offset-4 hover:text-tinta hover:underline;
   }
+  /* Ajuste óptico: la flecha que sigue al texto baja 1 px para centrarse con las minúsculas
+     (el navegador la centra con las mayúsculas y se ve alta). Con «translate» no choca con
+     los «transform» de los efectos al pasar el ratón */
+  :is(.boton-primario, .boton-secundario) > lucide-icon:last-child:not(:first-child) svg,
+  span.ir > lucide-icon:last-child svg,
+  button.accion > lucide-icon.flecha svg {
+    translate: 0 1px;
+  }
   .enlace {
     @apply font-medium text-tinta underline decoration-tinta/20 underline-offset-4 transition hover:decoration-tinta;
   }

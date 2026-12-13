@@ -161,7 +161,7 @@ export class TodasCompetencias implements OnDestroy {
     this.competencias.update((l) => l.filter((x) => x.uri !== c.uri));
     const volver = () => this.competencias.update((l) => [...l, c]);
     // Se borra en el servidor solo cuando ya no se puede deshacer
-    this.avisar(`Has quitado «${mayuscula(c.titulo)}»`, {
+    this.avisar(`Has quitado “${mayuscula(c.titulo)}”`, {
       deshacer: volver,
       confirmar: () =>
         this.gemelo.quitar(c.uri).subscribe({
@@ -190,7 +190,7 @@ export class TodasCompetencias implements OnDestroy {
     this.gemelo.anadir(r.uri).subscribe({
       next: (c) => {
         this.competencias.update((l) => [...l, c]);
-        this.avisar(`Has añadido «${mayuscula(c.titulo)}»`, {
+        this.avisar(`Has añadido “${mayuscula(c.titulo)}”`, {
           deshacer: () => {
             this.competencias.update((l) => l.filter((x) => x.uri !== c.uri));
             this.gemelo.quitar(c.uri).subscribe();

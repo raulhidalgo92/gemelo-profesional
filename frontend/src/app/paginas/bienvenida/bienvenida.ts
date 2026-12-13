@@ -9,8 +9,8 @@ import {
   FileUp,
   ListChecks,
   LoaderCircle,
-  LockKeyhole,
   LucideAngularModule,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-angular';
@@ -38,7 +38,7 @@ export class BienvenidaPagina {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly iconos = { ArrowRight, Check, FileText, FileUp, LoaderCircle, LockKeyhole, X };
+  protected readonly iconos = { ArrowRight, Check, FileText, FileUp, LoaderCircle, ShieldCheck, X };
   protected readonly fases = FASES_ANALISIS;
   protected readonly pasos = [
     { titulo: 'Bienvenida', icono: Sparkles },
