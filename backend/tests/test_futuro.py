@@ -322,6 +322,7 @@ def test_elegir_un_destino(laura):
         "ofertas": 0,
         "cursos": 1,
         "horas_formacion": 30,
+        "tiene": 2,
         "faltan": 3,
     }
     datos = laura.get("/api/futuro").json()

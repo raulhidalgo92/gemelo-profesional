@@ -167,7 +167,8 @@ class DestinoResumen(BaseModel):
     # Cursos del SEPE que cubren lo que falta y sus horas
     cursos: int
     horas_formacion: int
-    # Competencias del puesto que todavía faltan (lo que conviene practicar)
+    # Competencias del puesto que ya cubre y las que todavía faltan (lo que conviene practicar)
+    tiene: int
     faltan: int
 
 
@@ -197,6 +198,7 @@ def _destino(s: SesionDB, g: Gemelo) -> DestinoResumen | None:
         ofertas=d.ofertas,
         cursos=len(d.cursos),
         horas_formacion=sum(c.horas or 0 for c in d.cursos),
+        tiene=len(d.tiene),
         faltan=len(d.faltan),
     )
 

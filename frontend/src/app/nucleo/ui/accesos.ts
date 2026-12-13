@@ -10,9 +10,12 @@ export interface DestinoAccesos {
   ofertas: number;
   cursos: number;
   horas_formacion: number;
+  /** Competencias del puesto que faltan: lo que conviene practicar */
+  faltan: number;
 }
 
-/** Ofertas, formación y entrevistas: se abren al elegir destino y hablan de ese puesto. */
+/** Ofertas, formación y entrevistas: se abren al elegir destino y hablan de ese puesto.
+ *  Con `cifras` (en «Mi gemelo»), cada uno lleva a la derecha su número en grande. */
 @Component({
   selector: 'app-accesos',
   imports: [LucideAngularModule, NgTemplateOutlet, RouterLink],
@@ -22,33 +25,45 @@ export interface DestinoAccesos {
 })
 export class Accesos {
   readonly destino = input<DestinoAccesos | null>(null);
+  readonly cifras = input(false);
 
   protected readonly flecha = ArrowRight;
   protected readonly accesos = computed(() => {
     const d = this.destino();
     const bloqueado = 'Las verás al elegir tu destino';
+    // Con la cifra aparte, el texto de debajo dice qué es; sin ella, lo cuenta todo
+    const cifras = this.cifras();
     return [
       {
         titulo: 'Ofertas para ti',
         icono: Briefcase,
         ruta: '/empleo',
-        detalle: d ? `${d.ofertas} ofertas abiertas` : bloqueado,
+        cifra: d?.ofertas,
+        detalle: !d
+          ? bloqueado
+          : cifras
+            ? 'Abiertas para tu destino'
+            : `${d.ofertas} ofertas abiertas`,
       },
       {
         titulo: 'Formaciones clave',
         icono: GraduationCap,
         ruta: '/formacion',
+        cifra: d?.cursos,
         detalle: !d
           ? bloqueado
-          : d.cursos
-            ? `${d.cursos} ${d.cursos === 1 ? 'curso' : 'cursos'} del SEPE · ${d.horas_formacion} h`
-            : 'Ya tienes lo que pide el puesto',
+          : !d.cursos
+            ? 'Ya tienes lo que pide el puesto'
+            : cifras
+              ? 'Cubren lo que te falta'
+              : `${d.cursos} ${d.cursos === 1 ? 'curso' : 'cursos'} del SEPE · ${d.horas_formacion} h`,
       },
       {
         titulo: 'Entrevistas por practicar',
         icono: Mic,
         ruta: '/entrenador',
-        detalle: d ? `Para ${d.titulo}` : bloqueado,
+        cifra: d?.faltan,
+        detalle: !d ? bloqueado : cifras ? 'Sobre lo que te falta' : `Para ${d.titulo}`,
       },
     ];
   });

@@ -119,7 +119,7 @@ export class FuturoPagina {
 
   /** Lo que la franja cuenta de las demás páginas */
   protected accesos(c: Camino): DestinoAccesos {
-    return { ...c, cursos: c.cursos.length };
+    return { ...c, cursos: c.cursos.length, faltan: c.faltan.length };
   }
 
   private avisar(texto: string): void {
