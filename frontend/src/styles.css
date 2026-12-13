@@ -93,13 +93,13 @@
 @layer components {
   /* Escala tipográfica */
   .cabecera-pagina {
-    @apply mb-6 flex flex-wrap items-center justify-between gap-5;
+    @apply mb-[22px] flex flex-wrap items-center justify-between gap-5;
   }
   .titulo-pagina {
-    @apply text-[28px] leading-tight font-semibold tracking-tight sm:text-[30px];
+    @apply text-[28px] leading-[1.15] font-semibold tracking-tight sm:text-[30px];
   }
   .subtitulo-pagina {
-    @apply mt-1 max-w-2xl text-[14.5px] leading-relaxed text-tinta-suave;
+    @apply mt-[3px] max-w-2xl text-[15px] leading-normal text-tinta-suave;
   }
   /* Páginas aparte del núcleo de la app (Mi cuenta, Privacidad): columna estrecha y centrada */
   .pagina-estrecha {

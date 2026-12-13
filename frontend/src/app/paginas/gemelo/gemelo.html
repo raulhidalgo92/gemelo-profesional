@@ -1,10 +1,10 @@
-<header class="cabecera-pagina">
+<header class="cabecera-pagina mb-6">
   <div class="flex min-w-0 items-center gap-4">
     <app-avatar [nombre]="nombre()" [avatar]="avatar()" [tamano]="56" />
     <div class="min-w-0">
-      <h1 class="titulo-pagina">Hola, {{ nombre() }}</h1>
+      <h1 class="titulo-pagina text-[28px]! font-[650] tracking-[-0.03em]">Hola, {{ nombre() }}</h1>
       @if (datos() === undefined) {
-        <i class="hueso mt-2 h-3.5 w-80 max-w-full"></i>
+        <i class="hueso mt-[9px] mb-[3px] h-3.5 w-80 max-w-full"></i>
       } @else if (datosPerfil().length) {
         <p class="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[14.5px] text-tinta-suave">
           @for (d of datosPerfil(); track d) {

@@ -1,4 +1,4 @@
-<header class="cabecera-pagina">
+<header class="cabecera-pagina mb-4">
   <div>
     <h1 class="titulo-pagina">Mi futuro</h1>
     <p class="subtitulo-pagina">De dónde vienes, dónde estás y hacia dónde puedes ir.</p>
@@ -48,7 +48,7 @@
         @for (c of [camino]; track c.ocupacion_uri) {
           @let esDestino = c.ocupacion_uri === destino();
           <app-banner-camino
-            class="banner-tinta mt-4"
+            class="banner-tinta mt-4 pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6"
             animate.enter="entra"
             [camino]="c"
             [salarioActual]="d.salario_actual"
@@ -75,7 +75,10 @@
           }
         </section>
       } @else {
-        <section class="banner-tinta mt-4" animate.enter="entra">
+        <section
+          class="banner-tinta mt-4 pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6"
+          animate.enter="entra"
+        >
           <small class="banner-rotulo">Primer paso</small>
           <h2 class="banner-titulo">¿A dónde quieres llegar?</h2>
           <p class="mt-0.5 text-sm text-white/70">
