@@ -98,12 +98,63 @@
   .titulo-pagina {
     @apply text-[28px] leading-[1.15] font-semibold tracking-tight sm:text-[30px];
   }
+  /* Móvil y tableta: el título grande sube a la línea del avatar (como en las apps) y deja
+     sitio a su derecha */
+  @media (width < 64rem) {
+    .cabecera-pagina {
+      margin-top: -42px;
+      margin-bottom: 20px;
+    }
+    .titulo-pagina {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .subtitulo-pagina {
+      margin-top: 4px;
+    }
+    .cabecera-pagina > :first-child {
+      padding-right: 48px;
+    }
+    /* En las pantallas apiladas (Mi cuenta, Privacidad) la barra lleva «‹»: el título va debajo */
+    .apilada .cabecera-pagina {
+      margin-top: 2px;
+      margin-bottom: 18px;
+    }
+    .apilada .cabecera-pagina > :first-child {
+      padding-right: 0;
+    }
+  }
   .subtitulo-pagina {
     @apply mt-[3px] max-w-2xl text-[15px] leading-normal text-tinta-suave;
   }
   /* Páginas aparte del núcleo de la app (Mi cuenta, Privacidad): columna estrecha y centrada */
   .pagina-estrecha {
     @apply mx-auto max-w-[720px];
+  }
+  /* Móvil y tableta: apartados con el título fuera de la caja, como en el prototipo móvil */
+  .seccion-movil {
+    @apply mt-7;
+  }
+  .seccion-movil-cab {
+    @apply mb-3 flex items-center justify-between gap-3;
+  }
+  .seccion-movil-cab h2 {
+    @apply flex-none text-lg font-[650] tracking-[-0.02em] whitespace-nowrap;
+  }
+  .seccion-movil-cab > a,
+  .seccion-movil-cab > button {
+    @apply relative text-sm font-semibold text-acento;
+  }
+  /* Zona de toque más grande que el texto */
+  .seccion-movil-cab > a::after,
+  .seccion-movil-cab > button::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+  .caja-movil {
+    @apply rounded-[20px] bg-superficie shadow-[inset_0_0_0_1px_var(--color-borde)];
   }
   .apartado-titulo {
     @apply text-[17px] leading-snug font-semibold tracking-tight;
@@ -202,6 +253,42 @@
       opacity: 0;
     }
   }
+  /* En el móvil, el panel es una hoja que sube desde abajo, con su asa (prototipo móvil) */
+  @media (width < 40rem) {
+    .cajon {
+      margin: auto 0 0;
+      width: 100vw;
+      height: fit-content;
+      max-height: 88dvh;
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -10px 40px rgb(23 23 28 / 18%);
+    }
+    .cajon > div {
+      max-height: 88dvh;
+      padding-top: 14px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .cajon::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 38px;
+      height: 5px;
+      margin-left: -19px;
+      border-radius: 3px;
+      background: #d9d9e0;
+    }
+    .cajon[open] {
+      animation-name: hoja-entrar;
+      animation-duration: 0.38s;
+    }
+  }
+  @keyframes hoja-entrar {
+    from {
+      transform: translateY(100%);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .cajon[open],
     .cajon::backdrop {
@@ -231,6 +318,19 @@
     from {
       opacity: 0;
       transform: translateY(6px) scale(0.98);
+    }
+  }
+  /* En el móvil, también desde abajo (prototipo móvil) */
+  @media (width < 40rem) {
+    .dialogo {
+      width: 100vw;
+      max-width: 100vw;
+      margin: auto 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      border-radius: 28px 28px 0 0;
+    }
+    .dialogo[open] {
+      animation: hoja-entrar 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -490,11 +590,482 @@
       display: none;
     }
   }
-  @media (max-width: 640px) {
+  /* Móvil y tableta (prototipo móvil): el título del apartado fuera de la caja, con los filtros
+     a su lado, y la lista en una caja blanca con separadores finos */
+  @media (width < 64rem) {
     .caja-lista,
     .bloque {
-      padding: 20px 18px 12px;
+      margin-top: 28px;
+      padding: 0;
+      border: 0;
+      background: none;
     }
+    .cab-lista {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0 12px;
+    }
+    .cab-lista .cab-textos {
+      display: contents;
+    }
+    .cab-lista .ayuda-lista {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-top: 6px;
+    }
+    .cab-lista .filtros {
+      grid-row: 1;
+      grid-column: 2;
+      min-width: 0;
+    }
+    .caja-lista .apartado-titulo,
+    .bloque .apartado-titulo {
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .ayuda-lista {
+      color: var(--color-tinta-tenue);
+      font-size: 13.5px;
+    }
+    .lista {
+      gap: 0;
+      margin: 12px 0 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--color-superficie);
+      box-shadow: inset 0 0 0 1px var(--color-borde);
+    }
+    .lista > * {
+      position: relative;
+    }
+    .lista > * + *::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      left: 72px;
+      border-top: 1px solid #efeff3;
+    }
+    .ver-mas {
+      gap: 14px;
+      height: 54px;
+      padding: 0 16px;
+      border-radius: 0;
+      color: var(--color-acento);
+    }
+    /* Como las filas: sin fondo al pasar por encima (el gris del fondo de la página tapaba el
+       borde de la caja) y una pulsación suave al tocar */
+    .ver-mas:hover:not(:disabled) {
+      background: none;
+    }
+    .ver-mas:active:not(:disabled) {
+      background: var(--color-seleccion);
+    }
+    .ver-mas b {
+      color: var(--color-acento);
+    }
+    .ver-mas .ico {
+      width: 40px;
+      height: auto;
+      border: 0;
+    }
+    .nada {
+      padding: 18px 16px;
+    }
+  }
+
+  /* Móvil y tableta: la cifra del apartado en grande (en lugar de la franja con dibujo) */
+  .resumen-movil {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 12px 16px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--color-acento-suave), #fff 70%);
+    box-shadow: inset 0 0 0 1px #e4e1fb;
+  }
+  .resumen-movil .num {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    color: var(--color-acento);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .resumen-movil b {
+    display: block;
+    overflow: hidden;
+    font-size: 15.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .resumen-movil small {
+    display: block;
+    overflow: hidden;
+    margin-top: 4px;
+    line-height: 1.35;
+    color: var(--color-tinta-suave);
+    font-size: 13.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Páginas de detalle en el móvil: datos en una línea y la cifra del banner en grande */
+  .datos-movil {
+    overflow: hidden;
+    margin-top: 4px;
+    color: var(--color-tinta-suave);
+    font-size: 14px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .banner-tinta {
+    padding: 20px;
+  }
+  .cifra-movil {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .cifra-movil b {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .cifra-movil span {
+    color: rgb(255 255 255 / 70%);
+    font-size: 14px;
+  }
+  .frase-movil {
+    margin-top: 4px;
+    color: rgb(255 255 255 / 72%);
+    font-size: 14px;
+  }
+
+  /* Contenido de las hojas del móvil (prototipo móvil) */
+  .hoja-cuerpo,
+  .cajon > .hoja-cuerpo {
+    padding: 28px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .hoja-titulo {
+    font-size: 21px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .hoja-sub {
+    margin-top: 4px;
+    color: var(--color-tinta-suave);
+    font-size: 14.5px;
+  }
+  .opcion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 4px;
+    border-bottom: 1px solid #f0f0f3;
+    font-size: 15.5px;
+    text-align: left;
+  }
+  .opcion:last-child {
+    border: 0;
+  }
+  .opcion lucide-icon {
+    color: var(--color-acento);
+  }
+
+  /* Campos y botón de las hojas del móvil (prototipo móvil) */
+  .etiqueta-movil {
+    display: block;
+    margin: 16px 0 6px;
+    color: var(--color-tinta-suave);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .campo-movil {
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: var(--color-seleccion);
+    color: var(--color-tinta);
+    font-size: 16px;
+    outline: none;
+    transition: box-shadow 0.15s;
+  }
+  .campo-movil:focus {
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1.5px var(--color-acento);
+  }
+  .campo-movil[aria-invalid='true'] {
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1.5px #d92d20;
+  }
+  .boton-hoja {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--color-acento);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    transition:
+      transform 0.1s,
+      opacity 0.15s;
+  }
+  .boton-hoja:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .boton-hoja:disabled {
+    opacity: 0.45;
+  }
+
+  /* Filtro del móvil: píldora blanca; elegido, en lila */
+  .filtro-movil {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px 0 14px;
+    border-radius: 18px;
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-borde);
+    color: var(--color-tinta);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .filtro-movil::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  .filtro-movil lucide-icon {
+    color: var(--color-tinta-tenue);
+  }
+  .filtro-movil.on {
+    background: var(--color-acento-suave);
+    box-shadow: none;
+    color: #332c78;
+  }
+  .filtro-movil.on lucide-icon {
+    color: #7a70f7;
+  }
+
+  /* Móvil y tableta (prototipo móvil): chips en una fila que se desliza hasta el borde */
+  .chips-movil {
+    display: flex;
+    gap: 8px;
+    margin: 0 -20px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips-movil::-webkit-scrollbar {
+    display: none;
+  }
+  .chips-movil::after {
+    content: '';
+    flex: none;
+    width: 12px;
+  }
+  @media (width >= 40rem) {
+    .chips-movil {
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+    }
+  }
+  .chips-movil .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 17px;
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-borde);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chips-movil .chip.ok {
+    background: #e9f7ef;
+    box-shadow: none;
+    color: #0c6b36;
+  }
+  .chips-movil .chip.ok::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-ok);
+  }
+  .ayuda-movil {
+    margin: -6px 0 12px;
+    color: var(--color-tinta-tenue);
+    font-size: 13.5px;
+  }
+  .ayuda-movil.mt-3 {
+    margin-bottom: 0;
+  }
+
+  /* Una acción en su caja: icono, texto y chevron */
+  .fila-accion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  .fila-accion + .fila-accion {
+    border-top: 1px solid #f0f0f3;
+  }
+  .fila-accion:active {
+    background: var(--color-seleccion);
+  }
+  .fila-accion > .ico {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--color-acento-suave);
+    color: var(--color-acento);
+  }
+  .fila-accion > .tx {
+    flex: 1;
+    min-width: 0;
+  }
+  /* Título y subtítulo a 4 px, como en todas las filas de dos líneas del móvil */
+  .fila-accion b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .fila-accion small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-tinta-tenue);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .fila-accion > .ir {
+    flex: none;
+    color: #c2c2cc;
+  }
+
+  .fuentes {
+    margin-top: 24px;
+    color: var(--color-tinta-tenue);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* Pantallas de detalle en el móvil: las acciones abajo, fijas, en lugar del menú */
+  .pie-movil {
+    position: fixed;
+    z-index: 35;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--color-fondo) 26%);
+  }
+  .pie-movil > div {
+    display: flex;
+    gap: 10px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .pie-movil .redondo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-borde);
+  }
+  .pie-movil .boton-pie {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--color-acento);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    transition: transform 0.1s;
+  }
+  .pie-movil a:active {
+    transform: scale(0.98);
+  }
+
+  /* Móvil y tableta: botón con borde discontinuo que abre la caja para pegar una oferta */
+  .pegar-movil {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px 16px;
+    border: 1.5px dashed #d6d1fd;
+    border-radius: 18px;
+    text-align: left;
+  }
+  .pegar-movil:active {
+    background: var(--color-acento-suave);
+  }
+  .pegar-movil .ico {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--color-acento-suave);
+    color: var(--color-acento);
+  }
+  .pegar-movil b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .pegar-movil small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-tinta-tenue);
+    font-size: 13px;
+    line-height: 1.35;
   }
 
   /* Compatibilidad con las páginas existentes */
@@ -592,4 +1163,328 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Pantallas de acceso en el móvil (prototipo móvil): el contenido arriba, campos rellenos en
+   gris, el botón en lila y, al registrarse, abajo y siempre a mano. Sin capa, para poder con
+   las utilidades de las plantillas. */
+@media (width < 40rem) {
+  .acceso {
+    min-height: 100dvh;
+    padding: 34px 20px calc(16px + env(safe-area-inset-bottom));
+  }
+  .acceso > div {
+    align-items: stretch;
+    padding: 30px 0 0;
+  }
+  .acceso > div > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .acceso :is(app-registro, app-restablecer, app-recuperar-codigo, app-verificar-enlace) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .acceso :is(app-registro, app-restablecer, app-recuperar-codigo) > form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .acceso :is(app-registro, app-restablecer, app-recuperar-codigo) > form > button[type='submit'] {
+    margin-top: auto;
+  }
+  .acceso app-registro > p:last-child {
+    margin-top: 16px;
+  }
+  .acceso .pie-enlace {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  .acceso .mb-8:has(> .titulo-acceso) {
+    margin-bottom: 18px;
+  }
+  .acceso .paso-acceso {
+    display: none;
+  }
+  .acceso .titulo-acceso {
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .acceso .titulo-acceso + p {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .acceso .etiqueta-campo {
+    margin-bottom: 8px;
+    color: var(--color-tinta-suave);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .acceso .campo {
+    height: 50px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--color-seleccion);
+    font-size: 16px;
+  }
+  .acceso .campo:focus {
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1.5px var(--color-acento);
+  }
+  .acceso .boton-primario {
+    height: 52px;
+    border-radius: 16px;
+    background: var(--color-acento);
+    font-size: 16px;
+  }
+  .acceso .enlace {
+    color: var(--color-acento);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+/* Hoja «Actualizar tu CV» en el móvil (prototipo móvil): zona con borde discontinuo y el icono
+   en lila */
+@media (width < 40rem) {
+  dialog.cajon .zona {
+    border: 1.5px dashed #d6d1fd;
+    border-radius: 18px;
+    background: none;
+  }
+  dialog.cajon .zona.sobre {
+    background: var(--color-acento-suave);
+  }
+  dialog.cajon .zona .icono-archivo:not(.pequeno) {
+    background: var(--color-acento-suave);
+    box-shadow: none;
+  }
+}
+
+/* Bienvenida en el móvil (prototipo móvil): progreso arriba, pasos numerados en círculo, botón
+   grande para elegir el CV, competencias en una sola caja y los botones abajo, a lo ancho */
+@media (width < 40rem) {
+  .bienvenida main {
+    padding: 28px 20px calc(16px + env(safe-area-inset-bottom));
+  }
+  .bienvenida .marco-b {
+    display: flex;
+    min-height: calc(100dvh - 44px - env(safe-area-inset-bottom));
+    flex-direction: column;
+  }
+  .bienvenida .seccion-b {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .bienvenida .titulo-acceso {
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .bienvenida .b-pasos {
+    margin-top: 24px;
+  }
+  .bienvenida .b-pasos > li + li {
+    margin-top: 10px;
+  }
+  .bienvenida .b-pasos .tarjeta {
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  .bienvenida .b-pasos li > span:first-child {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-acento-suave);
+  }
+  .bienvenida .pie-b {
+    margin-top: auto;
+  }
+  .bienvenida div.pie-b {
+    padding-top: 20px;
+  }
+  .bienvenida button.pie-b {
+    margin-top: auto;
+  }
+  .bienvenida .b-pasos + p {
+    margin-bottom: 20px;
+  }
+  .bienvenida .fases-b .pend {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--color-borde);
+    background: none;
+  }
+  .bienvenida button.pie-b,
+  .bienvenida .pie-b .boton-primario {
+    height: 52px;
+    border-radius: 16px;
+    background: var(--color-acento);
+    font-size: 16px;
+  }
+  .bienvenida button.pie-b {
+    width: 100%;
+  }
+  .bienvenida .pie-b .boton-primario {
+    min-width: 0;
+    flex: 1;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+  .bienvenida div.pie-b {
+    gap: 10px;
+  }
+  .bienvenida div.pie-b .boton-texto {
+    display: grid;
+    height: 52px;
+    min-width: 52px;
+    place-items: center;
+    padding: 0 18px;
+    border: 1px solid var(--color-borde);
+    border-radius: 16px;
+    background: var(--color-superficie);
+    color: var(--color-tinta);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .bienvenida div.pie-b .boton-texto[aria-label] {
+    padding: 0;
+  }
+  .bienvenida .elegir-b {
+    margin-top: 24px;
+    padding: 28px 20px;
+    border: 1.5px dashed #d6d1fd;
+    border-radius: 18px;
+    background: var(--color-superficie);
+  }
+  .bienvenida .elegir-b .ico-b {
+    background: var(--color-acento-suave);
+    color: var(--color-acento);
+  }
+  .bienvenida .fases-b {
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .bienvenida .lista-b {
+    gap: 0;
+    margin-top: 20px;
+    overflow: hidden;
+    border: 1px solid var(--color-borde);
+    border-radius: 16px;
+    background: var(--color-superficie);
+  }
+  .bienvenida .lista-b > li {
+    align-items: center;
+    border: 0;
+    border-radius: 0;
+  }
+  .bienvenida .lista-b > li + li {
+    border-top: 1px solid var(--color-borde);
+  }
+  .bienvenida .lista-b > li > span:first-child {
+    display: none;
+  }
+  .bienvenida .lista-b > li > button {
+    opacity: 1;
+  }
+}
+
+/* «Tus competencias» en el móvil (prototipo móvil): una fila deslizable por grupo, «Editar» como
+   en iOS y «Añadir competencia» con borde discontinuo */
+.editar-movil {
+  margin-top: 4px;
+  color: var(--color-acento);
+  font-size: 15px;
+  font-weight: 500;
+}
+.grupos-movil .grupo + .grupo {
+  margin-top: 16px;
+}
+.grupos-movil .grupo-cab {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.grupos-movil .grupo-cab small {
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+}
+.grupos-movil .chip:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.grupos-movil .chip.recien {
+  box-shadow: inset 0 0 0 1.5px var(--color-acento);
+}
+.grupos-movil .chip.confirmar {
+  background: #fdecea;
+  box-shadow: none;
+  color: var(--color-error);
+}
+.grupos-movil .chip.confirmar::before {
+  display: none;
+}
+.grupos-movil .x {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  margin-right: -5px;
+  border-radius: 50%;
+  background: rgb(23 23 28 / 8%);
+}
+@media (width < 40rem) {
+  dialog.cajon .anadir {
+    border: 1.5px dashed #d6d1fd;
+    background: none;
+    color: var(--color-acento);
+    font-weight: 500;
+  }
+}
+
+/* Siluetas de carga en el móvil: cajas blancas como las de la pantalla, con las piezas dentro */
+.caja-esq {
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+}
+.lista-esq > * + * {
+  border-top: 1px solid var(--color-borde);
+}
+
+/* Siluetas compartidas (nucleo/ui/esqueletos.ts): separadores de los accesos y la lista con los
+   mismos márgenes que .lista */
+.accesos-esq > * + * {
+  border-top: 1px solid var(--color-borde);
+}
+@media (width >= 80rem) {
+  .accesos-esq > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--color-borde);
+  }
+}
+.lista-esq-d {
+  display: grid;
+  gap: 2px;
+  margin: 14px -12px 0;
+}
+
+/* Contraseña en un campo de texto (Mi cuenta): los puntos los pone el CSS para que el navegador
+   no ofrezca las contraseñas guardadas, que en estos formularios no tienen sentido */
+.clave-oculta {
+  -webkit-text-security: disc;
+  text-security: disc;
 }

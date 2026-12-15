@@ -71,3 +71,61 @@
   opacity: 1;
   transform: none;
 }
+
+/* Móvil y tableta: franja de cifras (como en el prototipo móvil) */
+/* Solo en el móvil y la tableta; en el ordenador van las tarjetas de arriba. El display va
+   en la media query: si no, ganaría a la utilidad lg:hidden */
+.franja-cifras {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  overflow: hidden;
+  padding: 14px 0;
+  border-radius: 20px;
+  background: var(--color-superficie);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+.franja-cifras > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.franja-cifras > * + * {
+  border-left: 1px solid var(--color-borde);
+}
+.franja-cifras b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 26px;
+}
+.franja-cifras a:active b {
+  color: var(--color-acento);
+}
+.franja-cifras a:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px rgb(91 79 245 / 20%);
+}
+.franja-cifras small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-tinta-suave);
+  font-size: 12.5px;
+  line-height: 15px;
+}
+.franja-cifras small lucide-icon {
+  color: var(--color-acento);
+}
+.franja-cifras.bloqueada b {
+  color: #c8c8d0;
+}
+.franja-cifras.bloqueada small lucide-icon {
+  color: var(--color-tinta-tenue);
+}
+@media (width < 64rem) {
+  .franja-cifras {
+    display: grid;
+  }
+}

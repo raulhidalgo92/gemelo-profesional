@@ -16,6 +16,7 @@ import {
   throwError,
 } from 'rxjs';
 
+import { EsqueletoFilas } from '../../nucleo/ui/esqueletos';
 import { conEsqueleto } from '../../nucleo/esqueleto';
 import { CursoRuta, FormacionService, Ruta } from '../../nucleo/formacion.service';
 import { FilaCurso } from './fila-curso';
@@ -29,7 +30,7 @@ export const PRIMEROS = 5;
  *  conviene hacerlos. Desde una oferta de Empleo (`?oferta=`), solo los que pide. */
 @Component({
   selector: 'app-formacion',
-  imports: [FilaCurso, LucideAngularModule, Medidor, RouterLink],
+  imports: [EsqueletoFilas, FilaCurso, LucideAngularModule, Medidor, RouterLink],
   templateUrl: './formacion.html',
   styleUrls: ['../empleo/filtro.css', './formacion.css'],
 })
@@ -119,7 +120,8 @@ export class FormacionPagina {
     }
     const cursos = ruta.length === 1 ? 'Un curso' : `${ruta.length} cursos`;
     const completa = ruta[ruta.length - 1].llegas === d.total;
-    return completa ? `${cursos} y llegas a ${d.destino}.` : `${cursos} te acercan a ${d.destino}.`;
+    if (completa) return `${cursos} y llegas a ${d.destino}.`;
+    return `${cursos} ${ruta.length === 1 ? 'te acerca' : 'te acercan'} a ${d.destino}.`;
   });
 
   /** Una oferta que ya no existe (las ofertas caducan): se quita el filtro */

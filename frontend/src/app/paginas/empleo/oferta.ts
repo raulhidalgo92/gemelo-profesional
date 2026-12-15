@@ -2,22 +2,27 @@
 // SPDX-License-Identifier: Apache-2.0
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import {
   ArrowRight,
   Briefcase,
+  ChevronRight,
   ClipboardPlus,
   ExternalLink,
   GraduationCap,
   LucideAngularModule,
   Mic,
 } from 'lucide-angular';
-import { catchError, of, throwError } from 'rxjs';
+import { catchError, map, of, throwError } from 'rxjs';
 
 import { EmpleoService, Encaje, FUENTES } from '../../nucleo/empleo.service';
+import { EsqueletoAccesos, EsqueletoFilas } from '../../nucleo/ui/esqueletos';
 import { conEsqueleto } from '../../nucleo/esqueleto';
-import { publicada, textoCursos, tituloEncaje } from './encaje';
+import { CompetenciaCubierta } from '../../nucleo/futuro.service';
+import { GemeloService } from '../../nucleo/gemelo.service';
+import { mayuscula } from '../../nucleo/texto';
+import { fraseEncaje, publicada, textoCursos, tituloEncaje } from './encaje';
 import { FilaOferta } from './fila-oferta';
 import { Sello } from './sello';
 
@@ -37,7 +42,7 @@ interface Vista extends Encaje {
 /** Página de una oferta: cuánto encaja contigo y qué puedes hacer. Nada más. */
 @Component({
   selector: 'app-oferta',
-  imports: [FilaOferta, LucideAngularModule, RouterLink, Sello],
+  imports: [EsqueletoAccesos, EsqueletoFilas, FilaOferta, LucideAngularModule, RouterLink, Sello],
   templateUrl: './oferta.html',
   styleUrl: './oferta.css',
   // Escape vuelve a la lista, como el atrás del navegador
@@ -53,6 +58,7 @@ export class OfertaPagina {
   protected readonly iconos = {
     ArrowRight,
     Briefcase,
+    ChevronRight,
     ClipboardPlus,
     ExternalLink,
     GraduationCap,
@@ -115,6 +121,36 @@ export class OfertaPagina {
     const v = this.vista();
     return v ? Array.from({ length: v.competencias_total }, (_, i) => i < v.cubiertas) : [];
   });
+
+  protected readonly mayuscula = mayuscula;
+
+  /** Móvil: las competencias que has demostrado en el Entrenador salen en verde */
+  private readonly demostradas = toSignal(
+    inject(GemeloService)
+      .competencias()
+      .pipe(
+        map((cs) => new Set(cs.filter((c) => c.demostrada).map((c) => c.titulo))),
+        catchError(() => of(new Set<string>())),
+      ),
+    { initialValue: new Set<string>() },
+  );
+
+  protected demostrada(t: CompetenciaCubierta): boolean {
+    return this.demostradas().has(t.por);
+  }
+
+  protected hayDemostradas(v: Vista): boolean {
+    return v.tiene.some((t) => this.demostrada(t));
+  }
+
+  /** Las demostradas, primero */
+  protected ordenTiene(v: Vista): CompetenciaCubierta[] {
+    return [...v.tiene].sort((a, b) => +this.demostrada(b) - +this.demostrada(a));
+  }
+
+  protected frase(v: Vista): string {
+    return fraseEncaje(v.faltan.length, v.cursos);
+  }
 
   protected titular(v: Vista): string {
     return tituloEncaje(v.cubiertas, v.competencias_total);

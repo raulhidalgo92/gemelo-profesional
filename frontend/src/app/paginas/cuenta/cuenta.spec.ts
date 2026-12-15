@@ -97,14 +97,31 @@ describe('CuentaPagina', () => {
     expect(boton('Sesiones abiertas').disabled).toBe(true);
   });
 
+  it('pulsar dentro de una hoja no anula el envío de su formulario', () => {
+    // Si el manejador que cierra la hoja al pulsar fuera devolviera false, Angular haría
+    // preventDefault y el botón «Guardar» de la hoja no enviaría nada
+    const { el } = crear();
+    const hojas = el.querySelectorAll('dialog.cajon');
+    expect(hojas.length).toBeGreaterThan(0);
+    hojas.forEach((hoja) => {
+      const dentro = document.createElement('button');
+      hoja.appendChild(dentro);
+      const clic = new MouseEvent('click', { bubbles: true, cancelable: true });
+      dentro.dispatchEvent(clic);
+      expect(clic.defaultPrevented).toBe(false);
+      dentro.remove();
+    });
+  });
+
   it('valida la nueva contraseña antes de enviarla', () => {
     const { fixture, el, sesion, escribir, pulsar, boton } = crear();
     pulsar('Cambiar contraseña');
     escribir('input[formcontrolname=actual]', 'una-clave-larga');
     escribir('input[formcontrolname=nueva]', 'corta');
     pulsar('Mostrar contraseña'); // solo la de su campo
-    expect(el.querySelector<HTMLInputElement>('#clave-actual')!.type).toBe('text');
-    expect(el.querySelector<HTMLInputElement>('#clave-nueva')!.type).toBe('password');
+    // Los puntos los pone el CSS (.clave-oculta), así el navegador no ofrece contraseñas guardadas
+    expect(el.querySelector('#clave-actual')!.classList).not.toContain('clave-oculta');
+    expect(el.querySelector('#clave-nueva')!.classList).toContain('clave-oculta');
     fixture.detectChanges();
     expect(boton('Guardar').disabled).toBe(true);
     expect(el.querySelector('app-fortaleza')!.textContent).toContain('Muy débil');
@@ -120,7 +137,7 @@ describe('CuentaPagina', () => {
     const { fixture, el, sesion, escribir, pulsar, boton } = crear();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     pulsar('Eliminar cuenta');
-    expect(el.querySelector('dialog')!.hasAttribute('open')).toBe(true);
+    expect(el.querySelector('app-dialogo-baja dialog')!.hasAttribute('open')).toBe(true);
     expect(el.textContent).toContain('Se borrarán tu acceso, tu gemelo y tus entrevistas.');
     expect(boton('Eliminar mi cuenta').disabled).toBe(true);
     escribir('#confirmar-baja', 'una-clave-larga');
@@ -154,7 +171,7 @@ describe('CuentaPagina', () => {
     const { fixture, el, sesion } = crear();
     el.querySelector<HTMLButtonElement>('[aria-label="Cambiar avatar"]')!.click();
     fixture.detectChanges();
-    const opciones = el.querySelectorAll<HTMLButtonElement>('.opcion');
+    const opciones = el.querySelectorAll<HTMLButtonElement>('.opcion-avatar');
     expect(opciones).toHaveLength(9);
     expect(opciones[0].getAttribute('aria-pressed')).toBe('true'); // la inicial
     el.querySelector<HTMLButtonElement>('[aria-label="Luna"]')!.click();

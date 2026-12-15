@@ -1,22 +1,57 @@
-<section class="tarjeta px-7! py-5!">
-  <div class="lienzo">
-    <svg viewBox="0 0 1000 250" aria-hidden="true">
-      <path [attr.d]="'M30 ' + y + ' H' + xh" class="linea" stroke-width="9" />
-      @for (r of ramas; track r.y) {
-        <path [attr.d]="r.d" class="linea" stroke-width="11" />
-      }
-      <circle [attr.cx]="xh" [attr.cy]="y" r="9" class="punto" />
-    </svg>
-    <i class="hueso" style="left: 3.5%; top: 34%; width: 13%; height: 14px"></i>
-    <i class="hueso" style="left: 38%; top: 58%; width: 13%; height: 14px"></i>
-    <i class="hueso" style="left: 36%; top: 34%; width: 16%; height: 14px"></i>
-    @for (r of ramas; track r.y) {
-      <span class="rotulo" [style.top.%]="(r.y / 250) * 100">
-        <i class="hueso" style="width: 70%; height: 13px"></i>
-        <i class="hueso" style="width: 45%; height: 10px"></i>
-      </span>
-    }
+<!-- Móvil y tableta: banner del destino y árbol de caminos, con sus medidas reales -->
+<div class="lg:hidden">
+  <i class="hueso h-[159px] rounded-[18px]! sm:h-[177px]"></i>
+  <i class="hueso mt-[33px] mb-1.5 h-4 w-28"></i>
+  <div class="mt-3 flex gap-7 overflow-hidden">
+    <i class="hueso h-12 w-[157px] shrink-0 rounded-[12px]!"></i>
+    <i class="hueso h-12 w-[167px] shrink-0 rounded-[12px]!"></i>
+    <i class="hueso h-12 w-[260px] shrink-0 rounded-[12px]!"></i>
   </div>
-</section>
+  <div class="mt-[27px] ml-1.5 border-l-2 border-dashed border-hueso pl-[18px]">
+    @for (r of [0, 1, 2]; track r) {
+      <div [class.mt-[22px]]="r > 0">
+        <i class="hueso mt-1 h-3 w-52"></i>
+        <div class="caja-esq mt-[13px] grid h-[78px] content-center gap-3 px-3.5">
+          <span class="flex justify-between">
+            <i class="hueso h-3.5" [class]="r === 1 ? 'w-1/3' : 'w-2/5'"></i>
+            <i class="hueso size-3.5 rounded!"></i>
+          </span>
+          <span class="flex items-center gap-2.5">
+            <i class="hueso h-1 w-16 rounded-full!"></i>
+            <i class="hueso h-3 w-12"></i>
+            <i class="hueso ml-auto h-3 w-[72px]"></i>
+          </span>
+        </div>
+      </div>
+    }
+    <i class="hueso mt-[22px] h-3 w-44"></i>
+    <i class="hueso mt-[13px] h-[99px] rounded-2xl!"></i>
+  </div>
+</div>
 
-<div class="hueso banner-hueso"></div>
+<div class="max-lg:hidden">
+  <section class="tarjeta px-7! py-5!">
+    <div class="lienzo">
+      <svg viewBox="0 0 1000 250" aria-hidden="true">
+        <path [attr.d]="'M30 ' + y + ' H' + xh" class="linea" stroke-width="9" />
+        @for (r of ramas; track r.y) {
+          <path [attr.d]="r.d" class="linea" stroke-width="11" />
+        }
+        <circle [attr.cx]="xh" [attr.cy]="y" r="9" class="punto" />
+      </svg>
+      <i class="hueso" style="left: 3.5%; top: 34%; width: 13%; height: 14px"></i>
+      <i class="hueso" style="left: 38%; top: 58%; width: 13%; height: 14px"></i>
+      <i class="hueso" style="left: 36%; top: 34%; width: 16%; height: 14px"></i>
+      @for (r of ramas; track r.y) {
+        <span class="rotulo" [style.top.%]="(r.y / 250) * 100">
+          <i class="hueso" style="width: 70%; height: 13px"></i>
+          <i class="hueso" style="width: 45%; height: 10px"></i>
+        </span>
+      }
+    </div>
+  </section>
+
+  <div class="hueso banner-hueso"></div>
+  <app-esqueleto-accesos class="mt-4 block" [cifras]="true" />
+  <i class="hueso mx-auto mt-[22px] h-3 w-80"></i>
+</div>

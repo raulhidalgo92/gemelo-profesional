@@ -5,6 +5,7 @@ import {
   afterNextRender,
   Component,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -17,7 +18,7 @@ import { ArrowUp, LucideAngularModule } from 'lucide-angular';
 
 import { EmpleoService } from '../../nucleo/empleo.service';
 
-const MIN_CARACTERES = 40;
+export const MIN_CARACTERES = 40;
 const ALTO_MIN = 104;
 const ALTO_MAX = 260;
 const NOTA = 'No guardamos el texto: solo lo comparamos con tu gemelo.';
@@ -48,12 +49,18 @@ export class PegarOferta {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.reloj));
-    afterNextRender(() => {
-      const campo = this.campo()?.nativeElement;
-      if (this.enfocar() && campo) {
-        campo.scrollIntoView({ block: 'center' });
-        campo.focus({ preventScroll: true });
-      }
+    // Al llegar con #comparar, o al abrirla en el móvil, el cursor espera en el campo
+    effect(() => {
+      if (!this.enfocar()) return;
+      afterNextRender(
+        () => {
+          const campo = this.campo()?.nativeElement;
+          if (!campo) return;
+          campo.scrollIntoView({ block: 'center' });
+          campo.focus({ preventScroll: true });
+        },
+        { injector: this.injector },
+      );
     });
   }
 
@@ -105,7 +112,7 @@ export class PegarOferta {
   }
 }
 
-function mensajeError(e: HttpErrorResponse): string {
+export function mensajeError(e: HttpErrorResponse): string {
   if (e.status === 422 && e.error?.detail === 'sin_competencias') {
     return 'No hemos encontrado competencias en el texto. Pega la descripción completa.';
   }

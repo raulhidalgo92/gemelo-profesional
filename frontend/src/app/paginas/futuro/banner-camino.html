@@ -30,7 +30,8 @@
   }
 </div>
 <div class="inferior">
-  <span>{{ salario() }}</span>
+  <span class="max-lg:hidden">{{ salario() }}</span>
+  <span class="lg:hidden">{{ salarioCorto() }}</span>
   @if (esDestino()) {
     <span class="accion hecho">
       <lucide-icon [img]="iconos.Check" [size]="17" />Es tu destino

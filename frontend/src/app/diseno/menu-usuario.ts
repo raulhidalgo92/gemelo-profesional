@@ -1,6 +1,6 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
-import { Component, ElementRef, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   ArrowRight,
@@ -23,6 +23,34 @@ import { Avatar } from '../nucleo/ui/avatar';
     '(document:click)': 'alPulsarFuera($event)',
     '(document:keydown.escape)': 'abierto.set(false)',
   },
+  styles: `
+    /* Como el menú del prototipo móvil: filas de 44 px, texto en gris oscuro e iconos de 18 */
+    .opcion-hoja {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      color: var(--color-tinta-suave);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .opcion-hoja:active {
+      background: var(--color-fondo);
+      color: var(--color-tinta);
+    }
+    /* Caja fija: el escudo va un punto más grande para igualar su peso al de los otros dos
+       iconos, y el texto sigue empezando en el mismo sitio */
+    .opcion-hoja lucide-icon {
+      display: flex;
+      flex: none;
+      justify-content: center;
+      width: 20px;
+    }
+  `,
   template: `
     @if (abierto()) {
       <div
@@ -74,6 +102,48 @@ import { Avatar } from '../nucleo/ui/avatar';
       </div>
     }
 
+    <!-- Móvil: las mismas opciones en una hoja que sube desde abajo (prototipo móvil) -->
+    @if (compacto()) {
+      <dialog
+        #hoja
+        class="cajon"
+        aria-label="Tu cuenta"
+        (click)="clicFueraHoja($event)"
+        (close)="enHoja.set(false)"
+      >
+        @if (enHoja()) {
+          <div class="px-3 pb-4">
+            <div class="flex items-center gap-3 border-b border-borde px-3 pt-0.5 pb-3.5">
+              <app-avatar
+                [tamano]="42"
+                [nombre]="usuario()?.nombre ?? ''"
+                [avatar]="usuario()?.avatar"
+              />
+              <span class="min-w-0">
+                <span class="block truncate text-base leading-[1.3] font-semibold">{{
+                  usuario()?.nombre
+                }}</span>
+                <span class="block truncate text-[13.5px] leading-[1.3] text-tinta-tenue">{{
+                  usuario()?.email
+                }}</span>
+              </span>
+            </div>
+            <nav class="pt-1.5" aria-label="Tu cuenta">
+              <a routerLink="/privacidad" class="opcion-hoja" (click)="hoja.close()">
+                <lucide-icon [img]="iconos.ShieldCheck" [size]="19" />Privacidad
+              </a>
+              <a routerLink="/cuenta" class="opcion-hoja" (click)="hoja.close()">
+                <lucide-icon [img]="iconos.UserRound" [size]="17" />Mi cuenta
+              </a>
+              <button type="button" class="opcion-hoja" (click)="salir()">
+                <lucide-icon [img]="iconos.Power" [size]="17" />Cerrar sesión
+              </button>
+            </nav>
+          </div>
+        }
+      </dialog>
+    }
+
     <button
       type="button"
       class="flex w-full items-center gap-3 rounded-xl text-left transition hover:bg-fondo focus-visible:ring-4 focus-visible:ring-acento/25 focus-visible:outline-none"
@@ -81,7 +151,7 @@ import { Avatar } from '../nucleo/ui/avatar';
       aria-haspopup="menu"
       [attr.aria-expanded]="abierto()"
       [attr.aria-label]="'Menú de ' + usuario()?.nombre"
-      (click)="abierto.set(!abierto())"
+      (click)="alternar()"
     >
       <app-avatar [nombre]="usuario()?.nombre ?? ''" [avatar]="usuario()?.avatar" />
       @if (!compacto()) {
@@ -104,7 +174,27 @@ export class MenuUsuario {
 
   protected readonly iconos = { ArrowRight, ChevronsUpDown, Power, ShieldCheck, UserRound };
   protected readonly abierto = signal(false);
+  /** La hoja del móvil está abierta (su contenido solo existe mientras tanto) */
+  protected readonly enHoja = signal(false);
   protected readonly usuario = this.sesion.usuario;
+
+  private readonly hoja = viewChild<ElementRef<HTMLDialogElement>>('hoja');
+
+  /** En el móvil (por debajo de 40rem) se abre la hoja; si no, el desplegable */
+  protected alternar(): void {
+    const hoja = this.hoja()?.nativeElement;
+    if (hoja && matchMedia('(width < 40rem)').matches) {
+      this.enHoja.set(true);
+      hoja.showModal();
+      return;
+    }
+    this.abierto.set(!this.abierto());
+  }
+
+  /** Un clic en el fondo oscuro llega al propio <dialog> */
+  protected clicFueraHoja(evento: MouseEvent): void {
+    if (evento.target === this.hoja()?.nativeElement) this.hoja()?.nativeElement.close();
+  }
 
   protected alPulsarFuera(evento: Event): void {
     if (!this.elemento.nativeElement.contains(evento.target as Node)) this.abierto.set(false);

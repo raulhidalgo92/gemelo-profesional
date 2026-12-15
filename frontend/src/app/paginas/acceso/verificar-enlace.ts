@@ -20,9 +20,18 @@ import { SesionService, mensajeDeError } from '../../nucleo/sesion.service';
       </span>
       <h1 class="titulo-acceso">No hemos podido activarla</h1>
       <p class="mt-2 text-tinta-suave">{{ error() }}</p>
-      <div class="mt-8 flex gap-3">
-        <a routerLink="/entrar" class="boton-primario">Iniciar sesión</a>
-        <a routerLink="/registro" class="boton-secundario">Registrarme de nuevo</a>
+      <!-- En el móvil, abajo, a lo ancho y uno sobre otro (no caben en una fila) -->
+      <div class="pie-enlace mt-8 flex gap-3 max-sm:flex-col max-sm:gap-2.5">
+        <a
+          routerLink="/entrar"
+          class="boton-primario whitespace-nowrap max-sm:h-[52px] max-sm:rounded-2xl max-sm:text-base"
+          >Iniciar sesión</a
+        >
+        <a
+          routerLink="/registro"
+          class="boton-secundario whitespace-nowrap max-sm:h-[52px] max-sm:rounded-2xl max-sm:text-base"
+          >Registrarme de nuevo</a
+        >
       </div>
     } @else {
       <div class="flex items-center gap-3 text-tinta-suave">

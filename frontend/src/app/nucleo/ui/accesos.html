@@ -1,4 +1,8 @@
-<section class="tarjeta grid p-0! xl:grid-cols-3" aria-label="Accesos">
+<section
+  class="tarjeta grid p-0! xl:grid-cols-3"
+  [class.max-lg:hidden]="cifras()"
+  aria-label="Accesos"
+>
   @for (a of accesos(); track a.titulo) {
     <ng-template #contenido>
       <span
@@ -32,3 +36,27 @@
     }
   }
 </section>
+
+<!-- Móvil y tableta, con cifras: una franja de tres columnas con la cifra grande y, debajo, el
+     icono del módulo y su nombre -->
+@if (cifras()) {
+  <nav class="franja-cifras lg:hidden" [class.bloqueada]="!destino()" aria-label="Accesos">
+    @for (a of accesos(); track a.titulo) {
+      @if (destino()) {
+        <a [routerLink]="a.ruta" [attr.aria-label]="a.cifra + ' ' + a.corto + ': ' + a.titulo">
+          <b>{{ a.cifra }}</b>
+          <small
+            ><lucide-icon [img]="a.icono" [size]="14" [strokeWidth]="1.75" />{{ a.corto }}</small
+          >
+        </a>
+      } @else {
+        <span [attr.aria-label]="a.titulo + ': ' + a.detalle">
+          <b>–</b>
+          <small
+            ><lucide-icon [img]="a.icono" [size]="14" [strokeWidth]="1.75" />{{ a.corto }}</small
+          >
+        </span>
+      }
+    }
+  </nav>
+}

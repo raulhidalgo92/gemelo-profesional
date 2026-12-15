@@ -175,3 +175,51 @@
     padding-right: 12px;
   }
 }
+
+/* Móvil y tableta: resumen de «Tus competencias» */
+.resumen-comp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  transition: background 0.15s;
+}
+.resumen-comp:active {
+  background: var(--color-seleccion);
+}
+.resumen-comp:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--color-borde),
+    0 0 0 3px rgb(91 79 245 / 20%);
+}
+.resumen-comp b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.resumen-comp small {
+  display: block;
+  overflow: hidden;
+  color: var(--color-tinta-tenue);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barra-comp {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 3px;
+}
+.barra-comp i {
+  flex: 1;
+  height: 6px;
+  border-radius: 2px;
+  background: #ebebf0;
+}
+.barra-comp i.si {
+  background: var(--color-ok);
+}

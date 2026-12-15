@@ -26,3 +26,18 @@
     animation: none;
   }
 }
+
+/* Móvil: al elegir destino, su banner se ilumina un momento */
+.ilumina {
+  animation: ilumina 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ilumina {
+  25% {
+    box-shadow: 0 0 0 4px rgb(164 156 255 / 55%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ilumina {
+    animation: none;
+  }
+}

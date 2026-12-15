@@ -2,14 +2,49 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 @switch (curso()) {
   @case (undefined) {
-    <div class="mb-5 flex items-center gap-4" aria-busy="true" aria-label="Cargando el curso">
+    <!-- Móvil y tableta: cabecera, banner, apartados y la acción fija abajo -->
+    <div class="lg:hidden" aria-busy="true" aria-label="Cargando el curso">
+      <div class="flex h-[73px] gap-3.5 sm:h-[87px]">
+        <i class="hueso size-[52px] shrink-0 rounded-[15px]!"></i>
+        <span class="grid flex-1 content-start gap-1.5 pt-0.5">
+          <i class="hueso h-5 w-11/12"></i>
+          <i class="hueso h-5 w-3/5"></i>
+          <i class="hueso mt-1.5 h-3 w-1/2"></i>
+        </span>
+      </div>
+      <i class="hueso mt-[18px] h-[155px] rounded-[18px]! sm:h-[139px]"></i>
+      <i class="hueso mt-[34px] mb-1.5 h-4 w-32"></i>
+      <div class="mt-3 flex gap-2 overflow-hidden">
+        <i class="hueso h-[34px] w-[230px] shrink-0 rounded-full!"></i>
+      </div>
+      <i class="hueso mt-3.5 h-3 w-56"></i>
+      <i class="hueso mt-7 h-[70px] rounded-2xl!"></i>
+      <div class="pie-movil">
+        <div>
+          <i class="hueso size-[52px] shrink-0 rounded-full!"></i>
+          <i class="hueso h-[52px] flex-1 rounded-[16px]!"></i>
+        </div>
+      </div>
+    </div>
+    <div
+      class="mb-5 flex items-center gap-4 max-lg:hidden"
+      aria-busy="true"
+      aria-label="Cargando el curso"
+    >
       <i class="hueso size-14 shrink-0 rounded-[17px]!"></i>
       <span class="grid flex-1 gap-2.5">
         <i class="hueso h-6 w-2/3"></i>
         <i class="hueso h-3.5 w-1/3"></i>
       </span>
     </div>
-    <div class="hueso h-[137px] rounded-[18px]! sm:h-[143px]"></div>
+    <div class="hueso h-[137px] rounded-[18px]! max-lg:hidden sm:h-[143px]"></div>
+    <div class="max-lg:hidden" aria-hidden="true">
+      <app-esqueleto-accesos class="mt-4 block" />
+      <section class="caja-lista mt-4">
+        <i class="hueso mt-1 h-[18px] w-48"></i>
+        <app-esqueleto-filas tipo="curso" [filas]="3" [verMas]="true" />
+      </section>
+    </div>
   }
   @case (null) {
     @if (fallo()) {
@@ -37,6 +72,7 @@
         </span>
         <div class="min-w-0">
           <h1>{{ c.denominacion }}</h1>
+          <p class="datos-movil lg:hidden">{{ datosMovil(c) }}</p>
           <p class="datos">
             @for (dato of datos(c); track $index) {
               @if ($first) {
@@ -53,6 +89,18 @@
         class="banner-tinta pt-[22px] pb-[22px] sm:pt-[26px] sm:pb-7"
         aria-label="Al terminarlo"
       >
+        <!-- Móvil y tableta (prototipo móvil): el titular y hasta dónde llegas -->
+        <div class="lg:hidden">
+          <small class="banner-rotulo">Al terminarlo</small>
+          <h2 class="banner-titulo">{{ titular(c) }}</h2>
+          <p class="frase-movil">
+            Llegas a <b class="text-white">{{ c.llegas }} de {{ total() }}</b> competencias
+            @if (destino(); as d) {
+              de {{ d }}
+            }
+            .
+          </p>
+        </div>
         <div class="superior">
           <div class="min-w-0">
             <small class="banner-rotulo">Al terminarlo</small>
@@ -71,7 +119,7 @@
         </div>
       </section>
 
-      <nav class="pasos" aria-label="Qué puedes hacer">
+      <nav class="pasos max-lg:hidden" aria-label="Qué puedes hacer">
         <a [href]="catalogo" target="_blank" rel="noopener noreferrer" class="paso">
           <span class="ico"><lucide-icon [img]="iconos.GraduationCap" [size]="19" /></span>
           <span class="tx">
@@ -100,8 +148,52 @@
         </a>
       </nav>
 
+      <!-- Móvil y tableta (prototipo móvil): qué te enseña en chips y las acciones abajo, fijas -->
+      <div class="lg:hidden">
+        @if (c.cubre.length) {
+          <section class="seccion-movil" aria-labelledby="titulo-ensena">
+            <div class="seccion-movil-cab"><h2 id="titulo-ensena">Qué te enseña</h2></div>
+            <ul class="chips-movil">
+              @for (x of c.cubre; track x) {
+                <li class="chip">{{ mayuscula(x) }}</li>
+              }
+            </ul>
+            <p class="ayuda-movil mt-3">
+              En el SEPE, búscalo con el código <b class="text-tinta">{{ c.codigo }}</b
+              >.
+            </p>
+          </section>
+        }
+        <section class="seccion-movil">
+          <a
+            class="caja-movil fila-accion"
+            routerLink="/empleo"
+            [queryParams]="{ curso: c.codigo }"
+          >
+            <span class="ico"><lucide-icon [img]="iconos.Briefcase" [size]="17" /></span>
+            <span class="tx">
+              <b>Ofertas que lo piden</b>
+              <small
+                >{{ c.ofertas }} {{ c.ofertas === 1 ? 'oferta' : 'ofertas' }} de tu destino</small
+              >
+            </span>
+            <lucide-icon class="ir" [img]="iconos.ChevronRight" [size]="16" />
+          </a>
+        </section>
+        <div class="pie-movil">
+          <div>
+            <a routerLink="/entrenador" class="redondo" aria-label="Practicar lo aprendido">
+              <lucide-icon [img]="iconos.Mic" [size]="22" />
+            </a>
+            <a [href]="catalogo" target="_blank" rel="noopener noreferrer" class="boton-pie">
+              Ver el curso en el SEPE <lucide-icon [img]="iconos.ExternalLink" [size]="17" />
+            </a>
+          </div>
+        </div>
+      </div>
+
       @if (otros().length) {
-        <section class="debajo" aria-labelledby="titulo-debajo">
+        <section class="debajo max-lg:hidden" aria-labelledby="titulo-debajo">
           <h2 id="titulo-debajo" class="apartado-titulo">También te acercan</h2>
           <div class="lista">
             @for (o of otros(); track o.c.codigo) {

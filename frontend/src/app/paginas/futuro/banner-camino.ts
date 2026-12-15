@@ -4,7 +4,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { ArrowRight, Check, LucideAngularModule, Pencil } from 'lucide-angular';
 
 import { Camino } from '../../nucleo/futuro.service';
-import { COLOR, ETIQUETA, textoSalario } from './caminos';
+import { COLOR, ETIQUETA, textoSalario, textoSalarioCorto } from './caminos';
 
 /** Banner del camino pulsado: cuánto llevas, cómo cambia el salario y elegirlo como destino. */
 @Component({
@@ -28,6 +28,9 @@ export class BannerCamino {
   protected readonly color = computed(() => COLOR[this.camino().tipo]);
   protected readonly etiqueta = computed(() =>
     this.esDestino() ? 'Tu destino' : ETIQUETA[this.camino().tipo],
+  );
+  protected readonly salarioCorto = computed(() =>
+    textoSalarioCorto(this.camino().salario, this.salarioActual()),
   );
   protected readonly salario = computed(() =>
     textoSalario(this.camino().salario, this.salarioActual()),

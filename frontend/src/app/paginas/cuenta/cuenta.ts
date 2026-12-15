@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   linkedSignal,
   signal,
@@ -12,14 +13,28 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ArrowRight, Check, LoaderCircle, LucideAngularModule, X } from 'lucide-angular';
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Download,
+  LoaderCircle,
+  Lock,
+  LucideAngularModule,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+  X,
+} from 'lucide-angular';
 import { catchError, Observable, of } from 'rxjs';
 
+import { esMovil } from '../../nucleo/pantalla';
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
 import { Fortaleza } from '../../nucleo/ui/fortaleza';
 import { Ojo } from '../../nucleo/ui/ojo';
 import { DialogoBaja } from './dialogo-baja';
 import { FichaPerfil } from './ficha-perfil';
+import { SinAutorrelleno } from '../../nucleo/ui/sin-autorrelleno';
 
 const MIN_CLAVE = 10;
 const DURACION_AVISO = 3500;
@@ -36,6 +51,7 @@ const FECHA = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
     Ojo,
     ReactiveFormsModule,
     RouterLink,
+    SinAutorrelleno,
   ],
   templateUrl: './cuenta.html',
   styleUrl: './cuenta.css',
@@ -46,8 +62,22 @@ export class CuentaPagina {
   private readonly dialogoBaja = viewChild.required(DialogoBaja);
   private readonly ficha = viewChild(FichaPerfil);
 
-  protected readonly iconos = { ArrowRight, Check, LoaderCircle, X };
+  protected readonly iconos = {
+    ArrowRight,
+    Check,
+    ChevronRight,
+    Download,
+    LoaderCircle,
+    Lock,
+    ShieldCheck,
+    Smartphone,
+    Trash2,
+    X,
+  };
   protected readonly minClave = MIN_CLAVE;
+  private readonly hojaClave = viewChild<ElementRef<HTMLDialogElement>>('hojaClave');
+  /** Móvil: la hoja de la contraseña está abierta (su contenido solo existe entonces) */
+  protected readonly enHojaClave = signal(false);
 
   /** undefined: cargando · null: error */
   protected readonly cuenta = toSignal(this.sesion.cuenta().pipe(catchError(() => of(null))), {
@@ -85,6 +115,14 @@ export class CuentaPagina {
 
   protected alternarClave(): void {
     this.error.set('');
+    if (esMovil()) {
+      this.formClave.reset();
+      this.verActual.set(false);
+      this.verNueva.set(false);
+      this.enHojaClave.set(true);
+      this.hojaClave()?.nativeElement.showModal();
+      return;
+    }
     this.ficha()?.cancelarNombre();
     this.formClave.reset();
     this.verActual.set(false);
@@ -128,6 +166,7 @@ export class CuentaPagina {
       next: () => {
         this.enviando.set(false);
         this.cambiandoClave.set(false);
+        this.hojaClave()?.nativeElement.close();
         despues?.();
         this.avisar(texto);
       },

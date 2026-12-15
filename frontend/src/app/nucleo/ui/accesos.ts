@@ -36,6 +36,7 @@ export class Accesos {
     return [
       {
         titulo: 'Ofertas para ti',
+        corto: 'Ofertas',
         icono: Briefcase,
         ruta: '/empleo',
         cifra: d?.ofertas,
@@ -47,6 +48,7 @@ export class Accesos {
       },
       {
         titulo: 'Formaciones clave',
+        corto: 'Cursos',
         icono: GraduationCap,
         ruta: '/formacion',
         cifra: d?.cursos,
@@ -60,6 +62,7 @@ export class Accesos {
       },
       {
         titulo: 'Entrevistas por practicar',
+        corto: 'Entrevistas',
         icono: Mic,
         ruta: '/entrenador',
         cifra: d?.faltan,

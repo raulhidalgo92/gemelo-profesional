@@ -139,6 +139,30 @@ button.accion:hover:not(:disabled) {
     font-size: 32px;
   }
 }
+/* Móvil y tableta (prototipo móvil): salario corto y «Es tu destino» en la misma línea */
+@media (width < 64rem) {
+  .tramos {
+    margin-top: 18px;
+  }
+  .inferior {
+    flex-wrap: nowrap;
+    gap: 10px;
+    min-height: 0;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .inferior > span:not(.accion) {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .accion {
+    flex: none;
+    padding: 4px 10px;
+    font-size: 14.5px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tramos i.si {
     animation: none;

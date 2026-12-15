@@ -7,6 +7,10 @@
       @if (datos()?.destino; as destino) {
         Lo que más te acerca a <b class="font-semibold text-tinta">{{ destino }}</b
         >.
+      } @else if (datos() === undefined) {
+        <i class="hueso inline-block h-3.5 w-64 max-w-full align-middle" aria-hidden="true"></i>
+        <!-- En el teléfono el subtítulo ocupa dos líneas -->
+        <i class="hueso mt-[9px] mb-[3px] h-3.5 w-40 sm:hidden" aria-hidden="true"></i>
       } @else {
         Los cursos que te acercan al puesto que elijas.
       }
@@ -16,22 +20,45 @@
 
 @switch (datos()) {
   @case (undefined) {
-    <div class="hueso franja-hueso"></div>
-    <section class="caja-lista" aria-busy="true" aria-label="Calculando tu ruta">
-      <i class="hueso h-[18px] w-24"></i>
-      <i class="hueso mt-2 h-3.5 w-72 max-w-full"></i>
-      <div class="mt-5 grid gap-7">
-        @for (n of [1, 2, 3]; track n) {
-          <div class="flex items-center gap-4">
-            <i class="hueso size-[38px] shrink-0 rounded-full!"></i>
-            <span class="grid flex-1 gap-2">
-              <i class="hueso h-3.5 w-1/2"></i>
-              <i class="hueso h-3 w-1/4"></i>
+    <!-- Móvil y tableta: resumen y lista, con sus medidas reales -->
+    <div class="lg:hidden" aria-busy="true" aria-label="Calculando tu ruta">
+      <div class="caja-esq flex h-[88px] items-center gap-4 px-4">
+        <i class="hueso h-[30px] w-16"></i>
+        <span class="grid flex-1 gap-2.5">
+          <i class="hueso h-3.5 w-40"></i>
+          <i class="hueso h-3 w-48"></i>
+        </span>
+      </div>
+      <!-- «Tu ruta», sin filtro: el título y la ayuda, con el alto de su texto -->
+      <i class="hueso mt-8 h-[18px] w-20"></i>
+      <i class="hueso mt-3 h-3.5 w-64"></i>
+      <div class="caja-esq lista-esq mt-4">
+        @for (n of [1, 2, 3, 4]; track n) {
+          <div class="flex items-center gap-3 px-4" style="height: 70px">
+            <i class="hueso size-8 rounded-full! shrink-0"></i>
+            <span class="grid flex-1 gap-2.5">
+              <i class="hueso h-3.5" [class]="n % 2 ? 'w-3/5' : 'w-4/5'"></i>
+              <span class="flex items-center gap-2.5">
+                <i class="hueso h-3 w-14"></i>
+                <i class="hueso h-1 w-14 rounded-full!"></i>
+                <i class="hueso h-3 w-10"></i>
+              </span>
             </span>
+            <i class="hueso size-3.5 shrink-0 rounded!"></i>
           </div>
         }
       </div>
+      <i class="hueso mx-auto mt-[22px] h-3 w-64"></i>
+    </div>
+    <div class="hueso franja-hueso max-lg:hidden"></div>
+    <section class="caja-lista max-lg:hidden" aria-busy="true" aria-label="Calculando tu ruta">
+      <span class="grid content-start gap-2.5 pt-1 pb-[7px]">
+        <i class="hueso h-[18px] w-20"></i>
+        <i class="hueso h-3.5 w-64 max-w-full"></i>
+      </span>
+      <app-esqueleto-filas tipo="curso" [filas]="4" />
     </section>
+    <i class="hueso mx-auto mt-[22px] h-3 w-72 max-lg:hidden"></i>
   }
   @case (null) {
     <p class="text-tinta-suave">
@@ -73,7 +100,25 @@
           </div>
         </section>
       } @else {
-        <section class="franja">
+        <!-- Móvil y tableta: la cifra en grande en lugar de la franja (prototipo móvil) -->
+        <div class="resumen-movil lg:hidden">
+          @if (d.oferta; as o) {
+            <span class="num">{{ visibles().length }}</span>
+            <span class="min-w-0 flex-1">
+              <b>{{
+                visibles().length === 1 ? 'Curso para esta oferta' : 'Cursos para esta oferta'
+              }}</b>
+              <small>{{ o.titulo }}</small>
+            </span>
+          } @else if (primero(); as p) {
+            <span class="num">{{ p.ofertas }}</span>
+            <span class="min-w-0 flex-1">
+              <b>Ofertas que se te abren</b>
+              <small>Con el primer curso</small>
+            </span>
+          }
+        </div>
+        <section class="franja max-lg:hidden">
           <div class="min-w-0">
             @if (primero(); as p) {
               <h2>
@@ -101,8 +146,8 @@
         </section>
 
         <section class="caja-lista" aria-labelledby="titulo-ruta">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
+          <div class="cab-lista lg:flex lg:flex-wrap lg:items-start lg:justify-between lg:gap-4">
+            <div class="cab-textos">
               <h2 id="titulo-ruta" class="apartado-titulo">Tu ruta</h2>
               <p class="ayuda-lista">{{ resumen() }}</p>
             </div>

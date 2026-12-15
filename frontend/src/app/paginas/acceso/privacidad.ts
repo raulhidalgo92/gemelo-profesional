@@ -3,7 +3,7 @@
 import { Location } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ArrowLeft, LucideAngularModule } from 'lucide-angular';
+import { ArrowLeft, ChevronDown, LucideAngularModule } from 'lucide-angular';
 
 import { SesionService } from '../../nucleo/sesion.service';
 import { Logo } from '../../nucleo/ui/logo';
@@ -11,6 +11,7 @@ import { Logo } from '../../nucleo/ui/logo';
 /** Política de privacidad (versión 2026-11, la que se registra al aceptar el consentimiento). */
 @Component({
   selector: 'app-privacidad',
+  imports: [LucideAngularModule],
   template: `
     <div class="pagina-estrecha">
       <header class="cabecera-pagina">
@@ -20,7 +21,7 @@ import { Logo } from '../../nucleo/ui/logo';
         </div>
       </header>
 
-      <div class="hoja">
+      <div class="hoja max-lg:hidden">
         @for (s of secciones; track s.titulo) {
           <section>
             <h2 class="apartado-titulo">{{ s.titulo }}</h2>
@@ -28,10 +29,65 @@ import { Logo } from '../../nucleo/ui/logo';
           </section>
         }
       </div>
+
+      <!-- Móvil y tableta: apartados plegables, el primero abierto (prototipo móvil) -->
+      <div class="legal lg:hidden">
+        @for (s of secciones; track s.titulo) {
+          <details [open]="$first">
+            <summary>
+              {{ s.titulo }}
+              <lucide-icon [img]="iconos.ChevronDown" [size]="16" />
+            </summary>
+            <p>{{ s.texto }}</p>
+          </details>
+        }
+      </div>
+      <p class="fuentes lg:hidden">Versión 2026-11</p>
     </div>
+  `,
+  styles: `
+    .legal {
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--color-superficie);
+      box-shadow: inset 0 0 0 1px var(--color-borde);
+    }
+    details + details {
+      border-top: 1px solid #f0f0f3;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary lucide-icon {
+      flex: none;
+      color: var(--color-tinta-tenue);
+      transition: transform 0.25s;
+    }
+    details[open] summary lucide-icon {
+      transform: rotate(180deg);
+    }
+    details p {
+      padding: 0 16px 16px;
+      color: var(--color-tinta-suave);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
   `,
 })
 export class PrivacidadPagina {
+  protected readonly iconos = { ChevronDown };
   protected readonly secciones = [
     {
       titulo: 'Quién trata tus datos y para qué',
