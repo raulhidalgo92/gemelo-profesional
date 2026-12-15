@@ -8,7 +8,78 @@
 
   @switch (cuenta()) {
     @case (undefined) {
-      <p class="text-tinta-tenue">Cargando tu cuenta…</p>
+      <!-- Siluetas con las mismas clases que la página: cuadran en cada anchura -->
+      <div class="hoja pointer-events-none" aria-busy="true" aria-label="Cargando tu cuenta">
+        <section class="perfil">
+          <div class="flex h-16 items-center gap-4">
+            <i class="hueso size-16 shrink-0 rounded-full!"></i>
+            <span class="grid flex-1 gap-2.5">
+              <i class="hueso h-4 w-24"></i>
+              <i class="hueso h-3.5 w-48"></i>
+            </span>
+          </div>
+        </section>
+        <section class="ajustes">
+          <h2 class="apartado-titulo"><i class="hueso inline-block h-4 w-24 align-middle"></i></h2>
+          <div class="caja-filas">
+            <div class="fila">
+              <span class="ico"><i class="hueso size-full rounded-[inherit]!"></i></span>
+              <span class="texto">
+                <i class="hueso h-3.5 w-36"></i>
+                <i class="hueso mt-2 h-3 w-44"></i>
+              </span>
+            </div>
+            <div class="fila">
+              <span class="ico"><i class="hueso size-full rounded-[inherit]!"></i></span>
+              <span class="texto">
+                <i class="hueso h-3.5 w-36"></i>
+                <i class="hueso mt-2 h-3 w-64 max-w-full"></i>
+                <i class="hueso mt-1.5 h-3 w-24 lg:hidden"></i>
+              </span>
+            </div>
+          </div>
+        </section>
+        <section class="ajustes">
+          <h2 class="apartado-titulo"><i class="hueso inline-block h-4 w-32 align-middle"></i></h2>
+          <div class="caja-filas">
+            <div class="fila">
+              <span class="ico"><i class="hueso size-full rounded-[inherit]!"></i></span>
+              <span class="texto">
+                <i class="hueso h-3.5 w-36"></i>
+                <i class="hueso mt-2 h-3 w-64 max-w-full"></i>
+                <i class="hueso mt-1.5 h-3 w-24 lg:hidden"></i>
+              </span>
+            </div>
+            <div class="fila">
+              <span class="ico"><i class="hueso size-full rounded-[inherit]!"></i></span>
+              <span class="texto">
+                <i class="hueso h-3.5 w-36"></i>
+                <i class="hueso mt-2 h-3 w-72 max-w-full"></i>
+                <i class="hueso mt-1.5 h-3 w-24 lg:hidden"></i>
+              </span>
+            </div>
+            <div class="fila solo-movil">
+              <span class="ico"><i class="hueso size-full rounded-[inherit]!"></i></span>
+              <span class="texto">
+                <i class="hueso h-3.5 w-32"></i>
+                <i class="hueso mt-2 h-3 w-60 max-w-full"></i>
+                <i class="hueso mt-1.5 h-3 w-20"></i>
+              </span>
+            </div>
+          </div>
+        </section>
+        <section class="baja">
+          <div class="caja-filas">
+            <div class="fila">
+              <span class="ico"><i class="hueso size-full rounded-[inherit]!"></i></span>
+              <span class="texto">
+                <i class="hueso h-3.5 w-36"></i>
+                <i class="hueso mt-2 h-3 w-64"></i>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
     }
     @case (null) {
       <p class="text-tinta-suave">No hemos podido cargar tu cuenta. Recarga la página.</p>
@@ -26,146 +97,191 @@
 
         <section class="ajustes" aria-labelledby="seguridad">
           <h2 id="seguridad" class="apartado-titulo">Seguridad</h2>
-          <button
-            type="button"
-            class="fila"
-            [attr.aria-expanded]="cambiandoClave()"
-            (click)="alternarClave()"
-          >
-            <span class="texto">
-              <b>Cambiar contraseña</b>
-              <span>Usa al menos {{ minClave }} caracteres</span>
-            </span>
-            <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
-          </button>
-          @if (cambiandoClave()) {
-            <form
-              animate.enter="desplegar"
-              animate.leave="plegar"
-              class="formulario"
-              [formGroup]="formClave"
-              (ngSubmit)="guardarClave()"
-              (keydown.escape)="alternarClave()"
-              novalidate
+          <div class="caja-filas">
+            <button
+              type="button"
+              class="fila"
+              [attr.aria-expanded]="cambiandoClave()"
+              (click)="alternarClave()"
             >
-              <div>
-                <label for="clave-actual">Contraseña actual</label>
-                <div class="relative">
-                  <input
-                    id="clave-actual"
-                    class="campo pr-11"
-                    [type]="verActual() ? 'text' : 'password'"
-                    formControlName="actual"
-                    autocomplete="current-password"
-                  />
-                  <app-ojo [(ver)]="verActual" />
-                </div>
-              </div>
-              <div>
-                <label for="clave-nueva">Nueva contraseña</label>
-                <div class="relative">
-                  <input
-                    id="clave-nueva"
-                    class="campo pr-11"
-                    [type]="verNueva() ? 'text' : 'password'"
-                    formControlName="nueva"
-                    autocomplete="new-password"
-                  />
-                  <app-ojo [(ver)]="verNueva" />
-                </div>
-              </div>
-              <span class="pareja">
-                <button
-                  type="submit"
-                  class="boton-mini confirmar"
-                  aria-label="Guardar"
-                  title="Guardar"
-                  [disabled]="formClave.invalid || enviando()"
-                >
-                  <lucide-icon
-                    [class.animate-spin]="enviando()"
-                    [img]="enviando() ? iconos.LoaderCircle : iconos.Check"
-                    [size]="16"
-                  />
-                </button>
-                <button
-                  type="button"
-                  class="boton-mini"
-                  aria-label="Cancelar"
-                  title="Cancelar"
-                  (click)="alternarClave()"
-                >
-                  <lucide-icon [img]="iconos.X" [size]="16" />
-                </button>
+              <span class="ico" aria-hidden="true"
+                ><lucide-icon [img]="iconos.Lock" [size]="17"
+              /></span>
+              <span class="texto">
+                <b>Cambiar contraseña</b>
+                <span>Usa al menos {{ minClave }} caracteres</span>
               </span>
-              @if (formClave.value.nueva; as nueva) {
-                <app-fortaleza class="medidor" [clave]="nueva" />
-              }
-              @if (error()) {
-                <p class="nota text-error" role="alert">{{ error() }}</p>
-              } @else {
-                <p class="nota text-tinta-tenue">
-                  Al cambiarla se cerrará tu sesión en los demás dispositivos.
-                </p>
-              }
-            </form>
-          }
-          <button
-            type="button"
-            class="fila"
-            [disabled]="!otrasSesiones() || cerrandoSesiones()"
-            (click)="cerrarSesiones()"
-          >
-            <span class="texto">
-              <b>{{ otrasSesiones() ? 'Cerrar otras sesiones' : 'Sesiones abiertas' }}</b>
-              <span>
-                @switch (otrasSesiones()) {
-                  @case (0) {
-                    Solo tienes abierta esta sesión
-                  }
-                  @case (1) {
-                    También tienes abierta 1 sesión en otro dispositivo
-                  }
-                  @default {
-                    También tienes abiertas {{ otrasSesiones() }} sesiones en otros dispositivos
-                  }
-                }
-              </span>
-            </span>
-            @if (cerrandoSesiones()) {
-              <lucide-icon class="animate-spin" [img]="iconos.LoaderCircle" [size]="16" />
-            } @else if (otrasSesiones()) {
               <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
+              <lucide-icon class="chevron" [img]="iconos.ChevronRight" [size]="16" />
+            </button>
+            @if (cambiandoClave()) {
+              <form
+                animate.enter="desplegar"
+                animate.leave="plegar"
+                class="formulario"
+                [formGroup]="formClave"
+                (ngSubmit)="guardarClave()"
+                (keydown.escape)="alternarClave()"
+                novalidate
+              >
+                <div>
+                  <!-- Campos de texto con los puntos puestos por CSS (.clave-oculta): así ni el navegador ni los
+                       gestores de contraseñas ofrecen las guardadas al pulsar en ellos -->
+                  <label for="clave-actual">Contraseña actual</label>
+                  <div class="relative">
+                    <input
+                      id="clave-actual"
+                      class="campo pr-11"
+                      type="text"
+                      [class.clave-oculta]="!verActual()"
+                      autocapitalize="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      formControlName="actual"
+                      appSinAutorrelleno
+                    />
+                    <app-ojo [(ver)]="verActual" />
+                  </div>
+                </div>
+                <div>
+                  <label for="clave-nueva">Nueva contraseña</label>
+                  <div class="relative">
+                    <input
+                      id="clave-nueva"
+                      class="campo pr-11"
+                      type="text"
+                      [class.clave-oculta]="!verNueva()"
+                      autocapitalize="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      formControlName="nueva"
+                      appSinAutorrelleno
+                    />
+                    <app-ojo [(ver)]="verNueva" />
+                  </div>
+                </div>
+                <span class="pareja">
+                  <button
+                    type="submit"
+                    class="boton-mini confirmar"
+                    aria-label="Guardar"
+                    title="Guardar"
+                    [disabled]="formClave.invalid || enviando()"
+                  >
+                    <lucide-icon
+                      [class.animate-spin]="enviando()"
+                      [img]="enviando() ? iconos.LoaderCircle : iconos.Check"
+                      [size]="16"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    class="boton-mini"
+                    aria-label="Cancelar"
+                    title="Cancelar"
+                    (click)="alternarClave()"
+                  >
+                    <lucide-icon [img]="iconos.X" [size]="16" />
+                  </button>
+                </span>
+                @if (formClave.value.nueva; as nueva) {
+                  <app-fortaleza class="medidor" [clave]="nueva" />
+                }
+                @if (error()) {
+                  <p class="nota text-error" role="alert">{{ error() }}</p>
+                } @else {
+                  <p class="nota text-tinta-tenue">
+                    Al cambiarla se cerrará tu sesión en los demás dispositivos.
+                  </p>
+                }
+              </form>
             }
-          </button>
+            <button
+              type="button"
+              class="fila"
+              [disabled]="!otrasSesiones() || cerrandoSesiones()"
+              (click)="cerrarSesiones()"
+            >
+              <span class="ico" aria-hidden="true"
+                ><lucide-icon [img]="iconos.Smartphone" [size]="17"
+              /></span>
+              <span class="texto">
+                <b>{{ otrasSesiones() ? 'Cerrar otras sesiones' : 'Sesiones abiertas' }}</b>
+                <span>
+                  @switch (otrasSesiones()) {
+                    @case (0) {
+                      Solo tienes abierta esta sesión
+                    }
+                    @case (1) {
+                      También tienes abierta 1 sesión en otro dispositivo
+                    }
+                    @default {
+                      También tienes abiertas {{ otrasSesiones() }} sesiones en otros dispositivos
+                    }
+                  }
+                </span>
+              </span>
+              @if (cerrandoSesiones()) {
+                <lucide-icon class="animate-spin" [img]="iconos.LoaderCircle" [size]="16" />
+              } @else if (otrasSesiones()) {
+                <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
+              }
+            </button>
+          </div>
         </section>
 
         <section class="ajustes" aria-labelledby="informacion">
           <h2 id="informacion" class="apartado-titulo">Tu información</h2>
-          <a routerLink="/privacidad" class="fila">
-            <span class="texto">
-              <b>Ver política de privacidad</b>
-              <span>{{ consentimiento() }}</span>
-            </span>
-            <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
-          </a>
-          <a href="/api/cuenta/exportar" download class="fila">
-            <span class="texto">
-              <b>Descargar mis datos</b>
-              <span>Tu cuenta, trayectoria, competencias y evidencias, en JSON</span>
-            </span>
-            <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
-          </a>
+          <div class="caja-filas">
+            <a routerLink="/privacidad" class="fila">
+              <span class="ico" aria-hidden="true"
+                ><lucide-icon [img]="iconos.ShieldCheck" [size]="17"
+              /></span>
+              <span class="texto">
+                <b>Ver política de privacidad</b>
+                <span>{{ consentimiento() }}</span>
+              </span>
+              <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
+              <lucide-icon class="chevron" [img]="iconos.ChevronRight" [size]="16" />
+            </a>
+            <a href="/api/cuenta/exportar" download class="fila">
+              <span class="ico" aria-hidden="true"
+                ><lucide-icon [img]="iconos.Download" [size]="17"
+              /></span>
+              <span class="texto">
+                <b>Descargar mis datos</b>
+                <span>Tu cuenta, trayectoria, competencias y evidencias, en JSON</span>
+              </span>
+              <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
+            </a>
+            <!-- Móvil: «Eliminar cuenta» es una fila más de «Tu información» (prototipo móvil) -->
+            <button type="button" class="fila peligro lg:hidden" (click)="abrirBaja()">
+              <span class="ico" aria-hidden="true"
+                ><lucide-icon [img]="iconos.Trash2" [size]="17"
+              /></span>
+              <span class="texto">
+                <b>Eliminar cuenta</b>
+                <span>Se borran tu cuenta, tu gemelo y todos tus datos</span>
+              </span>
+              <lucide-icon class="chevron" [img]="iconos.ChevronRight" [size]="16" />
+            </button>
+          </div>
         </section>
 
         <section class="baja">
-          <button type="button" class="fila" (click)="abrirBaja()">
-            <span class="texto">
-              <b>Eliminar cuenta</b>
-              <span>Se borran tu cuenta, tu gemelo y todos tus datos</span>
-            </span>
-            <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
-          </button>
+          <div class="caja-filas">
+            <button type="button" class="fila" (click)="abrirBaja()">
+              <span class="ico" aria-hidden="true"
+                ><lucide-icon [img]="iconos.Trash2" [size]="17"
+              /></span>
+              <span class="texto">
+                <b>Eliminar cuenta</b>
+                <span>Se borran tu cuenta, tu gemelo y todos tus datos</span>
+              </span>
+              <lucide-icon class="flecha" [img]="iconos.ArrowRight" [size]="16" />
+              <lucide-icon class="chevron" [img]="iconos.ChevronRight" [size]="16" />
+            </button>
+          </div>
         </section>
       </div>
     }
@@ -173,6 +289,66 @@
 </div>
 
 <app-dialogo-baja />
+
+<!-- Móvil: cambiar la contraseña en una hoja desde abajo (prototipo móvil) -->
+<dialog
+  #hojaClave
+  class="cajon"
+  aria-labelledby="titulo-clave"
+  (click)="$event.target === hojaClave ? hojaClave.close() : null"
+  (close)="enHojaClave.set(false)"
+>
+  <!-- El contenido solo existe con la hoja abierta -->
+  @if (enHojaClave()) {
+    <form class="hoja-cuerpo" [formGroup]="formClave" (ngSubmit)="guardarClave()" novalidate>
+      <h2 id="titulo-clave" class="hoja-titulo">Cambiar contraseña</h2>
+      <p class="hoja-sub">Usa al menos {{ minClave }} caracteres.</p>
+      <label for="hoja-actual" class="etiqueta-movil">Contraseña actual</label>
+      <div class="relative">
+        <input
+          id="hoja-actual"
+          class="campo-movil pr-12"
+          type="text"
+          [class.clave-oculta]="!verActual()"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          formControlName="actual"
+          appSinAutorrelleno
+        />
+        <app-ojo [(ver)]="verActual" />
+      </div>
+      <label for="hoja-nueva" class="etiqueta-movil">Nueva contraseña</label>
+      <div class="relative">
+        <input
+          id="hoja-nueva"
+          class="campo-movil pr-12"
+          type="text"
+          [class.clave-oculta]="!verNueva()"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          formControlName="nueva"
+          appSinAutorrelleno
+        />
+        <app-ojo [(ver)]="verNueva" />
+      </div>
+      @if (formClave.value.nueva; as nueva) {
+        <app-fortaleza class="mt-2 block" [clave]="nueva" />
+      }
+      @if (error()) {
+        <p class="mt-3 mb-4 text-[13.5px] text-error" role="alert">{{ error() }}</p>
+      } @else {
+        <p class="mt-3 mb-4 text-[13.5px] text-tinta-tenue">
+          Al cambiarla se cerrará tu sesión en los demás dispositivos.
+        </p>
+      }
+      <button type="submit" class="boton-hoja" [disabled]="formClave.invalid || enviando()">
+        Cambiar contraseña
+      </button>
+    </form>
+  }
+</dialog>
 
 @if (aviso()) {
   <div class="aviso-flotante" role="status" animate.enter="aviso-entra" animate.leave="aviso-sale">

@@ -26,6 +26,14 @@ export function tituloEncaje(cubiertas: number, total: number): string {
   return `Te faltan ${faltan} competencias`;
 }
 
+/** Móvil: la frase bajo la cifra del encaje (prototipo móvil) */
+export function fraseEncaje(faltan: number, cursos: number): string {
+  if (faltan <= 0) return 'Tienes todo lo que pide.';
+  if (faltan === 1)
+    return cursos ? 'Te falta una, y hay un curso gratuito para ella.' : 'Te falta una.';
+  return cursos ? `Te faltan ${faltan}: hay cursos gratuitos para ellas.` : `Te faltan ${faltan}.`;
+}
+
 /** Lo que dice el acceso a Formación desde una oferta */
 export function textoCursos(cursos: number, faltan: number): string {
   if (!faltan) return 'Ya tienes lo que pide';

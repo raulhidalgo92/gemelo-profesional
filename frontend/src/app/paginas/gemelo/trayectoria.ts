@@ -11,7 +11,34 @@ import { hitoInicial, hitos } from './panel';
   selector: 'app-trayectoria',
   imports: [LucideAngularModule],
   template: `
-    <section class="tarjeta flex h-full flex-col">
+    <!-- Móvil y tableta: título fuera de la caja, «Actualizar CV» al lado y la lista de lo más
+         reciente a lo más antiguo, como en el prototipo móvil -->
+    <section class="seccion-movil lg:hidden" aria-labelledby="titulo-tray-movil">
+      <div class="seccion-movil-cab">
+        <h2 id="titulo-tray-movil">Tu trayectoria</h2>
+        <button type="button" (click)="subir.emit()">
+          {{ perfil() ? 'Actualizar CV' : 'Subir CV' }}
+        </button>
+      </div>
+      <div class="caja-movil py-[18px] pr-[18px] pl-5">
+        @if (perfil() && lista().length) {
+          <ol class="ruta-movil">
+            @for (h of recientes(); track $index) {
+              <li [class.actual]="$first">
+                <b>{{ h.titulo }}</b>
+                <small>{{ h.fechas }} · {{ h.tipo }}</small>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="text-[15px] text-tinta-suave">
+            Sube tu CV y construimos tu trayectoria: tus puestos, tu formación y tu nivel de inglés.
+          </p>
+        }
+      </div>
+    </section>
+
+    <section class="tarjeta flex h-full flex-col max-lg:hidden">
       <div class="mb-[18px] flex items-center justify-between gap-3">
         <h2 class="titulo-seccion">Tu trayectoria</h2>
         @if (actualizado()) {
@@ -112,6 +139,47 @@ import { hitoInicial, hitos } from './panel';
     </section>
   `,
   styles: `
+    .ruta-movil {
+      position: relative;
+      display: grid;
+      gap: 18px;
+      padding-left: 22px;
+    }
+    .ruta-movil::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 5px;
+      border-left: 2px solid #e4e1fb;
+    }
+    .ruta-movil li {
+      position: relative;
+    }
+    .ruta-movil li::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: -22px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-superficie);
+      box-shadow: inset 0 0 0 2px #c9c4ff;
+    }
+    .ruta-movil li.actual::before {
+      background: var(--color-acento);
+      box-shadow: 0 0 0 4px var(--color-acento-suave);
+    }
+    .ruta-movil b {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .ruta-movil small {
+      color: var(--color-tinta-tenue);
+      font-size: 13px;
+    }
     .punto {
       display: grid;
       place-items: center;
@@ -189,6 +257,8 @@ export class Trayectoria {
     const p = this.perfil();
     return p ? hitos(p, this.hoy) : [];
   });
+  /** En el móvil, de lo más reciente a lo más antiguo */
+  protected readonly recientes = computed(() => [...this.lista()].reverse());
   /** Se vuelve al trabajo actual cada vez que cambia la trayectoria */
   protected readonly elegido = linkedSignal(() => hitoInicial(this.lista()));
   /** La línea se oscurece desde el primer trabajo hasta hoy */

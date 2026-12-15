@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ArrowRight, LucideAngularModule } from 'lucide-angular';
+import { ArrowRight, ChevronRight, LucideAngularModule, MapPin } from 'lucide-angular';
 
 import { OfertaResumen } from '../../nucleo/empleo.service';
 import { publicada } from './encaje';
@@ -19,8 +19,7 @@ import { Sello } from './sello';
       <app-sello [empresa]="o.empresa" />
       <span class="tx">
         <b>{{ o.titulo }}</b>
-        <small>
-          <span class="movil">{{ cuantas() }} competencias · </span>
+        <small class="escritorio">
           @if (o.empresa) {
             <span class="ancho">{{ o.empresa }} · </span>
           }
@@ -29,7 +28,16 @@ import { Sello } from './sello';
             <span class="ancho"> · {{ f }}</span>
           }
         </small>
-        <span class="linea movil" aria-hidden="true"><i [style.width.%]="porcentaje()"></i></span>
+        <!-- Móvil y tableta: dónde y cuánto encaja, en una línea (prototipo móvil) -->
+        <span class="encaje movil">
+          <span class="lugar"
+            ><lucide-icon [img]="iconos.MapPin" [size]="13" /><span>{{
+              o.lugar ?? 'Sin lugar'
+            }}</span></span
+          >
+          <span class="linea" aria-hidden="true"><i [style.width.%]="porcentaje()"></i></span>
+          <b>{{ cuantas() }}</b>
+        </span>
       </span>
       <span class="cuantas">
         <span
@@ -37,7 +45,8 @@ import { Sello } from './sello';
         >
         <span class="linea" aria-hidden="true"><i [style.width.%]="porcentaje()"></i></span>
       </span>
-      <lucide-icon class="ir" [img]="flecha" [size]="16" />
+      <lucide-icon class="ir escritorio" [img]="iconos.ArrowRight" [size]="16" />
+      <lucide-icon class="ir-movil movil" [img]="iconos.ChevronRight" [size]="16" />
     </a>
   `,
   styleUrl: './fila-oferta.css',
@@ -45,7 +54,7 @@ import { Sello } from './sello';
 export class FilaOferta {
   readonly oferta = input.required<OfertaResumen>();
 
-  protected readonly flecha = ArrowRight;
+  protected readonly iconos = { ArrowRight, ChevronRight, MapPin };
   protected readonly cuantas = computed(
     () => `${this.oferta().cubiertas} de ${this.oferta().competencias_total}`,
   );

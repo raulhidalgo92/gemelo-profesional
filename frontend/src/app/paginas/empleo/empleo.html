@@ -5,8 +5,12 @@
     <h1 class="titulo-pagina">Empleo</h1>
     <p class="subtitulo-pagina">
       @if (datos()?.destino; as destino) {
-        Ofertas reales que te acercan a <b class="font-semibold text-tinta">{{ destino }}</b
+        <span class="max-lg:hidden">Ofertas reales que te acercan a </span
+        ><span class="lg:hidden">Ofertas para </span>
+        <b class="font-semibold text-tinta">{{ destino }}</b
         >.
+      } @else if (datos() === undefined) {
+        <i class="hueso inline-block h-3.5 w-64 max-w-full align-middle" aria-hidden="true"></i>
       } @else {
         Ofertas reales para el puesto al que quieras llegar.
       }
@@ -16,21 +20,59 @@
 
 @switch (datos()) {
   @case (undefined) {
-    <div class="hueso franja-hueso"></div>
-    <section class="caja-lista" aria-busy="true" aria-label="Cargando tus ofertas">
-      <i class="hueso h-[18px] w-24"></i>
-      <i class="hueso mt-2 h-3.5 w-72 max-w-full"></i>
-      <div class="mt-5 grid gap-5">
+    <!-- Móvil y tableta: resumen y lista, con sus medidas reales -->
+    <div class="lg:hidden" aria-busy="true" aria-label="Cargando tus ofertas">
+      <div class="caja-esq flex h-[88px] items-center gap-4 px-4">
+        <i class="hueso h-[30px] w-16"></i>
+        <span class="grid flex-1 gap-2.5">
+          <i class="hueso h-3.5 w-40"></i>
+          <i class="hueso h-3 w-48"></i>
+        </span>
+      </div>
+      <div class="mt-7 flex h-9 items-center justify-between">
+        <i class="hueso h-[18px] w-20"></i>
+        <i class="hueso h-9 w-[109px] shrink-0 rounded-full!"></i>
+      </div>
+      <i class="hueso mt-2 h-3.5 w-64"></i>
+      <div class="caja-esq lista-esq mt-3.5">
         @for (n of [1, 2, 3, 4, 5]; track n) {
-          <div class="flex items-center gap-4">
-            <i class="hueso size-[42px] shrink-0 rounded-[13px]!"></i>
-            <span class="grid flex-1 gap-2">
-              <i class="hueso h-3.5 w-1/2"></i>
-              <i class="hueso h-3 w-1/4"></i>
+          <div class="flex items-center gap-3 px-4" style="height: 70px">
+            <i class="hueso size-8 rounded-[10px]! shrink-0"></i>
+            <span class="grid flex-1 gap-2.5">
+              <i class="hueso h-3.5" [class]="n % 2 ? 'w-3/5' : 'w-4/5'"></i>
+              <span class="flex items-center gap-2.5">
+                <i class="hueso h-3 w-14"></i>
+                <i class="hueso h-1 w-14 rounded-full!"></i>
+                <i class="hueso h-3 w-10"></i>
+              </span>
             </span>
+            <i class="hueso size-3.5 shrink-0 rounded!"></i>
           </div>
         }
+        <div class="flex h-[54px] items-center gap-3 px-4">
+          <i class="hueso size-4 rounded!"></i>
+          <i class="hueso h-3.5 w-24"></i>
+        </div>
       </div>
+      <i class="hueso mx-auto mt-6 h-3 w-64"></i>
+      <i class="hueso mx-auto mt-2 h-3 w-24"></i>
+      <i class="hueso mt-6 h-[77px] rounded-2xl!"></i>
+    </div>
+    <div class="hueso franja-hueso max-lg:hidden"></div>
+    <section class="caja-lista max-lg:hidden" aria-busy="true" aria-label="Cargando tus ofertas">
+      <div class="flex justify-between gap-4">
+        <span class="grid content-start gap-2.5 pt-1">
+          <i class="hueso h-[18px] w-24"></i>
+          <i class="hueso h-3.5 w-80 max-w-full"></i>
+        </span>
+        <i class="hueso h-[38px] w-[196px] shrink-0 rounded-full!"></i>
+      </div>
+      <app-esqueleto-filas [filas]="5" [verMas]="true" />
+    </section>
+    <section class="bloque max-lg:hidden" aria-hidden="true">
+      <i class="hueso h-[18px] w-72"></i>
+      <i class="hueso mt-2.5 mb-4 h-3.5 w-56"></i>
+      <i class="hueso h-[164px] rounded-2xl!"></i>
     </section>
   }
   @case (null) {
@@ -73,7 +115,24 @@
           </div>
         </section>
       } @else {
-        <section class="franja">
+        <!-- Móvil y tableta: la cifra en grande en lugar de la franja (prototipo móvil) -->
+        <div class="resumen-movil lg:hidden">
+          <span class="num">{{ totalDestino() }}</span>
+          <span class="min-w-0 flex-1">
+            @if (d.curso) {
+              <b>{{
+                totalDestino() === 1 ? 'Oferta pide este curso' : 'Ofertas piden este curso'
+              }}</b>
+              <small>{{ d.curso }}</small>
+            } @else {
+              <b>{{
+                totalDestino() === 1 ? 'Oferta para tu destino' : 'Ofertas para tu destino'
+              }}</b>
+              <small>En Cataluña y Castilla y León</small>
+            }
+          </span>
+        </div>
+        <section class="franja max-lg:hidden">
           <div class="min-w-0">
             @if (d.curso) {
               <h2>
@@ -145,8 +204,8 @@
         </section>
 
         <section class="caja-lista" aria-labelledby="titulo-para-ti">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
+          <div class="cab-lista lg:flex lg:flex-wrap lg:items-start lg:justify-between lg:gap-4">
+            <div class="cab-textos">
               <h2 id="titulo-para-ti" class="apartado-titulo">Para ti</h2>
               <p class="ayuda-lista">Primero, las que más se parecen a lo que ya sabes.</p>
             </div>
@@ -162,9 +221,20 @@
                 </a>
               }
               @if (d.provincias.length > 1) {
-                <label class="zona">
+                <!-- Móvil y tableta: la provincia se elige en una hoja (prototipo móvil) -->
+                <button
+                  type="button"
+                  class="filtro-movil lg:hidden"
+                  [class.on]="!!provincia()"
+                  (click)="hojaProvincia.showModal()"
+                >
+                  <lucide-icon [img]="iconos.MapPin" [size]="15" />{{ provincia() || 'Todas' }}
+                  <lucide-icon [img]="iconos.ChevronDown" [size]="15" />
+                </button>
+                <label class="zona max-lg:hidden">
                   <lucide-icon [img]="iconos.MapPin" [size]="14" />
-                  <span>{{ provincia() || 'Todas las provincias' }}</span>
+                  <span class="max-lg:hidden">{{ provincia() || 'Todas las provincias' }}</span>
+                  <span class="lg:hidden">{{ provincia() || 'Todas' }}</span>
                   <lucide-icon [img]="iconos.ChevronDown" [size]="14" />
                   <select
                     aria-label="Provincia"
@@ -202,7 +272,22 @@
         </section>
       }
 
-      <section class="bloque" aria-labelledby="titulo-pegar">
+      @if (d.destino) {
+        <p class="fuentes lg:hidden">
+          Ofertas de Feina Activa (SOC) y de la Junta de Castilla y León
+        </p>
+      }
+      <!-- Móvil y tableta: la caja para pegar se abre con un botón (prototipo móvil) -->
+      @if (!comparar()) {
+        <a routerLink="/empleo/comparar" class="pegar-movil lg:hidden">
+          <span class="ico"><lucide-icon [img]="iconos.Clipboard" [size]="16" /></span>
+          <span>
+            <b>¿La has visto en otro sitio?</b>
+            <small>Pégala y te decimos cuánto encaja</small>
+          </span>
+        </a>
+      }
+      <section class="bloque" [class.max-lg:hidden]="!comparar()" aria-labelledby="titulo-pegar">
         <h2 id="titulo-pegar" class="apartado-titulo">¿Has visto una oferta en otro sitio?</h2>
         <p class="ayuda-lista mb-4">Te decimos cuánto encaja contigo.</p>
         <app-pegar-oferta [enfocar]="comparar()" />
@@ -210,3 +295,23 @@
     </div>
   }
 }
+
+<dialog
+  #hojaProvincia
+  class="cajon lg:hidden"
+  aria-labelledby="titulo-provincia"
+  (click)="$event.target === hojaProvincia ? hojaProvincia.close() : null"
+>
+  <div class="hoja-cuerpo">
+    <h2 id="titulo-provincia" class="hoja-titulo">Provincia</h2>
+    <p class="hoja-sub mb-2">Solo las que tienen ofertas para tu destino.</p>
+    @for (p of opcionesProvincia(); track p) {
+      <button type="button" class="opcion" (click)="cambiarProvincia(p); hojaProvincia.close()">
+        {{ p || 'Todas las provincias' }}
+        @if (provincia() === p) {
+          <lucide-icon [img]="iconos.Check" [size]="20" />
+        }
+      </button>
+    }
+  </div>
+</dialog>

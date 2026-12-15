@@ -3,7 +3,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ArrowRight, GraduationCap, LucideAngularModule } from 'lucide-angular';
+import {
+  ArrowRight,
+  ChevronRight,
+  Clock,
+  GraduationCap,
+  LucideAngularModule,
+} from 'lucide-angular';
 
 import { CursoRuta } from '../../nucleo/formacion.service';
 
@@ -24,15 +30,28 @@ import { CursoRuta } from '../../nucleo/formacion.service';
       </span>
       <span class="tx">
         <b>{{ c.denominacion }}</b>
-        <small>
-          @if (c.en_ruta) {
-            <span class="movil">{{ c.llegas }} de {{ total() }} competencias · </span>
+        <small class="escritorio">{{ datos() }}</small>
+        <!-- Móvil y tableta: horas, encaje y lo que ganas, en una línea (prototipo móvil) -->
+        <span class="encaje movil">
+          @if (c.horas) {
+            <span class="horas"
+              ><lucide-icon [img]="iconos.Clock" [size]="13" />{{ c.horas }} h</span
+            >
           }
-          {{ datos() }}
-        </small>
-        @if (c.en_ruta) {
-          <ng-container *ngTemplateOutlet="linea; context: { clase: 'movil' }" />
-        }
+          @if (c.en_ruta) {
+            <ng-container *ngTemplateOutlet="linea; context: { clase: '' }" />
+            <span
+              ><b>{{ c.llegas }} de {{ total() }}</b>
+              @if (c.llegas > c.antes) {
+                · <span class="gana">+{{ c.llegas - c.antes }}</span>
+              }
+            </span>
+          } @else {
+            <span
+              >Lo piden <b>{{ c.ofertas }} {{ c.ofertas === 1 ? 'oferta' : 'ofertas' }}</b></span
+            >
+          }
+        </span>
       </span>
       <span class="cuantas">
         @if (c.en_ruta) {
@@ -46,7 +65,8 @@ import { CursoRuta } from '../../nucleo/formacion.service';
           >
         }
       </span>
-      <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+      <lucide-icon class="ir escritorio" [img]="iconos.ArrowRight" [size]="16" />
+      <lucide-icon class="ir-movil movil" [img]="iconos.ChevronRight" [size]="16" />
     </a>
     <ng-template #linea let-clase="clase">
       <span class="linea" [class]="clase" aria-hidden="true">
@@ -67,7 +87,7 @@ export class FilaCurso {
   /** Competencias esenciales del destino */
   readonly total = input.required<number>();
 
-  protected readonly iconos = { ArrowRight, GraduationCap };
+  protected readonly iconos = { ArrowRight, ChevronRight, Clock, GraduationCap };
   protected readonly datos = computed(() => datosCurso(this.curso()));
 }
 

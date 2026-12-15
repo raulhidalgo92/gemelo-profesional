@@ -217,7 +217,10 @@
     gap: 14px;
   }
   .quien h1 {
-    font-size: 23px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
   .superior {
     gap: 14px;
@@ -230,6 +233,79 @@
   }
   .debajo {
     padding: 20px 18px 12px;
+  }
+}
+/* Móvil y tableta (prototipo móvil): cabecera compacta, la cifra del encaje en grande y, en
+   lugar de las acciones y las parecidas, las competencias en chips y el pie fijo */
+@media (width < 64rem) {
+  .pasos,
+  .debajo,
+  .superior,
+  .datos {
+    display: none;
+  }
+  .quien {
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .quien h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .quien app-sello,
+  .quien .birrete {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+  }
+  .banner-tinta {
+    padding: 20px;
+  }
+  .tramos {
+    gap: 3px;
+    margin-top: 16px;
+  }
+  .tramos i {
+    height: 8px;
+    border-radius: 2px;
+  }
+}
+
+/* Móvil y tableta: el título fuera y la lista en una caja con separadores, como en Empleo */
+@media (width < 64rem) {
+  .debajo .lista {
+    margin: 12px 0 0;
+  }
+  .debajo {
+    margin-top: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .debajo .apartado-titulo {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .todas {
+    gap: 14px;
+    height: 54px;
+    padding: 0 16px;
+    border-radius: 0;
+  }
+  .todas:hover {
+    background: none;
+  }
+  .todas b {
+    color: var(--color-acento);
+  }
+  .todas .ico {
+    width: 40px;
+    border: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { BadgeCheck, Check, LucideAngularModule, Pencil, X } from 'lucide-angular';
 
+import { esMovil } from '../../nucleo/pantalla';
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
 import { Avatar } from '../../nucleo/ui/avatar';
 import { PaletaAvatar } from './paleta-avatar';
@@ -38,6 +39,10 @@ export class FichaPerfil {
   private readonly injector = inject(Injector);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly campoNombre = viewChild<ElementRef<HTMLInputElement>>('campoNombre');
+  private readonly hojaNombre = viewChild<ElementRef<HTMLDialogElement>>('hojaNombre');
+  private readonly hojaAvatar = viewChild<ElementRef<HTMLDialogElement>>('hojaAvatar');
+  /** Móvil: la hoja abierta (su contenido solo existe mientras lo está) */
+  protected readonly hoja = signal<'nombre' | 'avatar' | null>(null);
 
   readonly email = input.required<string>();
   readonly verificado = input(false);
@@ -72,6 +77,23 @@ export class FichaPerfil {
     });
   }
 
+  /** En el móvil, la paleta se abre en una hoja; si no, bajo el avatar */
+  protected tocarAvatar(): void {
+    if (esMovil()) {
+      this.hoja.set('avatar');
+      this.hojaAvatar()?.nativeElement.showModal();
+    } else this.eligiendo.set(!this.eligiendo());
+  }
+
+  /** En el móvil, el nombre se edita en una hoja; si no, en su sitio */
+  protected tocarNombre(): void {
+    if (!esMovil()) return this.editarNombre();
+    this.nombreNuevo.set(this.nombre());
+    this.errorNombre.set('');
+    this.hoja.set('nombre');
+    this.hojaNombre()?.nativeElement.showModal();
+  }
+
   /** La paleta se cierra al pulsar fuera de la ficha */
   protected alPulsarFuera(e: Event): void {
     if (this.eligiendo() && !this.elemento.nativeElement.contains(e.target as Node)) {
@@ -100,7 +122,7 @@ export class FichaPerfil {
     this.errorNombre.set('');
   }
 
-  protected guardarNombre(): void {
+  protected guardarNombre(hoja?: HTMLDialogElement): void {
     const nombre = this.nombreNuevo().trim();
     if (!nombre) return this.errorNombre.set('El nombre no puede estar vacío.');
     if (nombre === this.nombre()) return this.cancelarNombre();
@@ -109,6 +131,7 @@ export class FichaPerfil {
       next: () => {
         this.guardando.set(false);
         this.editandoNombre.set(false);
+        hoja?.close();
         this.aviso.emit('Nombre actualizado');
       },
       error: (e) => {

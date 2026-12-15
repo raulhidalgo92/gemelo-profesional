@@ -9,6 +9,7 @@ import {
   Award,
   BadgeCheck,
   Check,
+  ChevronRight,
   FileUp,
   Flag,
   LucideAngularModule,
@@ -68,7 +69,7 @@ export class GemeloPagina {
   private readonly sesion = inject(SesionService);
   private readonly gemelo = inject(GemeloService);
 
-  protected readonly iconos = { ArrowRight, Check, FileUp };
+  protected readonly iconos = { ArrowRight, Check, ChevronRight, FileUp };
   protected readonly iconosLogro = ICONOS_LOGRO;
 
   /** undefined: cargando · null: error */
@@ -121,6 +122,19 @@ export class GemeloPagina {
     ].filter((d): d is string => !!d);
   });
 
+  /** Móvil: «Administrativa contable · 8 años», en una línea (prototipo móvil) */
+  protected readonly perfilCorto = computed(() => {
+    const p = this.perfil();
+    if (!p) return '';
+    const anios = aniosExperiencia(p.experiencias, this.hoy.getFullYear());
+    return [
+      puestoActual(p.experiencias)?.puesto,
+      anios ? `${anios} ${anios === 1 ? 'año' : 'años'}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
   protected readonly actualizado = computed(() => {
     const fecha = this.actualizadoEn();
     return fecha ? haceCuanto(new Date(fecha), this.hoy) : undefined;
@@ -130,6 +144,14 @@ export class GemeloPagina {
   protected readonly demostradas = computed(
     () => this.competencias().filter((c) => c.demostrada).length,
   );
+  /** «Inglés, Excel y 2 más»: las demostradas, para el resumen del móvil. */
+  protected readonly resumenDemostradas = computed(() => {
+    const d = this.competencias()
+      .filter((c) => c.demostrada)
+      .map((c) => c.titulo.charAt(0).toUpperCase() + c.titulo.slice(1));
+    if (!d.length) return 'Demuéstralas en el Entrenador';
+    return d.length <= 2 ? d.join(' y ') : `${d.slice(0, 2).join(', ')} y ${d.length - 2} más`;
+  });
 
   private readonly estado = computed<EstadoGemelo>(() => ({
     // El gemelo está creado cuando hay un CV analizado, que siempre deja su trayectoria

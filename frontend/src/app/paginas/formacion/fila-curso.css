@@ -151,22 +151,73 @@
 .movil {
   display: none;
 }
-@media (max-width: 760px) {
-  .fila {
-    gap: 12px;
+/* Móvil y tableta: filas del prototipo móvil, con el título en una línea */
+@media (width < 64rem) {
+  /* La línea punteada, por el centro del círculo (14 px de margen + 21 de medio círculo) */
+  :host::before {
+    left: 34px;
   }
-  .cuantas {
+  .fila {
+    gap: 14px;
+    min-height: 64px;
+    padding: 14px 16px 14px 14px;
+    border-radius: 0;
+  }
+  .fila:hover {
+    background: none;
+  }
+  .fila:active {
+    background: var(--color-seleccion);
+  }
+  .tx b {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .cuantas,
+  .tx .escritorio,
+  .escritorio {
     display: none;
   }
   .movil {
-    display: inline;
+    display: flex;
   }
-  .linea.movil {
-    display: block;
-    width: 100%;
-    max-width: 150px;
-    height: 4px;
-    margin-top: 7px;
+  .encaje {
+    align-items: center;
+    gap: 10px;
+    margin-top: 3px;
+    color: var(--color-tinta-suave);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .encaje b {
+    display: inline;
+    color: var(--color-tinta);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .horas {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-tinta-tenue);
+  }
+  /* El icono, como bloque, para que se centre con el texto y no se apoye en la línea base */
+  .horas lucide-icon {
+    display: flex;
+    transform: translateY(-0.5px);
+  }
+  .encaje .linea {
+    flex: none;
+    width: 56px;
+  }
+  .gana {
+    color: #0a7a3d;
+    font-weight: 600;
+  }
+  .ir-movil {
+    flex: none;
+    color: #c2c2cc;
   }
 }
 @media (prefers-reduced-motion: reduce) {

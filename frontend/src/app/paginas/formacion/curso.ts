@@ -6,12 +6,15 @@ import { Router, RouterLink } from '@angular/router';
 import {
   ArrowRight,
   Briefcase,
+  ChevronRight,
   ExternalLink,
   GraduationCap,
   LucideAngularModule,
   Mic,
 } from 'lucide-angular';
 
+import { mayuscula } from '../../nucleo/texto';
+import { EsqueletoAccesos, EsqueletoFilas } from '../../nucleo/ui/esqueletos';
 import { conEsqueleto } from '../../nucleo/esqueleto';
 import { CATALOGO_SEPE, CursoRuta, FormacionService } from '../../nucleo/formacion.service';
 import { datosCurso, FilaCurso } from './fila-curso';
@@ -23,7 +26,7 @@ type Tramo = 'si' | 'antes' | 'nuevo' | '';
 /** Página de un curso: cuánto te acerca y qué puedes hacer. Como la de una oferta. */
 @Component({
   selector: 'app-curso',
-  imports: [FilaCurso, LucideAngularModule, RouterLink],
+  imports: [EsqueletoAccesos, EsqueletoFilas, FilaCurso, LucideAngularModule, RouterLink],
   templateUrl: './curso.html',
   styleUrls: ['../empleo/oferta.css', './curso.css'],
   host: { '(document:keydown.escape)': 'volver()' },
@@ -34,7 +37,15 @@ export class CursoPagina {
   /** Parámetro de la ruta */
   readonly codigo = input.required<string>();
 
-  protected readonly iconos = { ArrowRight, Briefcase, ExternalLink, GraduationCap, Mic };
+  protected readonly iconos = {
+    ArrowRight,
+    Briefcase,
+    ChevronRight,
+    ExternalLink,
+    GraduationCap,
+    Mic,
+  };
+  protected readonly mayuscula = mayuscula;
   protected readonly catalogo = CATALOGO_SEPE;
 
   /** undefined: cargando · null: error */
@@ -62,6 +73,7 @@ export class CursoPagina {
   });
 
   protected readonly total = computed(() => this.ruta()?.total ?? 0);
+  protected readonly destino = computed(() => this.ruta()?.destino ?? null);
 
   protected readonly tramos = computed<Tramo[]>(() => {
     const c = this.curso();
@@ -74,6 +86,11 @@ export class CursoPagina {
 
   protected datos(c: CursoRuta): string[] {
     return ['Curso gratuito del SEPE', ...datosCurso(c).split(' · ').filter(Boolean)];
+  }
+
+  /** Móvil: «Gratuito · 25 h · Presencial u online» (prototipo móvil) */
+  protected datosMovil(c: CursoRuta): string {
+    return ['Gratuito', ...datosCurso(c).split(' · ').filter(Boolean)].join(' · ');
   }
 
   protected titular(c: CursoRuta): string {

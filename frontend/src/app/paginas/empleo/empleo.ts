@@ -4,10 +4,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ArrowRight, ChevronDown, LucideAngularModule, MapPin, X } from 'lucide-angular';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clipboard,
+  LucideAngularModule,
+  MapPin,
+  X,
+} from 'lucide-angular';
 import { catchError, distinctUntilChanged, EMPTY, map, Observable, throwError } from 'rxjs';
 
 import { EmpleoService, OfertaResumen, Ofertas } from '../../nucleo/empleo.service';
+import { EsqueletoFilas } from '../../nucleo/ui/esqueletos';
 import { conEsqueleto } from '../../nucleo/esqueleto';
 import { FilaOferta } from './fila-oferta';
 import { PegarOferta } from './pegar-oferta';
@@ -20,7 +29,7 @@ const POR_VEZ = 20;
  *  caja para comparar cualquier oferta vista en otro sitio. */
 @Component({
   selector: 'app-empleo',
-  imports: [FilaOferta, LucideAngularModule, PegarOferta, RouterLink],
+  imports: [EsqueletoFilas, FilaOferta, LucideAngularModule, PegarOferta, RouterLink],
   templateUrl: './empleo.html',
   styleUrls: ['./filtro.css', './empleo.css'],
 })
@@ -29,7 +38,7 @@ export class EmpleoPagina {
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
 
-  protected readonly iconos = { ArrowRight, ChevronDown, MapPin, X };
+  protected readonly iconos = { ArrowRight, Check, ChevronDown, Clipboard, MapPin, X };
   protected readonly comparar = toSignal(this.ruta.fragment.pipe(map((f) => f === 'comparar')), {
     initialValue: false,
   });
@@ -37,6 +46,8 @@ export class EmpleoPagina {
   /** undefined: cargando · null: error */
   protected readonly datos = signal<Ofertas | null | undefined>(undefined);
   protected readonly provincia = signal('');
+  /** Hoja de provincias del móvil: «Todas» y las que tienen ofertas */
+  protected readonly opcionesProvincia = computed(() => ['', ...(this.datos()?.provincias ?? [])]);
   /** Código del curso de Formación por el que se filtra (`?curso=`), o vacío */
   private readonly curso = signal('');
   /** Las del destino en todas las provincias, para la franja */

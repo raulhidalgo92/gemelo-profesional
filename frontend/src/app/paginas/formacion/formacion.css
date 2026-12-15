@@ -23,6 +23,15 @@
   left: 32px;
   border-left: 2px dashed #d6d1fd;
 }
+/* Móvil y tableta: la línea y el icono de «Ver más», por el mismo eje que los círculos (35 px) */
+@media (width < 64rem) {
+  .ruta .ver-mas {
+    padding-left: 15px;
+  }
+  .ruta .ver-mas::before {
+    left: 34px;
+  }
+}
 .ruta .ver-mas:first-child::before {
   display: none;
 }

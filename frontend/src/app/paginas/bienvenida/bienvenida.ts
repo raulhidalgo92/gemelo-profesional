@@ -3,6 +3,8 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  ChevronLeft,
+  Clock,
   ArrowRight,
   Check,
   FileText,
@@ -38,7 +40,17 @@ export class BienvenidaPagina {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly iconos = { ArrowRight, Check, FileText, FileUp, LoaderCircle, ShieldCheck, X };
+  protected readonly iconos = {
+    ArrowRight,
+    Check,
+    ChevronLeft,
+    Clock,
+    FileText,
+    FileUp,
+    LoaderCircle,
+    ShieldCheck,
+    X,
+  };
   protected readonly fases = FASES_ANALISIS;
   protected readonly pasos = [
     { titulo: 'Bienvenida', icono: Sparkles },

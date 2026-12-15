@@ -29,8 +29,82 @@
         </a>
       </section>
     } @else {
+      <!-- Móvil y tableta: tu destino arriba y los caminos en un árbol vertical; cada camino se
+           abre en una hoja (prototipo móvil) -->
+      <div class="lg:hidden">
+        @if (caminoDestino(); as c) {
+          <app-banner-camino
+            class="banner-tinta pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6"
+            [class.ilumina]="ilumina()"
+            [camino]="c"
+            [salarioActual]="d.salario_actual"
+            [esDestino]="true"
+            (cambiar)="abrirHoja('otro', true)"
+          />
+        } @else {
+          <section class="banner-tinta pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6">
+            <small class="banner-rotulo">Primer paso</small>
+            <h2 class="banner-titulo">¿A dónde quieres llegar?</h2>
+            <p class="mt-0.5 text-sm text-white/70">
+              Toca un camino y verás cuánto llevas y qué cambiaría.
+            </p>
+          </section>
+        }
+        <section class="seccion-movil" aria-labelledby="titulo-caminos">
+          <div class="seccion-movil-cab">
+            <h2 id="titulo-caminos">Tus caminos</h2>
+          </div>
+          <app-arbol-caminos
+            [experiencias]="d.experiencias"
+            [caminos]="caminos()"
+            [otro]="otro()"
+            [destino]="destino()"
+            [salarioActual]="d.salario_actual"
+            (abrir)="abrirHoja($event)"
+            (cambiar)="abrirHoja('otro', true)"
+          />
+        </section>
+      </div>
+
+      <dialog
+        #hoja
+        class="cajon lg:hidden"
+        aria-label="Camino"
+        tabindex="-1"
+        autofocus
+        (close)="alCerrarHoja()"
+        (click)="clicFueraHoja($event)"
+      >
+        <!-- Como en el prototipo móvil, sin aspa: se cierra tocando fuera o con Escape. El foco
+             va a la propia hoja para que no se marque ningún botón al abrirla -->
+        <div class="flex h-full flex-col">
+          <div class="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-6">
+            @if (elegido() === 'otro' && !otro()) {
+              @if (cargandoOtro()) {
+                <p class="text-tinta-tenue">Calculando el camino…</p>
+              } @else {
+                <app-otro-destino
+                  #buscadorMovil
+                  [sugerencias]="d.sugerencias"
+                  (elegido)="alElegirPuesto($event)"
+                />
+              }
+            } @else if (visible(); as c) {
+              <app-hoja-camino
+                [camino]="c"
+                [salarioActual]="d.salario_actual"
+                [esDestino]="c.ocupacion_uri === destino()"
+                [guardando]="guardando()"
+                (elegir)="elegirDestino(c)"
+                (cambiar)="cambiarOtro()"
+              />
+            }
+          </div>
+        </div>
+      </dialog>
+
       <section
-        class="tarjeta px-7! py-5!"
+        class="tarjeta px-7! py-5! max-lg:hidden"
         aria-label="Tu trayectoria y tus caminos"
         animate.enter="fundido"
       >
@@ -43,49 +117,55 @@
         />
       </section>
 
-      @let camino = visible();
-      @if (camino) {
-        @for (c of [camino]; track c.ocupacion_uri) {
-          @let esDestino = c.ocupacion_uri === destino();
-          <app-banner-camino
+      <div class="max-lg:hidden">
+        @let camino = visible();
+        @if (camino) {
+          @for (c of [camino]; track c.ocupacion_uri) {
+            @let esDestino = c.ocupacion_uri === destino();
+            <app-banner-camino
+              class="banner-tinta mt-4 pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6"
+              animate.enter="entra"
+              [camino]="c"
+              [salarioActual]="d.salario_actual"
+              [esDestino]="esDestino"
+              [guardando]="guardando()"
+              (elegir)="elegirDestino(c)"
+              (cambiar)="cambiarOtro()"
+            />
+            @if (esDestino) {
+              <app-accesos
+                class="mt-4"
+                animate.enter="entra"
+                [destino]="accesos(c)"
+                [cifras]="true"
+              />
+            }
+          }
+        } @else if (elegido() === 'otro') {
+          <section class="tarjeta mt-4" animate.enter="entra">
+            @if (cargandoOtro()) {
+              <p class="text-tinta-tenue">Calculando el camino…</p>
+            } @else {
+              <app-otro-destino
+                #buscadorEscritorio
+                [sugerencias]="d.sugerencias"
+                (elegido)="alElegirPuesto($event)"
+              />
+            }
+          </section>
+        } @else {
+          <section
             class="banner-tinta mt-4 pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6"
             animate.enter="entra"
-            [camino]="c"
-            [salarioActual]="d.salario_actual"
-            [esDestino]="esDestino"
-            [guardando]="guardando()"
-            (elegir)="elegirDestino(c)"
-            (cambiar)="cambiarOtro()"
-          />
-          @if (esDestino) {
-            <app-accesos
-              class="mt-4"
-              animate.enter="entra"
-              [destino]="accesos(c)"
-              [cifras]="true"
-            />
-          }
+          >
+            <small class="banner-rotulo">Primer paso</small>
+            <h2 class="banner-titulo">¿A dónde quieres llegar?</h2>
+            <p class="mt-0.5 text-sm text-white/70">
+              Pulsa uno de los caminos y verás cuánto llevas y qué cambiaría.
+            </p>
+          </section>
         }
-      } @else if (elegido() === 'otro') {
-        <section class="tarjeta mt-4" animate.enter="entra">
-          @if (cargandoOtro()) {
-            <p class="text-tinta-tenue">Calculando el camino…</p>
-          } @else {
-            <app-otro-destino [sugerencias]="d.sugerencias" (elegido)="alElegirPuesto($event)" />
-          }
-        </section>
-      } @else {
-        <section
-          class="banner-tinta mt-4 pt-[22px] pb-[18px] sm:pt-[26px] sm:pb-6"
-          animate.enter="entra"
-        >
-          <small class="banner-rotulo">Primer paso</small>
-          <h2 class="banner-titulo">¿A dónde quieres llegar?</h2>
-          <p class="mt-0.5 text-sm text-white/70">
-            Pulsa uno de los caminos y verás cuánto llevas y qué cambiaría.
-          </p>
-        </section>
-      }
+      </div>
       <p class="fuentes">Con datos de ESCO, O*NET, INE, SEPE, Feina Activa y ECyL</p>
     }
   }

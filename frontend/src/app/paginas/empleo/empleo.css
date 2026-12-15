@@ -71,3 +71,10 @@
     animation: none;
   }
 }
+/* En el móvil y la tableta, la provincia se elige en una hoja (botón .filtro-movil). El display
+   de .zona ganaría a la utilidad max-lg:hidden */
+@media (width < 64rem) {
+  .zona {
+    display: none;
+  }
+}

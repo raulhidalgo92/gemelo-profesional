@@ -25,7 +25,9 @@ describe('MarcoApp', () => {
     const fixture = TestBed.createComponent(MarcoApp);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('nav a').length).toBe(5);
+    // El mismo menú, a un lado en escritorio y abajo en el móvil
+    expect(el.querySelectorAll('aside nav a').length).toBe(5);
+    expect(el.querySelectorAll('nav[aria-label=Módulos] a').length).toBe(5);
     expect(el.textContent).toContain('ana@ejemplo.com');
     // Cerrar sesión queda dentro del menú del usuario
     expect(el.textContent).not.toContain('Cerrar sesión');
