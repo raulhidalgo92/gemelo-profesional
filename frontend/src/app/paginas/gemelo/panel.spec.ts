@@ -7,6 +7,7 @@ import {
   hitoInicial,
   hitos,
   porAlcance,
+  porFin,
   procedencia,
 } from './panel';
 
@@ -49,6 +50,28 @@ describe('panel del gemelo', () => {
     }
     expect(posiciones.at(-1)).toBeLessThanOrEqual(88);
     expect(hitoInicial(lista)).toBe(2);
+  });
+
+  it('en el móvil, el trabajo en curso va primero aunque empezara antes', () => {
+    const lista = hitos(
+      {
+        resumen: null,
+        experiencias: [
+          { puesto: 'Jefe de proyecto', sector: null, inicio: 2018, fin: null },
+          { puesto: 'Líder técnico', sector: null, inicio: 2021, fin: 2022 },
+          { puesto: 'Desarrollador', sector: null, inicio: 2016, fin: 2018 },
+        ],
+        formacion: [{ titulo: 'Grado', inicio: 2023, fin: null }],
+        nivel_ingles: null,
+      },
+      2026,
+    );
+    expect(porFin(lista).map((h) => h.titulo)).toEqual([
+      'Jefe de proyecto',
+      'Grado',
+      'Líder técnico',
+      'Desarrollador',
+    ]);
   });
 
   it('agrupa por alcance con las demostradas primero', () => {

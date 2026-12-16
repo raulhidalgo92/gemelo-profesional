@@ -112,7 +112,14 @@
   .fila:focus-visible {
     box-shadow: inset 0 0 0 3px rgb(91 79 245 / 24%);
   }
+  /* El título, en dos líneas como mucho y con «…» si no cabe (todos los listados del móvil) */
   .tx b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
     font-size: 15px;
     line-height: 1.35;
   }

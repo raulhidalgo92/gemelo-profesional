@@ -169,7 +169,14 @@
   .fila:active {
     background: var(--color-seleccion);
   }
+  /* El título, en dos líneas como mucho y con «…» si no cabe (todos los listados del móvil) */
   .tx b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
     font-size: 15px;
     line-height: 1.35;
   }

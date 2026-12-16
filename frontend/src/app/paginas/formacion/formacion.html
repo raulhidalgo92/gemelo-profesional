@@ -32,12 +32,17 @@
       <!-- «Tu ruta», sin filtro: el título y la ayuda, con el alto de su texto -->
       <i class="hueso mt-8 h-[18px] w-20"></i>
       <i class="hueso mt-3 h-3.5 w-64"></i>
+      <!-- Lo normal: cinco cursos y «Ver N más» -->
       <div class="caja-esq lista-esq mt-4">
-        @for (n of [1, 2, 3, 4]; track n) {
-          <div class="flex items-center gap-3 px-4" style="height: 70px">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <!-- Lo normal es que el título ocupe dos líneas (como mucho dos en el móvil) -->
+          <div class="flex items-center gap-3 px-4" style="height: 90px">
             <i class="hueso size-8 rounded-full! shrink-0"></i>
             <span class="grid flex-1 gap-2.5">
-              <i class="hueso h-3.5" [class]="n % 2 ? 'w-3/5' : 'w-4/5'"></i>
+              <span class="grid gap-2">
+                <i class="hueso h-3.5 w-11/12"></i>
+                <i class="hueso h-3.5" [class]="n % 2 ? 'w-2/5' : 'w-3/5'"></i>
+              </span>
               <span class="flex items-center gap-2.5">
                 <i class="hueso h-3 w-14"></i>
                 <i class="hueso h-1 w-14 rounded-full!"></i>
@@ -47,6 +52,10 @@
             <i class="hueso size-3.5 shrink-0 rounded!"></i>
           </div>
         }
+        <div class="flex h-[70px] items-center gap-3 px-4">
+          <i class="hueso ml-3 size-4 rounded!"></i>
+          <i class="hueso ml-3 h-3.5 w-24"></i>
+        </div>
       </div>
       <i class="hueso mx-auto mt-[22px] h-3 w-64"></i>
     </div>

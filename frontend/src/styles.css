@@ -1488,3 +1488,29 @@
   -webkit-text-security: disc;
   text-security: disc;
 }
+
+/* «Actualizar CV» en el móvil (prototipo móvil): todo se desplaza junto salvo el pie, y sus
+   botones con la medida de los de las hojas, la acción principal en lila */
+@media (width < 40rem) {
+  .hoja-cv {
+    overflow-y: auto;
+  }
+  .hoja-cv > div {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .hoja-cv > .pie-cv {
+    position: sticky;
+    bottom: 0;
+    gap: 10px;
+    background: var(--color-superficie);
+  }
+  .pie-cv > button {
+    height: 52px;
+    border-radius: 16px;
+    font-size: 16px;
+  }
+  .pie-cv > .boton-primario {
+    background: var(--color-acento);
+  }
+}

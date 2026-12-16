@@ -1,10 +1,13 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
-import { Briefcase, FileUp, GraduationCap, LucideAngularModule } from 'lucide-angular';
+import { Briefcase, ChevronDown, FileUp, GraduationCap, LucideAngularModule } from 'lucide-angular';
 
 import { PerfilCv } from '../../nucleo/gemelo.service';
-import { hitoInicial, hitos } from './panel';
+import { hitoInicial, hitos, porFin } from './panel';
+
+/** En el móvil se ven los cinco hitos más recientes; el resto, con «Ver N más» */
+const MAXIMO_MOVIL = 5;
 
 /** Tarjeta «Tu trayectoria»: resumen del CV y línea de tiempo de experiencia y formación. */
 @Component({
@@ -23,10 +26,22 @@ import { hitoInicial, hitos } from './panel';
       <div class="caja-movil py-[18px] pr-[18px] pl-5">
         @if (perfil() && lista().length) {
           <ol class="ruta-movil">
-            @for (h of recientes(); track $index) {
-              <li [class.actual]="$first">
+            @for (h of recientesVisibles(); track $index) {
+              <li [class.actual]="h.actual">
+                <span class="marca" [class.formacion]="h.tipo === 'Formación'">
+                  <lucide-icon [img]="icono(h.tipo)" [size]="13" [strokeWidth]="1.8" />
+                </span>
                 <b>{{ h.titulo }}</b>
                 <small>{{ h.fechas }} · {{ h.tipo }}</small>
+              </li>
+            }
+            <!-- Como en la ruta de Formación: hasta cinco y, si hay más, «Ver N más» -->
+            @if (ocultos()) {
+              <li class="mas">
+                <button type="button" (click)="verTodos.set(true)">
+                  <span class="marca"><lucide-icon [img]="iconos.ChevronDown" [size]="16" /></span>
+                  Ver {{ ocultos() }} más
+                </button>
               </li>
             }
           </ol>
@@ -139,46 +154,94 @@ import { hitoInicial, hitos } from './panel';
     </section>
   `,
   styles: `
+    /* Cada hito con su marca, como la línea de escritorio: maletín en círculo (experiencia) o
+       birrete en cuadrado redondeado (formación); la de hoy, en lila suave. Centrada con el
+       título y las fechas */
     .ruta-movil {
       position: relative;
       display: grid;
-      gap: 18px;
-      padding-left: 22px;
+      gap: 20px;
+      padding-left: 40px;
     }
-    .ruta-movil::before {
-      content: '';
-      position: absolute;
-      top: 8px;
-      bottom: 8px;
-      left: 5px;
-      border-left: 2px solid #e4e1fb;
-    }
+    /* La línea, por tramos: cada hito cubre su alto y la mitad del hueco hasta el siguiente;
+       empieza y acaba en el centro de la primera y la última marca */
     .ruta-movil li {
       position: relative;
     }
     .ruta-movil li::before {
       content: '';
       position: absolute;
-      top: 5px;
-      left: -22px;
-      width: 12px;
-      height: 12px;
+      top: -10px;
+      bottom: -10px;
+      left: -28px;
+      border-left: 1.5px solid #ececf1;
+    }
+    .ruta-movil li:first-child::before {
+      top: 50%;
+    }
+    .ruta-movil li:last-child::before {
+      bottom: 50%;
+    }
+    .ruta-movil li:only-child::before {
+      display: none;
+    }
+    .marca {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: -40px;
+      translate: 0 -50%;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--color-superficie);
-      box-shadow: inset 0 0 0 2px #c9c4ff;
+      box-shadow:
+        inset 0 0 0 1px #e4e4ea,
+        0 0 0 3px var(--color-superficie);
+      color: #9a9aa6;
     }
-    .ruta-movil li.actual::before {
-      background: var(--color-acento);
-      box-shadow: 0 0 0 4px var(--color-acento-suave);
+    .marca.formacion {
+      border-radius: 8px;
     }
+    .actual .marca {
+      background: var(--color-acento-suave);
+      box-shadow:
+        inset 0 0 0 1px #d9d5fc,
+        0 0 0 3px var(--color-superficie);
+      color: var(--color-acento);
+    }
+    /* El título, en dos líneas como mucho y con «…» si no cabe (todos los listados del móvil) */
     .ruta-movil b {
-      display: block;
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      white-space: normal;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .mas button {
+      display: flex;
+      align-items: center;
+      min-height: 26px;
+      color: var(--color-acento);
       font-size: 15px;
       font-weight: 600;
     }
+    .mas .marca {
+      box-shadow: 0 0 0 3px var(--color-superficie);
+      color: var(--color-acento);
+    }
     .ruta-movil small {
+      display: block;
+      margin-top: 4px;
       color: var(--color-tinta-tenue);
       font-size: 13px;
+      line-height: 1.35;
     }
     .punto {
       display: grid;
@@ -245,7 +308,7 @@ export class Trayectoria {
   readonly actualizado = input<string>();
   readonly subir = output();
 
-  protected readonly iconos = { Briefcase, FileUp, GraduationCap };
+  protected readonly iconos = { Briefcase, ChevronDown, FileUp, GraduationCap };
   /** Hitos de muestra para la línea vacía */
   protected readonly fantasmas = [
     { posicion: 0, formacion: true },
@@ -257,8 +320,16 @@ export class Trayectoria {
     const p = this.perfil();
     return p ? hitos(p, this.hoy) : [];
   });
-  /** En el móvil, de lo más reciente a lo más antiguo */
-  protected readonly recientes = computed(() => [...this.lista()].reverse());
+  /** En el móvil, por fecha de fin: primero lo que sigue en curso (el trabajo actual) */
+  protected readonly recientes = computed(() => porFin(this.lista()));
+  /** Móvil: los cinco más recientes hasta pulsar «Ver N más» (vuelve a cinco si cambia el CV) */
+  protected readonly verTodos = linkedSignal({ source: this.lista, computation: () => false });
+  protected readonly recientesVisibles = computed(() =>
+    this.verTodos() ? this.recientes() : this.recientes().slice(0, MAXIMO_MOVIL),
+  );
+  protected readonly ocultos = computed(
+    () => this.recientes().length - this.recientesVisibles().length,
+  );
   /** Se vuelve al trabajo actual cada vez que cambia la trayectoria */
   protected readonly elegido = linkedSignal(() => hitoInicial(this.lista()));
   /** La línea se oscurece desde el primer trabajo hasta hoy */

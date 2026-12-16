@@ -123,8 +123,28 @@
     inset 0 0 0 1px var(--color-borde),
     0 0 0 3px rgb(91 79 245 / 20%);
 }
+/* El destino elegido lo marca el árbol, en el color de su rama (--c): el nodo es un check, el
+   nombre de la rama va en un tono oscurecido del color y la tarjeta lleva tinte y borde de ese
+   color. La píldora «Tu destino» sigue en el color de la marca, igual en todas las ramas */
+.rama {
+  --c-osc: color-mix(in srgb, var(--c) 72%, #17171c);
+}
 .camino.es {
-  box-shadow: inset 0 0 0 2px var(--color-acento);
+  background: color-mix(in srgb, var(--c) 7%, #fff);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, #fff);
+}
+.rama:has(.camino.es) > h3 {
+  color: var(--c-osc);
+}
+.rama:has(.camino.es) > h3::before {
+  top: -1px;
+  left: -26px;
+  width: 18px;
+  height: 18px;
+  background: var(--c)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7 9 18l-5-5'/%3E%3C/svg%3E")
+    center / 12px no-repeat; /* 12 en 18: el check queda centrado sin medio píxel suelto */
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, #fff);
 }
 .camino .t {
   display: flex;
@@ -132,7 +152,14 @@
   justify-content: space-between;
   gap: 10px;
 }
+/* El título, en dos líneas como mucho y con «…» si no cabe (todos los listados del móvil) */
 .camino .t b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
   font-size: 15.5px;
   font-weight: 600;
 }

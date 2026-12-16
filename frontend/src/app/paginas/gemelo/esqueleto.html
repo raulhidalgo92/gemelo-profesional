@@ -19,12 +19,16 @@
     <i class="hueso h-4 w-28"></i>
     <i class="hueso h-3.5 w-24"></i>
   </div>
-  <div class="caja-esq mt-3 grid gap-[38px] px-5 py-[22px]">
+  <!-- Hitos con su marca redonda; los títulos largos ocupan dos líneas -->
+  <div class="caja-esq mt-3 grid gap-5 py-[18px] pr-[18px] pl-5">
     @for (p of cinco; track p) {
-      <div class="flex gap-3">
-        <i class="hueso mt-0.5 size-2.5 shrink-0 rounded-full!"></i>
+      <div class="flex items-center gap-3.5" [style.height.px]="p % 2 ? 62 : 42">
+        <i class="hueso size-[26px] shrink-0 rounded-full!"></i>
         <span class="grid flex-1 gap-2">
-          <i class="hueso h-3.5" [class]="p % 2 ? 'w-3/5' : 'w-4/5'"></i>
+          <i class="hueso h-3.5" [class]="p % 2 ? 'w-11/12' : 'w-3/5'"></i>
+          @if (p % 2) {
+            <i class="hueso h-3.5 w-2/5"></i>
+          }
           <i class="hueso h-3 w-2/5"></i>
         </span>
       </div>

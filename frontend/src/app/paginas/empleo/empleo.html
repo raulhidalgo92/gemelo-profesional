@@ -36,10 +36,14 @@
       <i class="hueso mt-2 h-3.5 w-64"></i>
       <div class="caja-esq lista-esq mt-3.5">
         @for (n of [1, 2, 3, 4, 5]; track n) {
-          <div class="flex items-center gap-3 px-4" style="height: 70px">
+          <!-- Lo normal es que el título ocupe dos líneas (como mucho dos en el móvil) -->
+          <div class="flex items-center gap-3 px-4" style="height: 90px">
             <i class="hueso size-8 rounded-[10px]! shrink-0"></i>
             <span class="grid flex-1 gap-2.5">
-              <i class="hueso h-3.5" [class]="n % 2 ? 'w-3/5' : 'w-4/5'"></i>
+              <span class="grid gap-2">
+                <i class="hueso h-3.5 w-11/12"></i>
+                <i class="hueso h-3.5" [class]="n % 2 ? 'w-2/5' : 'w-3/5'"></i>
+              </span>
               <span class="flex items-center gap-2.5">
                 <i class="hueso h-3 w-14"></i>
                 <i class="hueso h-1 w-14 rounded-full!"></i>
