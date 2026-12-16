@@ -6,8 +6,12 @@
   (cancel)="alCancelar($event)"
   (click)="clicFuera($event)"
 >
-  <div class="flex h-full flex-col">
-    <header class="flex items-start justify-between gap-3 px-6 pt-6 pb-4 max-sm:px-5 max-sm:pt-4">
+  <!-- Móvil: la cabecera se desplaza con el contenido y el pie queda fijo abajo (prototipo móvil) -->
+  <div class="hoja-cv flex h-full flex-col">
+    <header
+      class="flex items-start justify-between gap-3 px-6 pt-6 pb-4 max-sm:px-5 max-sm:pt-4"
+      [class.max-sm:hidden]="fase() === 'al-dia'"
+    >
       <div>
         <h2 id="cv-titulo" class="text-[21px] font-semibold tracking-tight">Actualizar tu CV</h2>
         <p class="mt-0.5 text-[13.5px] text-tinta-suave max-sm:mt-1 max-sm:text-[14.5px]">
@@ -278,7 +282,12 @@
             >
               Tu gemelo ya está al día con tu CV. No hemos tocado nada.
             </p>
-            <button #entendido type="button" class="boton-secundario mt-5" (click)="cerrar()">
+            <button
+              #entendido
+              type="button"
+              class="boton-secundario mt-5 max-sm:h-[52px] max-sm:rounded-2xl max-sm:px-8 max-sm:text-base"
+              (click)="cerrar()"
+            >
               Entendido
             </button>
           </div>
@@ -288,7 +297,7 @@
 
     @if (fase() === 'revisar') {
       <footer
-        class="flex justify-end gap-2 border-t border-borde px-6 pt-3.5 pb-[18px] max-sm:px-[18px]"
+        class="pie-cv flex justify-end gap-2 border-t border-borde px-6 pt-3.5 pb-[18px] max-sm:px-[18px]"
       >
         <button type="button" class="boton-secundario" [disabled]="guardando()" (click)="cerrar()">
           Cancelar
