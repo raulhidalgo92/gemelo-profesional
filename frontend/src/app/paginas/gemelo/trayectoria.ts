@@ -200,7 +200,7 @@ const MAXIMO_MOVIL = 5;
       box-shadow:
         inset 0 0 0 1px #e4e4ea,
         0 0 0 3px var(--color-superficie);
-      color: #9a9aa6;
+      color: #8a8a96; /* 3,4:1 sobre blanco, el mínimo para iconos */
     }
     .marca.formacion {
       border-radius: 8px;
