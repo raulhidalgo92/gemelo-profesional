@@ -36,7 +36,7 @@ import { SesionService, codigoDeError, mensajeDeError } from '../../nucleo/sesio
           <label for="contrasena" class="etiqueta-campo">Contraseña</label>
           <a
             routerLink="/recuperar"
-            class="text-[13px] font-medium text-tinta-suave transition hover:text-tinta"
+            class="text-[13px] font-medium text-tinta-suave transition hover:text-tinta max-sm:text-[13.5px] max-sm:font-semibold max-sm:text-acento"
             (click)="recordarEmail()"
             >¿La has olvidado?</a
           >

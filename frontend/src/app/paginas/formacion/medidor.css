@@ -1,0 +1,77 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+:host {
+  display: block;
+}
+/* Sin la posición que da a la ilustración de Empleo el estilo común de la franja */
+svg {
+  position: static;
+  transform: none;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+g,
+.destello {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hoy,
+.luego {
+  stroke-dasharray: 0 400;
+}
+.hoy {
+  animation: llenar 1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s forwards;
+}
+.luego {
+  animation: llenar 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 1.25s forwards;
+}
+@keyframes llenar {
+  to {
+    stroke-dasharray: var(--p) 400;
+  }
+}
+.num {
+  animation: aparece 0.3s 0.4s both;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+.carta {
+  animation: abanico 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.c1 {
+  animation-delay: 1.9s;
+}
+.c2 {
+  animation-delay: 2s;
+}
+.c3 {
+  animation-delay: 2.1s;
+}
+@keyframes abanico {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(0) scale(0.8);
+  }
+}
+.destello {
+  animation: brilla 0.6s ease-out 2.2s both;
+}
+@keyframes brilla {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoy,
+  .luego {
+    stroke-dasharray: var(--p) 400;
+    animation: none;
+  }
+}

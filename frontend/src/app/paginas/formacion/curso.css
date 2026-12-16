@@ -1,0 +1,36 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* El resto de estilos (cabecera, banner, accesos y lista de abajo) son los de una oferta */
+.birrete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 17px;
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+}
+
+/* Tramos del banner: los que ganas con los cursos anteriores, en lila claro; con este, en
+   verde */
+.tramos i.antes {
+  background: rgb(164 156 255 / 45%);
+}
+.tramos i.nuevo {
+  background: #6ee7a8;
+  transform-origin: left;
+  animation: crece 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s backwards;
+}
+
+/* Fuera de la ruta, las filas sueltas no llevan la línea punteada */
+app-fila-curso.suelta::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tramos i.nuevo {
+    animation: none;
+  }
+}

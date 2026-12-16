@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { MIN_ESQUELETO } from '../../nucleo/esqueleto';
 import { Camino, Futuro, FuturoService } from '../../nucleo/futuro.service';
 import { FuturoPagina } from './futuro';
 
@@ -56,7 +57,7 @@ function crear(futuro: Futuro, elegirDestino = vi.fn(() => of(undefined))) {
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(FuturoPagina);
   fixture.detectChanges();
-  vi.advanceTimersByTime(500);
+  vi.advanceTimersByTime(MIN_ESQUELETO);
   fixture.detectChanges();
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
@@ -78,7 +79,7 @@ describe('Mi futuro', () => {
     const el = fixture.nativeElement as HTMLElement;
     // Aunque los datos ya han llegado, el esqueleto se mantiene medio segundo
     expect(el.querySelector('app-esqueleto-futuro')).not.toBeNull();
-    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(MIN_ESQUELETO);
     fixture.detectChanges();
     expect(el.querySelector('app-esqueleto-futuro')).toBeNull();
     expect(el.querySelector('app-sankey')).not.toBeNull();
@@ -106,7 +107,7 @@ describe('Mi futuro', () => {
     expect(banner.querySelectorAll('.tramos i.si')).toHaveLength(1);
     expect(banner.querySelectorAll('.tramos i')).toHaveLength(5);
     expect(el.querySelector('.destino[aria-pressed=true]')?.textContent).toContain('Tu destino');
-    expect(el.querySelector('a.acceso[href="/empleo"]')?.textContent).toContain('337 ofertas');
+    expect(el.querySelector('a.acceso[href="/empleo"] .cifra')?.textContent).toBe('337');
   });
 
   it('al pulsar un camino se ve cuánto llevas, y elegirlo lo guarda', () => {

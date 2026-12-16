@@ -28,17 +28,21 @@ export const routes: Routes = [
       {
         path: 'recuperar',
         title: 'Recuperar la contraseña · Gemelo profesional',
+        // En el móvil, «‹ Entrar» arriba en lugar del logo (prototipo móvil)
+        data: { atras: ['Entrar', '/entrar'] },
         loadComponent: () => import('./paginas/acceso/recuperar').then((m) => m.RecuperarPagina),
       },
       {
         path: 'recuperar/codigo',
         title: 'Revisa tu correo · Gemelo profesional',
+        data: { atras: ['Recuperar', '/recuperar'] },
         loadComponent: () =>
           import('./paginas/acceso/recuperar-codigo').then((m) => m.RecuperarCodigoPagina),
       },
       {
         path: 'registro/codigo',
         title: 'Revisa tu correo · Gemelo profesional',
+        data: { atras: ['Registro', '/registro'] },
         loadComponent: () =>
           import('./paginas/acceso/verificar-codigo').then((m) => m.VerificarCodigoPagina),
       },
@@ -107,9 +111,29 @@ export const routes: Routes = [
         loadComponent: () => import('./paginas/empleo/empleo').then((m) => m.EmpleoPagina),
       },
       {
+        path: 'empleo/comparar',
+        title: 'Comparar una oferta · Empleo',
+        loadComponent: () => import('./paginas/empleo/comparar').then((m) => m.CompararPagina),
+      },
+      {
+        path: 'empleo/pegada',
+        title: 'Oferta pegada · Empleo',
+        loadComponent: () => import('./paginas/empleo/oferta').then((m) => m.OfertaPagina),
+      },
+      {
+        path: 'empleo/:id',
+        title: 'Oferta · Empleo',
+        loadComponent: () => import('./paginas/empleo/oferta').then((m) => m.OfertaPagina),
+      },
+      {
         path: 'formacion',
-        title: 'Formarte',
+        title: 'Formación',
         loadComponent: () => import('./paginas/formacion/formacion').then((m) => m.FormacionPagina),
+      },
+      {
+        path: 'formacion/:codigo',
+        title: 'Curso · Formación',
+        loadComponent: () => import('./paginas/formacion/curso').then((m) => m.CursoPagina),
       },
       {
         path: 'entrenador',
@@ -120,11 +144,14 @@ export const routes: Routes = [
       {
         path: 'cuenta',
         title: 'Mi cuenta',
+        // En el móvil, una pantalla apilada: «‹» vuelve a donde estabas
+        data: { apilada: true },
         loadComponent: () => import('./paginas/cuenta/cuenta').then((m) => m.CuentaPagina),
       },
       {
         path: 'privacidad',
         title: 'Privacidad · Gemelo profesional',
+        data: { apilada: true },
         loadComponent: () => import('./paginas/acceso/privacidad').then((m) => m.PrivacidadPagina),
       },
     ],

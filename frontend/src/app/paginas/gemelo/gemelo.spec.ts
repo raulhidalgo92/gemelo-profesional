@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { MIN_ESQUELETO } from '../../nucleo/esqueleto';
 import { CompetenciaGemelo, GemeloService, ResumenGemelo } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
 import { GemeloPagina } from './gemelo';
@@ -48,7 +49,7 @@ function crear(resumen: ResumenGemelo, competencias: CompetenciaGemelo[]): HTMLE
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(GemeloPagina);
   fixture.detectChanges();
-  vi.advanceTimersByTime(300);
+  vi.advanceTimersByTime(MIN_ESQUELETO);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -76,7 +77,7 @@ describe('GemeloPagina', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-esqueleto-gemelo')).not.toBeNull();
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(MIN_ESQUELETO);
     fixture.detectChanges();
     expect(el.querySelector('app-esqueleto-gemelo')).toBeNull();
   });
@@ -116,6 +117,7 @@ describe('GemeloPagina', () => {
       ofertas: 337,
       cursos: 1,
       horas_formacion: 25,
+      tiene: 11,
       faltan: 2,
     };
     const el = crear({ perfil: PERFIL, actualizado_en: null, destino }, []);
@@ -128,9 +130,15 @@ describe('GemeloPagina', () => {
       '/formacion',
       '/entrenador',
     ]);
-    expect(texto).toContain('337 ofertas abiertas');
-    expect(texto).toContain('1 curso del SEPE · 25 h');
-    expect(texto).toContain('Para Analista contable');
+    // Cuánto lleva del destino: 11 de 13, con un tramo por competencia
+    expect(el.querySelector('.cuanto')!.textContent!.replace(/\s+/g, ' ')).toContain('11 de 13');
+    expect(el.querySelectorAll('.tramos i.si')).toHaveLength(11);
+    expect(texto).toContain('Te faltan 2 para llegar');
+    // Cada acceso, con su cifra
+    expect([...el.querySelectorAll('.cifra')].map((c) => c.textContent)).toEqual(['337', '1', '2']);
+    expect(texto).toContain('Abiertas para tu destino');
+    expect(texto).toContain('Cubren lo que te falta');
+    expect(texto).toContain('Sobre lo que te falta');
     expect(texto).not.toContain('Las verás al elegir tu destino');
     expect(el.textContent!.replace(/\s+/g, '')).not.toContain('SiguientetareaEligetudestino');
   });

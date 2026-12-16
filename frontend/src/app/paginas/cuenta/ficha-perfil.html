@@ -5,7 +5,7 @@
     class="boton-avatar"
     aria-label="Cambiar avatar"
     [attr.aria-expanded]="eligiendo()"
-    (click)="eligiendo.set(!eligiendo())"
+    (click)="tocarAvatar()"
   >
     <app-avatar [nombre]="nombre()" [avatar]="avatar()" [tamano]="64" />
     <span class="lapiz">
@@ -48,13 +48,13 @@
           <lucide-icon [img]="iconos.X" [size]="16" />
         </button>
       } @else {
-        <b class="nombre truncate">{{ nombre() }}</b>
+        <b class="nombre truncate" (click)="tocarNombre()">{{ nombre() }}</b>
         <button
           type="button"
           class="boton-mini editar"
           aria-label="Editar nombre"
           title="Editar nombre"
-          (click)="editarNombre()"
+          (click)="tocarNombre()"
         >
           <lucide-icon [img]="iconos.Pencil" [size]="14" />
         </button>
@@ -89,3 +89,58 @@
     />
   }
 </div>
+
+<!-- Móvil: el nombre y el avatar se cambian en hojas desde abajo (prototipo móvil) -->
+<dialog
+  #hojaNombre
+  class="cajon"
+  aria-labelledby="titulo-nombre"
+  (click)="$event.target === hojaNombre ? hojaNombre.close() : null"
+  (close)="hoja.set(null)"
+>
+  <!-- El contenido solo existe con la hoja abierta -->
+  @if (hoja() === 'nombre') {
+    <form class="hoja-cuerpo" (submit)="$event.preventDefault(); guardarNombre(hojaNombre)">
+      <h2 id="titulo-nombre" class="hoja-titulo">Tu nombre</h2>
+      <p class="hoja-sub">Así te saludamos en la app.</p>
+      <input
+        autofocus
+        class="campo-movil mt-4"
+        aria-label="Tu nombre"
+        maxlength="80"
+        autocomplete="given-name"
+        [value]="nombreNuevo()"
+        [attr.aria-invalid]="!!errorNombre()"
+        (focus)="$any($event.target).select()"
+        (input)="nombreNuevo.set($any($event.target).value); errorNombre.set('')"
+      />
+      @if (errorNombre()) {
+        <p class="mt-2 text-[13.5px] text-error" role="alert">{{ errorNombre() }}</p>
+      }
+      <button type="submit" class="boton-hoja mt-3.5" [disabled]="!puedeGuardarNombre()">
+        Guardar
+      </button>
+    </form>
+  }
+</dialog>
+
+<dialog
+  #hojaAvatar
+  class="cajon"
+  aria-labelledby="titulo-avatar"
+  (click)="$event.target === hojaAvatar ? hojaAvatar.close() : null"
+  (close)="hoja.set(null)"
+>
+  @if (hoja() === 'avatar') {
+    <div class="hoja-cuerpo">
+      <h2 id="titulo-avatar" class="hoja-titulo">Elige un avatar</h2>
+      <p class="hoja-sub mb-[18px]">Se verá en tu cuenta y en el menú.</p>
+      <app-paleta-avatar
+        [enHoja]="true"
+        [nombre]="nombre()"
+        [avatar]="avatar()"
+        (elegido)="hojaAvatar.close(); elegirAvatar($event)"
+      />
+    </div>
+  }
+</dialog>

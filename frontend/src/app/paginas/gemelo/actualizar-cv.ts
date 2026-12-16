@@ -212,7 +212,8 @@ export class ActualizarCv implements OnDestroy {
         afterNextRender(
           () => {
             const cuerpo = this.cuerpo()?.nativeElement;
-            if (cuerpo) cuerpo.scrollTop = 0;
+            // En el móvil se desplaza la hoja entera (con la cabecera), no solo el cuerpo
+            if (cuerpo) cuerpo.scrollTop = cuerpo.parentElement!.scrollTop = 0;
             this.entendido()?.nativeElement.focus();
           },
           { injector: this.injector },

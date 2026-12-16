@@ -47,10 +47,13 @@
     <label for="confirmar-baja">Escribe tu contraseña para confirmar</label>
     <input
       id="confirmar-baja"
-      class="campo"
-      type="password"
+      class="campo clave-oculta"
+      type="text"
       formControlName="contrasena"
-      autocomplete="current-password"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      appSinAutorrelleno
       [attr.aria-invalid]="!!error()"
       (input)="error.set('')"
     />

@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { LucideAngularModule, X } from 'lucide-angular';
 
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
+import { SinAutorrelleno } from '../../nucleo/ui/sin-autorrelleno';
 
 /** Lo que tarda el gemelo en irse antes de salir de la aplicación */
 const DESPEDIDA = 900;
@@ -14,7 +15,7 @@ const DESPEDIDA = 900;
 /** Diálogo para eliminar la cuenta. El gemelo se aleja al escribir la contraseña. */
 @Component({
   selector: 'app-dialogo-baja',
-  imports: [LucideAngularModule, ReactiveFormsModule],
+  imports: [LucideAngularModule, ReactiveFormsModule, SinAutorrelleno],
   templateUrl: './dialogo-baja.html',
   styleUrl: './dialogo-baja.css',
 })

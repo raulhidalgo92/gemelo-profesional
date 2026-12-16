@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ArrowRight, LucideAngularModule, Search } from 'lucide-angular';
+import { ArrowRight, ChevronRight, LucideAngularModule, Search } from 'lucide-angular';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import { FuturoService, Puesto } from '../../nucleo/futuro.service';
@@ -33,7 +33,7 @@ export class OtroDestino {
   readonly sugerencias = input<Puesto[]>([]);
   readonly elegido = output<Puesto>();
 
-  protected readonly iconos = { ArrowRight, Search };
+  protected readonly iconos = { ArrowRight, ChevronRight, Search };
   protected readonly busqueda = signal('');
 
   /** undefined: buscando · lista: resultados de la búsqueda */

@@ -25,6 +25,8 @@ export interface Hito {
   titulo: string;
   fechas: string;
   anio: number;
+  /** Año en que terminó (el de hoy si sigue en curso): ordena la lista del móvil */
+  hasta: number;
   actual: boolean;
   /** Posición en la línea de tiempo, en % */
   posicion: number;
@@ -41,6 +43,7 @@ export function hitos(perfil: PerfilCv, hoy: number): Hito[] {
       titulo: e.sector ? `${e.puesto} · ${e.sector}` : e.puesto,
       fechas: fechas(e.inicio, e.fin, 'actualidad'),
       anio: e.inicio!,
+      hasta: e.fin ?? hoy,
       actual: e.fin === null,
     })),
     ...perfil.formacion.filter(conAnio).map((f) => ({
@@ -48,6 +51,8 @@ export function hitos(perfil: PerfilCv, hoy: number): Hito[] {
       titulo: f.titulo,
       fechas: fechas(f.inicio, f.fin),
       anio: f.inicio!,
+      // Sin fin, la formación se muestra con un solo año: termina ese año
+      hasta: f.fin ?? f.inicio!,
       actual: false,
     })),
   ].sort((a, b) => a.anio - b.anio);
@@ -63,6 +68,12 @@ export function hitos(perfil: PerfilCv, hoy: number): Hito[] {
   // Si al separarlos el último se sale, se comprimen todos
   const escala = Math.min(1, POSICION_MAXIMA / Math.max(posiciones.at(-1)!, 1));
   return lista.map((h, i) => ({ ...h, posicion: Math.round(posiciones[i] * escala * 10) / 10 }));
+}
+
+/** Lista del móvil: primero lo que sigue en curso, luego lo que terminó más tarde y, a igualdad,
+ *  lo que empezó más tarde. Así el trabajo actual queda arriba aunque empezara antes. */
+export function porFin(lista: Hito[]): Hito[] {
+  return [...lista].sort((a, b) => b.hasta - a.hasta || b.anio - a.anio);
 }
 
 function conAnio(e: { inicio: number | null }): boolean {
@@ -177,7 +188,7 @@ export function buscar(
 /** De dónde sale cada competencia: la explicación que ve el usuario. */
 export function procedencia(c: CompetenciaGemelo): string {
   if (c.demostrada) return 'Demostrada en una entrevista';
-  if (c.origen) return `En tu CV: «${c.origen}»`;
+  if (c.origen) return `En tu CV: “${c.origen}”`;
   return c.anadida ? 'Añadida por ti' : 'En tu CV';
 }
 

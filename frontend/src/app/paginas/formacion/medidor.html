@@ -1,0 +1,71 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg viewBox="20 22 318 192">
+  <!-- Ofertas que lo piden -->
+  <g class="carta c1" transform="rotate(-10 272 78)">
+    <rect x="244" y="50" width="56" height="70" rx="10" fill="#fff" stroke="#e7e7ec" />
+    <rect x="254" y="62" width="22" height="22" rx="6" fill="#fff7e6" />
+    <rect x="254" y="92" width="36" height="4" rx="2" fill="#efeff3" />
+    <rect x="254" y="101" width="26" height="4" rx="2" fill="#efeff3" />
+  </g>
+  <g class="carta c2" transform="rotate(4 282 112)">
+    <rect x="256" y="78" width="56" height="70" rx="10" fill="#fff" stroke="#e7e7ec" />
+    <rect x="266" y="90" width="22" height="22" rx="6" fill="#e9f7ef" />
+    <rect x="266" y="120" width="36" height="4" rx="2" fill="#efeff3" />
+    <rect x="266" y="129" width="26" height="4" rx="2" fill="#efeff3" />
+  </g>
+  <g class="carta c3" transform="rotate(14 270 150)">
+    <rect x="242" y="114" width="56" height="70" rx="10" fill="#fff" stroke="#e7e7ec" />
+    <rect x="252" y="126" width="22" height="22" rx="6" fill="#efedff" />
+    <rect x="252" y="156" width="36" height="4" rx="2" fill="#efeff3" />
+    <rect x="252" y="165" width="26" height="4" rx="2" fill="#efeff3" />
+  </g>
+  <!-- Medidor -->
+  <g transform="translate(130 118)">
+    <circle r="78" fill="#fff" />
+    <circle r="62" fill="none" stroke="#efeff3" stroke-width="14" />
+    <circle
+      class="luego"
+      r="62"
+      fill="none"
+      stroke="#6ee7a8"
+      stroke-width="14"
+      stroke-linecap="round"
+      transform="rotate(-90)"
+      pathLength="400"
+      [style.--p]="luego() * 400"
+    />
+    <circle
+      class="hoy"
+      r="62"
+      fill="none"
+      stroke="#5b4ff5"
+      stroke-width="14"
+      stroke-linecap="round"
+      transform="rotate(-90)"
+      pathLength="400"
+      [style.--p]="hoy() * 400"
+    />
+    <text
+      class="num"
+      y="6"
+      font-size="36"
+      font-weight="700"
+      fill="#17171c"
+      text-anchor="middle"
+      letter-spacing="-1.2"
+    >
+      +{{ cuenta() }}
+    </text>
+    <text class="num" y="28" font-size="17" font-weight="500" fill="#5d5d6b" text-anchor="middle">
+      {{ ofertas() === 1 ? 'oferta' : 'ofertas' }}
+    </text>
+  </g>
+  <path class="destello" d="M30 44l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#c9c4ff" />
+  <path
+    class="destello"
+    d="M312 30l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"
+    fill="#c9c4ff"
+  />
+  <circle class="destello" cx="40" cy="196" r="3" fill="#dcd8fb" />
+</svg>

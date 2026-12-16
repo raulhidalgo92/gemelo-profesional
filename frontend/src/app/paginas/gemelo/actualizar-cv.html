@@ -6,14 +6,18 @@
   (cancel)="alCancelar($event)"
   (click)="clicFuera($event)"
 >
-  <div class="flex h-full flex-col">
-    <header class="flex items-start justify-between gap-3 px-6 pt-6 pb-4">
+  <!-- Móvil: la cabecera se desplaza con el contenido y el pie queda fijo abajo (prototipo móvil) -->
+  <div class="hoja-cv flex h-full flex-col">
+    <header
+      class="flex items-start justify-between gap-3 px-6 pt-6 pb-4 max-sm:px-5 max-sm:pt-4"
+      [class.max-sm:hidden]="fase() === 'al-dia'"
+    >
       <div>
         <h2 id="cv-titulo" class="text-[21px] font-semibold tracking-tight">Actualizar tu CV</h2>
-        <p class="mt-0.5 text-[13.5px] text-tinta-suave">
+        <p class="mt-0.5 text-[13.5px] text-tinta-suave max-sm:mt-1 max-sm:text-[14.5px]">
           @switch (fase()) {
             @case ('subir') {
-              Revisarás los cambios antes de aplicarlos
+              Revisarás los cambios antes de aplicarlos.
             }
             @case ('leyendo') {
               Un momento, no tardamos
@@ -24,9 +28,10 @@
           }
         </p>
       </div>
+      <!-- En el móvil la hoja se cierra tocando fuera, sin aspa (prototipo móvil) -->
       <button
         type="button"
-        class="boton-icono"
+        class="boton-icono max-sm:hidden"
         aria-label="Cerrar"
         [disabled]="guardando()"
         (click)="cerrar()"
@@ -35,7 +40,7 @@
       </button>
     </header>
 
-    <div #cuerpo class="min-h-0 flex-1 overflow-y-auto px-6 pt-1 pb-6 max-sm:px-[18px]">
+    <div #cuerpo class="min-h-0 flex-1 overflow-y-auto px-6 pt-1 pb-6 max-sm:px-5">
       @switch (fase()) {
         @case ('subir') {
           <label
@@ -54,10 +59,14 @@
             <span class="icono-archivo mb-2.5">
               <lucide-icon [img]="iconos.FileUp" [size]="21" [strokeWidth]="1.75" />
             </span>
-            <b class="text-[15px] font-semibold">Arrastra aquí tu CV</b>
-            <span class="text-[13.5px] text-tinta-suave">
+            <!-- En pantallas táctiles no se arrastra: se elige (prototipo móvil) -->
+            <b class="text-[15px] font-semibold pointer-coarse:hidden">Arrastra aquí tu CV</b>
+            <span class="text-[13.5px] text-tinta-suave pointer-coarse:hidden">
               o <span class="font-semibold text-tinta">elige un archivo</span>
             </span>
+            <b class="hidden text-base font-semibold text-acento pointer-coarse:block"
+              >Elegir mi CV</b
+            >
             <small class="mt-2 text-[12.5px] text-tinta-tenue"
               >PDF o Word · hasta {{ maxMb }} MB</small
             >
@@ -67,7 +76,7 @@
           }
           <p class="mt-[18px] flex items-start gap-2.5 text-[13px] leading-[1.45] text-tinta-suave">
             <lucide-icon
-              class="mt-px shrink-0 text-acento"
+              class="mt-[2.5px] shrink-0 text-acento"
               [img]="iconos.ShieldCheck"
               [size]="16"
             />
@@ -90,8 +99,9 @@
             <span class="icono-archivo pequeno">
               <lucide-icon [img]="iconos.FileText" [size]="18" [strokeWidth]="1.75" />
             </span>
-            <div class="min-w-0">
-              <b class="block truncate text-sm font-semibold">{{ nombreArchivo() }}</b>
+            <!-- Las dos líneas, centradas con el icono: sin el hueco que deja la línea de texto -->
+            <div class="grid min-w-0 gap-0.5 leading-tight">
+              <b class="truncate text-sm font-semibold">{{ nombreArchivo() }}</b>
               <small class="text-[12.5px] text-tinta-tenue">Se borra al terminar</small>
             </div>
           </div>
@@ -161,7 +171,7 @@
                   </span>
                   <div class="min-w-0">
                     <b class="first-letter:uppercase">{{ c.titulo }}</b>
-                    <small>En tu CV: «{{ c.termino }}» · {{ alcance(c.alcance) }}</small>
+                    <small>En tu CV: “{{ c.termino }}” · {{ alcance(c.alcance) }}</small>
                   </div>
                 </label>
               }
@@ -189,7 +199,7 @@
                     <b class="first-letter:uppercase">{{ c.titulo }}</b>
                     <small>
                       @if (c.origen) {
-                        En tu CV anterior: «{{ c.origen }}» ·
+                        En tu CV anterior: “{{ c.origen }}” ·
                       }
                       {{ alcance(c.alcance) }}
                     </small>
@@ -272,7 +282,12 @@
             >
               Tu gemelo ya está al día con tu CV. No hemos tocado nada.
             </p>
-            <button #entendido type="button" class="boton-secundario mt-5" (click)="cerrar()">
+            <button
+              #entendido
+              type="button"
+              class="boton-secundario mt-5 max-sm:h-[52px] max-sm:rounded-2xl max-sm:px-8 max-sm:text-base"
+              (click)="cerrar()"
+            >
               Entendido
             </button>
           </div>
@@ -282,12 +297,18 @@
 
     @if (fase() === 'revisar') {
       <footer
-        class="flex justify-end gap-2 border-t border-borde px-6 pt-3.5 pb-[18px] max-sm:px-[18px] max-sm:[&>button]:flex-1"
+        class="pie-cv flex justify-end gap-2 border-t border-borde px-6 pt-3.5 pb-[18px] max-sm:px-[18px]"
       >
         <button type="button" class="boton-secundario" [disabled]="guardando()" (click)="cerrar()">
           Cancelar
         </button>
-        <button type="button" class="boton-primario" [disabled]="guardando()" (click)="aplicar()">
+        <!-- En el móvil, la acción principal ocupa el resto de la fila y no se parte en dos líneas -->
+        <button
+          type="button"
+          class="boton-primario whitespace-nowrap max-sm:flex-1"
+          [disabled]="guardando()"
+          (click)="aplicar()"
+        >
           @if (guardando()) {
             <lucide-icon class="animate-spin" [img]="iconos.LoaderCircle" [size]="18" />
           }

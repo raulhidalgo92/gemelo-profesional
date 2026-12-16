@@ -106,32 +106,71 @@
 .resultados button:hover .flecha {
   transform: translateX(3px);
 }
+.chevron {
+  display: none;
+  flex: none;
+  color: #c4c4cc;
+}
 .vacio {
   padding: 14px 12px;
   color: var(--color-tinta-tenue);
   font-size: 13.5px;
 }
 
-@media (max-width: 760px) {
+@media (width < 64rem) {
+  /* El título, en dos líneas como mucho y con «…» si no cabe (todos los listados del móvil) */
+  .resultados b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  /* Como las opciones del prototipo móvil: filas a todo el ancho separadas por una línea fina */
+  .resultados {
+    gap: 0;
+    margin: 10px 0 0;
+  }
+  .resultados li + li {
+    border-top: 1px solid #f0f0f3;
+  }
   .resultados button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 12px;
+    gap: 0 12px;
+    padding: 13px 4px;
+    border-radius: 0;
   }
+  .resultados button:hover {
+    background: none;
+  }
+  /* Como en las tarjetas del árbol: barrita de 72 px y, a su derecha, «16 de 23» */
   .tienes {
+    display: flex;
     grid-area: 2 / 1;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     width: auto;
+    margin-top: 3px;
+    font-size: 12.5px;
   }
   .tienes strong {
     color: inherit;
     font-weight: 400;
   }
+  .tienes .palabra {
+    display: none;
+  }
   .linea {
-    width: 150px;
-    height: 4px;
+    order: -1;
+    width: 72px;
   }
   .flecha {
+    display: none;
+  }
+  .chevron {
+    display: block;
+    color: var(--color-acento);
     grid-area: 1 / 2 / 3 / 3;
     align-self: center;
   }

@@ -285,8 +285,8 @@
         (click)="elegir(r.tipo)"
       >
         <i></i>
-        <b>{{ r.titulo }}</b>
-        <small>{{ r.abierta ? '+' : r.detalle }}</small>
+        <b>{{ r.abierta ? '¿Tienes otro puesto en mente?' : r.titulo }}</b>
+        <small>{{ r.abierta ? 'Búscalo' : r.detalle }}</small>
       </button>
     }
   </div>

@@ -9,6 +9,7 @@ import {
   Award,
   BadgeCheck,
   Check,
+  ChevronRight,
   FileUp,
   Flag,
   LucideAngularModule,
@@ -16,8 +17,9 @@ import {
   Mountain,
   Sparkles,
 } from 'lucide-angular';
-import { catchError, forkJoin, map, of, timer } from 'rxjs';
+import { forkJoin } from 'rxjs';
 
+import { conEsqueleto } from '../../nucleo/esqueleto';
 import { GemeloService } from '../../nucleo/gemelo.service';
 import { SesionService } from '../../nucleo/sesion.service';
 import { Accesos } from '../../nucleo/ui/accesos';
@@ -36,9 +38,6 @@ import { ActualizarCv, CvAplicado } from './actualizar-cv';
 import { EsqueletoGemelo } from './esqueleto';
 import { TodasCompetencias } from './todas';
 import { Trayectoria } from './trayectoria';
-
-/** Tiempo mínimo de las siluetas de carga (ms): a este panel se vuelve a menudo */
-const MIN_ESQUELETO = 300;
 
 const ICONOS_LOGRO = {
   creado: Sparkles,
@@ -70,19 +69,14 @@ export class GemeloPagina {
   private readonly sesion = inject(SesionService);
   private readonly gemelo = inject(GemeloService);
 
-  protected readonly iconos = { ArrowRight, Check, FileUp };
+  protected readonly iconos = { ArrowRight, Check, ChevronRight, FileUp };
   protected readonly iconosLogro = ICONOS_LOGRO;
 
   /** undefined: cargando · null: error */
   protected readonly datos = toSignal(
-    forkJoin({
-      datos: forkJoin({
-        resumen: this.gemelo.resumen(),
-        competencias: this.gemelo.competencias(),
-      }).pipe(catchError(() => of(null))),
-      // Las siluetas se ven un mínimo para que no parpadeen si la respuesta es inmediata
-      espera: timer(MIN_ESQUELETO),
-    }).pipe(map(({ datos }) => datos)),
+    conEsqueleto(
+      forkJoin({ resumen: this.gemelo.resumen(), competencias: this.gemelo.competencias() }),
+    ),
     { initialValue: undefined },
   );
 
@@ -102,6 +96,19 @@ export class GemeloPagina {
   private readonly actualizadoEn = linkedSignal(() => this.datos()?.resumen.actualizado_en);
   protected readonly competencias = linkedSignal(() => this.datos()?.competencias ?? []);
   protected readonly destino = computed(() => this.datos()?.resumen.destino ?? null);
+  /** Un tramo por competencia del destino; los cubiertos, primero */
+  protected readonly tramos = computed(() => {
+    const d = this.destino();
+    return d ? Array.from({ length: d.tiene + d.faltan }, (_, i) => i < d.tiene) : [];
+  });
+  protected readonly quedan = computed(() => {
+    const n = this.destino()?.faltan ?? 0;
+    return !n
+      ? 'Tienes todas las que pide'
+      : n === 1
+        ? 'Te falta una para llegar'
+        : `Te faltan ${n} para llegar`;
+  });
 
   /** Puesto · años de experiencia · inglés */
   protected readonly datosPerfil = computed(() => {
@@ -115,6 +122,19 @@ export class GemeloPagina {
     ].filter((d): d is string => !!d);
   });
 
+  /** Móvil: «Administrativa contable · 8 años», en una línea (prototipo móvil) */
+  protected readonly perfilCorto = computed(() => {
+    const p = this.perfil();
+    if (!p) return '';
+    const anios = aniosExperiencia(p.experiencias, this.hoy.getFullYear());
+    return [
+      puestoActual(p.experiencias)?.puesto,
+      anios ? `${anios} ${anios === 1 ? 'año' : 'años'}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
   protected readonly actualizado = computed(() => {
     const fecha = this.actualizadoEn();
     return fecha ? haceCuanto(new Date(fecha), this.hoy) : undefined;
@@ -124,6 +144,14 @@ export class GemeloPagina {
   protected readonly demostradas = computed(
     () => this.competencias().filter((c) => c.demostrada).length,
   );
+  /** «Inglés, Excel y 2 más»: las demostradas, para el resumen del móvil. */
+  protected readonly resumenDemostradas = computed(() => {
+    const d = this.competencias()
+      .filter((c) => c.demostrada)
+      .map((c) => c.titulo.charAt(0).toUpperCase() + c.titulo.slice(1));
+    if (!d.length) return 'Demuéstralas en el Entrenador';
+    return d.length <= 2 ? d.join(' y ') : `${d.slice(0, 2).join(', ')} y ${d.length - 2} más`;
+  });
 
   private readonly estado = computed<EstadoGemelo>(() => ({
     // El gemelo está creado cuando hay un CV analizado, que siempre deja su trayectoria
