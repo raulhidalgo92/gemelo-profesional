@@ -90,8 +90,9 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
       box-shadow: 0 -1px 0 var(--color-borde);
       backdrop-filter: saturate(180%) blur(20px);
     }
+    /* Iconos inactivos con al menos 3:1 sobre el fondo (WCAG 1.4.11, componentes de la interfaz) */
     .menu-movil a {
-      color: #9a9aa6;
+      color: #8a8a96;
       transition: color 0.2s;
     }
     .menu-movil a:active lucide-icon {
