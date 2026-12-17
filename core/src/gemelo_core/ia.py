@@ -12,6 +12,7 @@ El resto del código solo conoce la interfaz `ClienteIA`. Hay dos implementacion
 `cliente_ia()` devuelve la implementación indicada en LLM_PROVEEDOR.
 """
 
+import base64
 import json
 import threading
 from abc import ABC, abstractmethod
@@ -60,6 +61,14 @@ class ClienteIA(ABC):
     def embeddings(self, textos: list[str], *, tarea: str | None = None) -> list[list[float]]:
         """Devuelve un vector de `embeddings_dimension` valores por texto."""
 
+    def transcribir(self, audio: bytes, mime: str, *, idioma: str = "es") -> str:
+        """Pasa a texto lo que se dice en un audio. El audio no se guarda."""
+        raise ErrorIA("Este proveedor no transcribe audio")
+
+    def sintetizar(self, texto: str, *, idioma: str = "es") -> bytes:
+        """Lee el texto en voz alta: devuelve el audio en MP3."""
+        raise ErrorIA("Este proveedor no sintetiza voz")
+
     def completar_json(self, mensajes: list[dict[str, str]], **kwargs: Any) -> Any:
         texto = self.completar(mensajes, json_salida=True, **kwargs)
         try:
@@ -82,6 +91,7 @@ class ClienteVertex(ClienteIA):
             raise ErrorIA(f"No se encuentra la clave de la cuenta de servicio en {credenciales}")
         proyecto = self.cfg.vertex_proyecto or json.loads(credenciales.read_text())["project_id"]
         cred = _credenciales_servicio(credenciales)
+        self._credenciales = cred
 
         def cliente(ubicacion: str):
             return genai.Client(
@@ -119,6 +129,54 @@ class ClienteVertex(ClienteIA):
                 r.usage_metadata.candidates_token_count or 0,
             )
         return r.text or ""
+
+    def transcribir(self, audio: bytes, mime: str, *, idioma: str = "es") -> str:
+        lengua = "inglés" if idioma == "en" else "español"
+        instruccion = (
+            f"Transcribe literalmente lo que dice la persona en este audio, en {lengua}. "
+            "Puntúa con normalidad y no añadas nada: ni comentarios, ni marcas de tiempo, "
+            "ni traducciones. Si no se entiende nada, devuelve un texto vacío."
+        )
+        modelo = self.cfg.llm_modelo_ligero
+        try:
+            r = self._cliente.models.generate_content(
+                model=modelo,
+                contents=[
+                    self._types.Part.from_bytes(data=audio, mime_type=mime),
+                    self._types.Part.from_text(text=instruccion),
+                ],
+                config=self._types.GenerateContentConfig(temperature=0),
+            )
+        except Exception as e:
+            raise ErrorIA(f"Vertex AI (transcripción): {type(e).__name__}") from e
+        if r.usage_metadata:
+            self.contar_tokens(
+                modelo,
+                r.usage_metadata.prompt_token_count or 0,
+                r.usage_metadata.candidates_token_count or 0,
+            )
+        return (r.text or "").strip()
+
+    def sintetizar(self, texto: str, *, idioma: str = "es") -> bytes:
+        from google.auth.transport.requests import AuthorizedSession
+
+        lengua = "en-GB" if idioma == "en" else "es-ES"
+        peticion = {
+            "input": {"text": texto},
+            "voice": {
+                "languageCode": lengua,
+                "name": f"{lengua}-Chirp3-HD-{self.cfg.voz_entrenador}",
+            },
+            "audioConfig": {"audioEncoding": "MP3"},
+        }
+        try:
+            r = AuthorizedSession(self._credenciales).post(
+                self.cfg.tts_url, json=peticion, timeout=20
+            )
+            r.raise_for_status()
+            return base64.b64decode(r.json()["audioContent"])
+        except Exception as e:
+            raise ErrorIA(f"Text-to-Speech: {type(e).__name__}") from e
 
     def embeddings(self, textos: list[str], *, tarea: str | None = None) -> list[list[float]]:
         config = self._types.EmbedContentConfig(

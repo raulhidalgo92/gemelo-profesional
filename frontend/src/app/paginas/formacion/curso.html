@@ -128,7 +128,12 @@
           </span>
           <lucide-icon class="ir sube" [img]="iconos.ExternalLink" [size]="16" />
         </a>
-        <a routerLink="/entrenador" class="paso">
+        <a
+          routerLink="/entrenador/practica/nueva"
+          [queryParams]="{ tipo: 'formacion', ref: c.codigo }"
+          [state]="{ titulo: c.denominacion }"
+          class="paso"
+        >
           <span class="ico"><lucide-icon [img]="iconos.Mic" [size]="19" /></span>
           <span class="tx">
             <b>Practicar lo aprendido</b>
@@ -182,7 +187,13 @@
         </section>
         <div class="pie-movil">
           <div>
-            <a routerLink="/entrenador" class="redondo" aria-label="Practicar lo aprendido">
+            <a
+              routerLink="/entrenador/practica/nueva"
+              [queryParams]="{ tipo: 'formacion', ref: c.codigo }"
+              [state]="{ titulo: c.denominacion }"
+              class="redondo"
+              aria-label="Practicar lo aprendido"
+            >
               <lucide-icon [img]="iconos.Mic" [size]="22" />
             </a>
             <a [href]="catalogo" target="_blank" rel="noopener noreferrer" class="boton-pie">

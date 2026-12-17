@@ -269,6 +269,8 @@ class Detalle:
     cursos: list[Curso]
     salario: float | None
     ofertas: int
+    # URI ESCO de las que faltan (en el mismo orden que `faltan`)
+    faltan_uris: list[str] = field(default_factory=list)
 
 
 def detalle(s: Session, gemelo_id: int, ocupacion: Ocupacion) -> Detalle:
@@ -306,6 +308,7 @@ def detalle(s: Session, gemelo_id: int, ocupacion: Ocupacion) -> Detalle:
         cursos=cursos_para(s, [f.uri for f in faltan]),
         salario=salario_medio(s, ocupacion.grupo_isco),
         ofertas=ofertas_del_grupo(s, ocupacion.grupo_isco),
+        faltan_uris=[f.uri for f in faltan],
     )
 
 

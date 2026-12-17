@@ -1,0 +1,209 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* ¿Qué quieres practicar?: el título y su ayuda a la izquierda; las pestañas, a la derecha */
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.movil {
+  display: none;
+}
+
+/* Pestañas: un control segmentado */
+.pestanas {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-seleccion);
+}
+.pestanas button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.pestanas button small {
+  margin-left: 4px;
+  color: #8a8a96;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.pestanas button.on {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(23 23 28 / 8%);
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+.pestanas button.on small {
+  color: var(--color-tinta-tenue);
+}
+.pestanas button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 24%);
+}
+
+/* Buscador */
+.buscar {
+  position: relative;
+  display: block;
+  margin-top: 20px;
+}
+.buscar lucide-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: flex;
+  color: var(--color-tinta-tenue);
+  transform: translateY(-50%);
+}
+.buscar input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+  outline: none;
+  background: #fff;
+  font: inherit;
+  font-size: 14.5px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.buscar input:focus {
+  border-color: #c9c4ff;
+  box-shadow: 0 0 0 4px rgb(91 79 245 / 10%);
+}
+.buscar input::placeholder {
+  color: var(--color-tinta-tenue);
+}
+.lista {
+  margin-top: 12px;
+}
+.cuenta {
+  padding: 6px 12px 2px 70px;
+  color: var(--color-tinta-tenue);
+  font-size: 12.5px;
+}
+
+/* Sin destino: el primer paso, como una fila más */
+.destino {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.destino:hover {
+  background: var(--color-fondo);
+}
+.sello-destino {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+}
+.destino .tx {
+  flex: 1;
+  min-width: 0;
+}
+.destino b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.destino small {
+  color: var(--color-tinta-tenue);
+  font-size: 13px;
+}
+.destino .ir {
+  color: #332c78;
+  transition: transform 0.2s;
+}
+.destino:hover .ir {
+  transform: translateX(3px);
+}
+
+/* Móvil y tableta (prototipo móvil): las pestañas a todo el ancho, debajo del título, y la
+   ayuda debajo de ellas; el buscador y la lista, en cajas blancas */
+@media (width < 64rem) {
+  .cabeza {
+    display: block;
+  }
+  .escritorio {
+    display: none;
+  }
+  .movil {
+    display: block;
+  }
+  .pestanas {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    margin-top: 12px;
+    border-radius: 13px;
+    background: #ebebf0;
+  }
+  .pestanas button {
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .pestanas button small {
+    display: none;
+  }
+  .pestanas button.on {
+    box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  }
+  .ayuda-lista.movil {
+    margin-top: 12px;
+  }
+  .buscar {
+    margin-top: 12px;
+  }
+  .buscar input {
+    height: 46px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--color-borde);
+    font-size: 16px;
+  }
+  .buscar input:focus {
+    box-shadow:
+      inset 0 0 0 1px #c9c4ff,
+      0 0 0 4px rgb(91 79 245 / 10%);
+  }
+  .cuenta {
+    padding: 10px 0 0;
+    text-align: center;
+  }
+  .destino {
+    min-height: 64px;
+    padding: 14px 16px;
+    border-radius: 0;
+  }
+  .destino:hover {
+    background: none;
+  }
+  .destino:active {
+    background: var(--color-seleccion);
+  }
+  .destino .ir {
+    color: #c2c2cc;
+  }
+}

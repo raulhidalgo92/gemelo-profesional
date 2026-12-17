@@ -1,0 +1,55 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* La fila es un botón: ocupa todo el ancho y alinea su texto a la izquierda */
+.fila {
+  width: 100%;
+  gap: 14px;
+  text-align: left;
+}
+.fila:hover app-circulos ::ng-deep .va {
+  transform: translateX(-2px);
+}
+.tx small {
+  margin-top: 1px;
+}
+.nota {
+  flex: none;
+  min-width: 44px;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: right;
+}
+.nota small {
+  display: block;
+  color: var(--color-tinta-tenue);
+  font-size: 12px;
+  font-weight: 400;
+}
+.seguir {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  color: #332c78;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ir {
+  flex: none;
+  color: #c2c2cc;
+}
+@media (width < 64rem) {
+  .tx small {
+    margin-top: 4px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .ir {
+    color: #c2c2cc;
+  }
+}

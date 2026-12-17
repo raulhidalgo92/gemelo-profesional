@@ -1,0 +1,111 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.av {
+  width: 30px;
+  height: 30px;
+}
+p {
+  padding-top: 3px;
+  color: var(--color-tinta);
+  font-size: 16px;
+  line-height: 1.75;
+}
+/* Tinta que se asienta: cada palabra aparece con su retraso */
+.w {
+  animation: tinta 0.75s var(--d, 0ms) cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+}
+@keyframes tinta {
+  from {
+    opacity: 0;
+  }
+}
+.acciones-msg {
+  display: flex;
+  gap: 2px;
+  margin: 6px 0 0 -8px;
+  transition: opacity 0.5s 0.1s;
+}
+:host(.escribiendo) .acciones-msg {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+.acciones-msg button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--color-tinta-tenue);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.15s;
+}
+.acciones-msg button:hover {
+  background: var(--color-seleccion);
+  color: var(--color-tinta);
+}
+.acciones-msg button:active {
+  transform: scale(0.9);
+}
+.acciones-msg button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
+}
+.acciones-msg [aria-pressed='true'] {
+  color: var(--color-acento);
+}
+.acciones-msg [aria-pressed='true'] lucide-icon {
+  animation: voto 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.acciones-msg [aria-pressed='true'] ::ng-deep svg {
+  fill: var(--color-acento-suave);
+}
+/* Sonando: las ondas del altavoz laten */
+.acciones-msg [aria-label='Parar'] lucide-icon {
+  animation: late 0.9s ease-in-out infinite;
+}
+/* Mientras llega el audio, más despacio y más tenue */
+.acciones-msg .preparando lucide-icon {
+  animation-duration: 1.6s;
+}
+@keyframes late {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes voto {
+  40% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+}
+.acciones-msg .hecho {
+  color: #12a150;
+}
+@media (width < 40rem) {
+  .av {
+    width: 26px;
+    height: 26px;
+    margin-top: 2px;
+  }
+  p {
+    padding-top: 0;
+    line-height: 1.65;
+  }
+  .acciones-msg {
+    gap: 0;
+    margin: 2px 0 0 -11px;
+  }
+  .acciones-msg button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w,
+  .acciones-msg [aria-pressed='true'] lucide-icon {
+    animation: none;
+  }
+}

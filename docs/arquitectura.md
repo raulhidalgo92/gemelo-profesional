@@ -53,11 +53,13 @@
 - `gemelo`: gemelo profesional (nivel de inglés, trayectoria seudonimizada, ocupaciones ESCO del puesto actual y del anterior, y el destino elegido en «Mi futuro»; ver [decisión 0006](decisiones/0006-mi-futuro.md)).
 - `gemelo_competencia`: nivel **declarado** y **demostrado** de cada competencia.
 - `evidencia`: qué respalda cada nivel (fragmento de CV, respuesta de entrevista, test).
-- `entrevista`: transcripción de las entrevistas simuladas (sin audio).
+- `entrevista`: prácticas del Entrenador: qué se practica (oferta, competencia, curso o inglés), el plan de preguntas, los turnos de la conversación, el estado y la valoración (sin audio). Ver [decisión 0009](decisiones/0009-entrenador.md).
 
 ## Uso de modelos de lenguaje
 
 El acceso a los modelos se encapsula en `core/src/gemelo_core/ia.py` con la interfaz `ClienteIA`. La implementación por defecto usa Gemini en Vertex AI con región europea; otra implementación admite cualquier API compatible con OpenAI, lo que permite comparar modelos en la evaluación. Antes de cualquier llamada con datos de usuario se aplica `seudonimizacion.py`. Ver [decisión 0002](decisiones/0002-proveedor-ia.md).
+
+El Entrenador hace cuatro tipos de llamada: el plan de la entrevista y cada pregunta adaptada a la respuesta anterior, con el modelo ligero para que la conversación responda en uno o dos segundos; la valoración final, con el modelo principal a temperatura 0, y, si el usuario dicta, la transcripción de su voz con el modelo ligero (`ClienteIA.transcribir`; el audio se procesa en memoria y se descarta). Las tres primeras devuelven JSON validado con Pydantic.
 
 ## Decisiones
 

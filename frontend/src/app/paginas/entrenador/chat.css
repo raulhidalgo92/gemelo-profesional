@@ -1,0 +1,229 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* ---------------------------------------------------------------- Conversación */
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 30px;
+  padding: 22px 0 36px;
+}
+.msg {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 16px;
+  animation: sube 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.msg .av {
+  width: 30px;
+  height: 30px;
+}
+.pensando p {
+  padding-top: 3px;
+  font-size: 16px;
+  line-height: 1.75;
+}
+/* Tú: en burbuja lila, a la derecha */
+.msg.yo {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  gap: 0;
+}
+.msg.yo p {
+  max-width: 80%;
+  padding: 12px 20px;
+  border-radius: 24px 6px 24px 24px;
+  background: var(--color-acento-suave);
+  color: #2a2466;
+  font-size: 15.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.msg.yo .acciones-msg {
+  display: flex;
+  margin: 4px -4px 0 0;
+}
+.acciones-msg button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--color-tinta-tenue);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.15s;
+}
+.acciones-msg button:hover:not(:disabled) {
+  background: var(--color-seleccion);
+  color: var(--color-tinta);
+}
+.acciones-msg button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.acciones-msg button:disabled {
+  opacity: 0.4;
+}
+.acciones-msg button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
+}
+.acciones-msg .hecho {
+  color: #12a150;
+}
+/* Editar en su sitio: la conversación sigue desde ahí */
+.editor {
+  width: min(100%, 620px);
+  padding: 14px 14px 12px 20px;
+  border-radius: 24px 6px 24px 24px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px #c9c4ff,
+    0 8px 28px -14px rgb(51 44 120 / 30%);
+  animation: aparece 0.2s both;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+.editor textarea {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #2a2466;
+  font: inherit;
+  font-size: 15.5px;
+  line-height: 1.65;
+  resize: none;
+}
+.editor div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.editor small {
+  flex: 1;
+  color: var(--color-tinta-tenue);
+  font-size: 12.5px;
+}
+.b-ed {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+.b-ed:hover {
+  background: var(--color-seleccion);
+}
+.b-ed.oscuro {
+  background: var(--color-tinta);
+  color: #fff;
+}
+.b-ed.oscuro:hover {
+  background: #2a2a33;
+}
+.b-ed:disabled {
+  opacity: 0.4;
+}
+
+@media (width < 64rem) {
+  .chat {
+    gap: 22px;
+    padding: 8px 0 20px;
+  }
+  .msg {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .msg .av {
+    width: 26px;
+    height: 26px;
+    margin-top: 2px;
+  }
+  .msg.yo p {
+    max-width: 88%;
+    padding: 11px 16px;
+    border-radius: 22px 6px 22px 22px;
+    line-height: 1.55;
+  }
+  .msg.yo .acciones-msg {
+    margin: 0 -9px 0 0;
+  }
+  .acciones-msg button {
+    width: 40px;
+    height: 40px;
+  }
+  .editor {
+    width: 100%;
+    padding: 12px 12px 10px 16px;
+    border-radius: 22px 6px 22px 22px;
+  }
+  .editor textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg,
+  .antesala,
+  .antesala *,
+  .ideas button,
+  .cierre,
+  .pieza-m,
+  .preparando *,
+  .ctrl.enviar {
+    animation: none !important;
+  }
+}
+
+/* «Transcrito de tu voz» y, mientras se transcribe, tres puntos */
+.de-voz {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+  color: var(--color-tinta-tenue);
+  font-size: 11.5px;
+}
+.msg.yo .transcribiendo {
+  display: flex;
+  gap: 5px;
+  padding: 18px 22px;
+}
+.transcribiendo i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9b93ff;
+  animation: punto 1s ease-in-out infinite;
+}
+.transcribiendo i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.transcribiendo i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes punto {
+  50% {
+    opacity: 0.35;
+    transform: translateY(-3px);
+  }
+}

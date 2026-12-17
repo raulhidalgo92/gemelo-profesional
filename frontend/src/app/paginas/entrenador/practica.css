@@ -1,0 +1,222 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* La práctica ocupa la columna (780 px) y toda la altura: la barra arriba y la caja de
+   respuesta abajo se quedan fijas mientras la conversación se desplaza */
+:host {
+  display: block;
+}
+.sesion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 780px;
+  min-height: calc(100dvh - 39px);
+  margin: auto;
+}
+.sesion.en-resultado {
+  padding-bottom: 72px;
+}
+
+/* ---------------------------------------------------------------- Barra de arriba */
+.barra-sesion {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-bottom: 6px;
+  background: linear-gradient(#fff 78%, rgb(255 255 255 / 0));
+}
+.atras {
+  display: none;
+}
+.salida {
+  position: relative;
+  min-width: 0;
+}
+/* El título se despliega: todo es una misma pieza */
+.titulo-menu {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(480px, 56vw);
+  height: 36px;
+  margin-left: -10px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.titulo-menu span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titulo-menu lucide-icon {
+  display: flex;
+  flex: none;
+  color: var(--color-tinta-tenue);
+  transition: transform 0.25s;
+}
+.titulo-menu:hover,
+.titulo-menu:focus-visible {
+  outline: none;
+  background: var(--color-seleccion);
+}
+.titulo-menu[aria-expanded='true'] {
+  background: none;
+}
+.titulo-menu[aria-expanded='true'] lucide-icon {
+  transform: rotate(180deg);
+}
+.menu {
+  position: absolute;
+  z-index: 9;
+  top: -6px;
+  left: -16px;
+  visibility: hidden;
+  width: max-content;
+  min-width: max(236px, calc(100% + 12px));
+  padding: 48px 6px 6px;
+  border: 1px solid var(--color-borde);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 40px -18px rgb(23 23 28 / 35%);
+  opacity: 0;
+  clip-path: inset(0 0 100% 0 round 18px);
+  transition:
+    clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.15s,
+    visibility 0.32s;
+}
+.menu.ver {
+  visibility: visible;
+  opacity: 1;
+  clip-path: inset(-40px);
+}
+.menu > * {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--color-tinta-suave);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    opacity 0.25s 0.08s,
+    transform 0.3s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.menu.ver > * {
+  opacity: 1;
+  transform: none;
+}
+.menu > :hover,
+.menu > :focus-visible {
+  outline: none;
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}
+.menu lucide-icon {
+  display: flex;
+  color: var(--color-tinta-tenue);
+}
+/* Los cinco puntos y, al pasar por encima, en qué pregunta vas */
+.progreso {
+  position: relative;
+  margin-left: auto;
+  padding: 12px 0 12px 12px;
+  outline: none;
+}
+.progreso:focus-visible {
+  border-radius: 9px;
+  box-shadow: 0 0 0 3px rgb(91 79 245 / 22%);
+}
+.pista {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  visibility: hidden;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--color-tinta);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity 0.15s,
+    transform 0.18s,
+    visibility 0.15s;
+}
+.pista small {
+  display: block;
+  color: #b9b9c4;
+  font-size: 12px;
+  font-weight: 400;
+}
+.progreso:hover .pista,
+.progreso:focus .pista {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+@media (width < 64rem) {
+  .sesion {
+    min-height: 100dvh;
+  }
+  .barra-sesion {
+    gap: 4px;
+    margin: 0 -12px 0 -12px;
+    padding: calc(env(safe-area-inset-top) + 4px) 4px 6px 0;
+    background: #fff;
+  }
+  .atras {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--color-tinta);
+  }
+  .atras:active {
+    background: var(--color-fondo);
+  }
+  .salida {
+    flex: 1;
+  }
+  .titulo-menu {
+    max-width: 100%;
+    height: 38px;
+    margin-left: 0;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .menu {
+    left: -6px;
+  }
+  .progreso {
+    margin-left: 8px;
+    padding-right: 4px;
+  }
+  .pista {
+    display: none;
+  }
+}

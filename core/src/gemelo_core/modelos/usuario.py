@@ -147,15 +147,31 @@ class Evidencia(Base):
 
 
 class Entrevista(Base):
-    """Sesión de entrevista simulada. Solo se guarda texto: el audio se descarta."""
+    """Práctica del Entrenador: una entrevista simulada sobre una oferta, una competencia,
+    un curso o el inglés. Solo se guarda texto: el audio se descarta."""
 
     __tablename__ = "entrevista"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     gemelo_id: Mapped[int] = mapped_column(ForeignKey("gemelo.id", ondelete="CASCADE"), index=True)
+    # Qué se practica: oferta | competencia | formacion | ingles, y su referencia
+    # (id de la oferta, URI ESCO de la competencia o código de la especialidad del SEPE)
+    tipo: Mapped[str] = mapped_column(String(16), default="oferta", server_default="oferta")
+    referencia: Mapped[str] = mapped_column(String(255), default="", server_default="")
+    titulo: Mapped[str] = mapped_column(String(512), default="", server_default="")
     oferta_id: Mapped[int | None] = mapped_column(ForeignKey("oferta.id", ondelete="SET NULL"))
     modo: Mapped[str] = mapped_column(String(8), default="texto")  # texto | voz
+    # Preguntas previstas y de qué tratan (se adaptan a cada respuesta al hacerlas)
+    plan: Mapped[dict | None] = mapped_column(JSONB)
     turnos: Mapped[list | None] = mapped_column(JSONB)  # [{rol, texto, ...}]
+    estado: Mapped[str] = mapped_column(
+        String(12), default="en_curso", server_default="en_curso"
+    )  # en_curso | terminada
+    # Valoración pregunta a pregunta y qué cambió en el gemelo
+    valoracion: Mapped[dict | None] = mapped_column(JSONB)
     nota_global: Mapped[float | None] = mapped_column(Float)
     nivel_ingles_estimado: Mapped[str | None] = mapped_column(String(2))
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    actualizado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

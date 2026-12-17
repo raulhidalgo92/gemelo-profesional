@@ -35,3 +35,9 @@ def test_elimina_datos_de_contacto_de_una_oferta():
         assert dato not in limpio
     assert limpio.startswith("Se busca soldador.")
     assert "preguntar por [contacto]" in limpio
+
+
+def test_el_nombre_solo_se_oculta_como_palabra_completa():
+    r = seudonimizar("Ana es analista de datos desde hace una semana. ANA.", nombres=["Ana"])
+    assert r.texto == "[NOMBRE_1] es analista de datos desde hace una semana. [NOMBRE_2]."
+    assert r.revertir(r.texto) == "Ana es analista de datos desde hace una semana. ANA."
