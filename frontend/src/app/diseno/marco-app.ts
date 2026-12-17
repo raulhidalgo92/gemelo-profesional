@@ -36,6 +36,8 @@ interface Titulo {
   volver?: [string, string];
   /** Pantalla apilada (Mi cuenta, Privacidad): se abre sobre la que estabas */
   apilada?: boolean;
+  /** Práctica del Entrenador: a pantalla completa, con su propia barra y su caja de respuesta */
+  practica?: boolean;
 }
 
 /** Título corto de la página (el de la ruta sin lo que va tras « · ») y, en una página de
@@ -46,6 +48,7 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
   const titulo = typeof r.routeConfig?.title === 'string' ? r.routeConfig.title : '';
   const [texto, modulo] = titulo.split(' · ');
   if (r.data['apilada']) return { texto, apilada: true };
+  if (r.data['practica']) return { texto, practica: true };
   return { texto, volver: MODULOS[modulo] ? [modulo, MODULOS[modulo]] : undefined };
 }
 
@@ -61,6 +64,23 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, MenuUsuario, LucideAngularModule],
   host: { '(window:scroll)': 'alDesplazar()' },
   styles: `
+    /* Práctica del Entrenador: a pantalla completa en el móvil y en blanco, sin márgenes abajo
+       (la caja de respuesta va fija al pie) */
+    .oculta {
+      display: none !important;
+    }
+    main.en-practica {
+      min-height: 100dvh;
+      padding-top: 0;
+      padding-bottom: 0;
+      background: #fff;
+    }
+    @media (width >= 64rem) {
+      main.en-practica {
+        padding-top: 39px;
+        padding-bottom: 0;
+      }
+    }
     .barra-movil {
       transition:
         background 0.2s,
@@ -140,6 +160,7 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
       <header
         class="barra-movil sticky top-0 z-30 flex h-[50px] items-center pr-3 pl-5 lg:hidden"
         [class.plegada]="plegada()"
+        [class.oculta]="titulo().practica"
       >
         @if (titulo().volver; as v) {
           <a
@@ -165,6 +186,7 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
 
       <main
         [class.apilada]="titulo().apilada"
+        [class.en-practica]="titulo().practica"
         class="min-w-0 px-5 pb-[calc(96px+env(safe-area-inset-bottom))] sm:px-10 lg:px-14 lg:py-12"
       >
         <div class="mx-auto max-w-[720px] animate-aparecer lg:max-w-7xl">
@@ -175,6 +197,7 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
       <!-- Móvil y tableta: menú de módulos abajo; en las páginas de detalle, sus acciones -->
       <nav
         [class.en-detalle]="!!titulo().volver"
+        [class.oculta]="titulo().practica"
         class="menu-movil fixed inset-x-0 bottom-0 z-40 flex justify-around px-2.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] lg:hidden"
         aria-label="Módulos"
       >

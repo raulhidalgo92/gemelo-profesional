@@ -1,0 +1,218 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<header class="cabecera-pagina">
+  <div>
+    <h1 class="titulo-pagina">Entrenador</h1>
+    <p class="subtitulo-pagina">Practica entrevistas y demuestra lo que sabes.</p>
+  </div>
+</header>
+
+@switch (datos()) {
+  @case (undefined) {
+    <div aria-busy="true" aria-label="Preparando qué practicar">
+      <!-- Móvil y tableta: la cifra, el selector, el buscador y la lista -->
+      <div class="lg:hidden">
+        <div class="caja-esq flex h-[88px] items-center gap-4 px-4">
+          <i class="hueso h-[30px] w-16"></i>
+          <span class="grid flex-1 gap-2.5">
+            <i class="hueso h-3.5 w-40"></i>
+            <i class="hueso h-3 w-48"></i>
+          </span>
+        </div>
+        <i class="hueso mt-8 h-[18px] w-48"></i>
+        <i class="hueso mt-3 h-[46px] w-full rounded-[13px]!"></i>
+        <i class="hueso mt-3 h-3.5 w-64"></i>
+        <i class="hueso mt-3 h-[46px] w-full rounded-[14px]!"></i>
+        <div class="caja-esq lista-esq mt-3">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <div class="flex items-center gap-3.5 px-4" style="height: 90px">
+              <i class="hueso size-[42px] shrink-0 rounded-[13px]!"></i>
+              <span class="grid flex-1 gap-2.5">
+                <span class="grid gap-2">
+                  <i class="hueso h-3.5 w-11/12"></i>
+                  <i class="hueso h-3.5" [class]="n % 2 ? 'w-2/5' : 'w-3/5'"></i>
+                </span>
+                <i class="hueso h-3 w-1/2"></i>
+              </span>
+            </div>
+          }
+          <div class="flex h-[54px] items-center gap-3 px-4">
+            <i class="hueso ml-3 size-4 rounded!"></i>
+            <i class="hueso ml-3 h-3.5 w-24"></i>
+          </div>
+        </div>
+      </div>
+      <!-- Escritorio: la franja y la tarjeta con pestañas, buscador y cinco filas -->
+      <div class="max-lg:hidden">
+        <div class="hueso franja-hueso"></div>
+        <section class="caja-lista">
+          <div class="flex items-start justify-between gap-4">
+            <span class="grid gap-2.5 pt-1">
+              <i class="hueso h-[18px] w-48"></i>
+              <i class="hueso h-3.5 w-72"></i>
+            </span>
+            <i class="hueso h-[38px] w-[330px] rounded-xl!"></i>
+          </div>
+          <i class="hueso mt-5 h-[46px] w-full rounded-[14px]!"></i>
+          <div class="mt-3 grid gap-0.5">
+            @for (n of [1, 2, 3, 4, 5]; track n) {
+              <div class="flex h-[64px] items-center gap-3.5">
+                <i class="hueso size-[42px] shrink-0 rounded-[13px]!"></i>
+                <span class="grid flex-1 gap-2">
+                  <i class="hueso h-3.5" [style.width.%]="[44, 36, 52, 30, 40][n - 1]"></i>
+                  <i class="hueso h-3 w-1/4"></i>
+                </span>
+              </div>
+            }
+            <!-- «Ver 5 más» -->
+            <div class="flex h-[64px] items-center gap-3.5">
+              <i class="hueso size-[42px] shrink-0 rounded-[13px]!"></i>
+              <i class="hueso h-3.5 w-20"></i>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+  @case (null) {
+    <p class="text-tinta-suave">
+      No hemos podido cargar qué practicar. Recarga la página en un momento.
+    </p>
+  }
+  @default {
+    @let d = datos()!;
+    <div class="fundido">
+      <!-- Móvil y tableta: la cifra en grande (como en Empleo y Formación) -->
+      <div class="resumen-movil lg:hidden">
+        <span class="num">{{ d.practicadas }}</span>
+        <span class="min-w-0 flex-1">
+          <b>{{
+            !d.practicadas
+              ? 'Aún no has practicado'
+              : d.practicadas === 1
+                ? 'Práctica hecha'
+                : 'Prácticas hechas'
+          }}</b>
+          <small>{{
+            d.practicadas ? subtitulo() || 'Unos 10 minutos cada una' : 'Empieza por tu CV'
+          }}</small>
+        </span>
+      </div>
+      <section class="franja max-lg:hidden">
+        <div class="min-w-0">
+          @if (d.practicadas) {
+            <h2>
+              Llevas
+              <em>{{ d.practicadas }} {{ d.practicadas === 1 ? 'práctica' : 'prácticas' }}</em>
+              {{ d.practicadas === 1 ? 'hecha' : 'hechas' }}
+            </h2>
+            <p>{{ subtitulo() ? subtitulo() + '. ' : '' }}Unos 10 minutos cada una.</p>
+          } @else {
+            <h2>Aún <em>no has practicado</em></h2>
+            <p>
+              {{
+                d.destino
+                  ? 'Unos 10 minutos.'
+                  : 'Empieza por lo que ya está en tu CV. Unos 10 minutos.'
+              }}
+              Lo que demuestres se suma a tu gemelo.
+            </p>
+          }
+        </div>
+        <div class="dibujo"><app-ilustracion-entrenador /></div>
+      </section>
+
+      <section class="caja-lista elegir" aria-labelledby="titulo-practicar">
+        <div class="cabeza">
+          <div class="min-w-0">
+            <h2 id="titulo-practicar" class="apartado-titulo">¿Qué quieres practicar?</h2>
+            <p class="ayuda-lista escritorio">{{ actual().ayuda }}</p>
+          </div>
+          <div class="pestanas" role="tablist" aria-label="Qué practicar">
+            @for (p of pestanas; track p.clave) {
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="pestana() === p.clave"
+                [class.on]="pestana() === p.clave"
+                (click)="pestana.set(p.clave); busqueda.set('')"
+              >
+                {{ p.texto }}
+                @if (total(p.clave)) {
+                  <small>{{ total(p.clave) }}</small>
+                }
+              </button>
+            }
+          </div>
+          <p class="ayuda-lista movil">{{ actual().ayuda }}</p>
+        </div>
+
+        @if (cerrada()) {
+          <div class="lista">
+            <a routerLink="/futuro" class="destino">
+              <span class="sello-destino"><lucide-icon [img]="iconos.Flag" [size]="18" /></span>
+              <span class="tx">
+                <b>Elige tu destino</b>
+                <small>Y verás qué practicar</small>
+              </span>
+              <lucide-icon class="ir" [img]="iconos.ArrowRight" [size]="16" />
+            </a>
+          </div>
+          <div class="huecos" aria-hidden="true">
+            @for (ancho of [34, 26, 40]; track ancho) {
+              <div>
+                <i class="sello"></i>
+                <span class="grid flex-1 gap-2">
+                  <i class="h-[15px]" [style.width.%]="ancho"></i>
+                  <i class="h-3 w-1/5 opacity-75"></i>
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <label class="buscar">
+            <lucide-icon [img]="iconos.Search" [size]="17" />
+            <input
+              type="search"
+              autocomplete="off"
+              [placeholder]="actual().buscar"
+              [attr.aria-label]="actual().buscar"
+              [value]="busqueda()"
+              (input)="busqueda.set($any($event.target).value)"
+            />
+          </label>
+          @if (visibles().length) {
+            <div class="lista">
+              @for (o of visibles(); track o.tipo + o.referencia) {
+                <app-fila-practica [opcion]="o" (elegir)="elegir($event)" />
+              }
+              @if (quedan() > 0) {
+                <button type="button" class="ver-mas" (click)="cuantas.set(cuantas() + 5)">
+                  <span class="ico"><lucide-icon [img]="iconos.ChevronDown" [size]="18" /></span>
+                  <b>Ver {{ quedan() < 5 ? quedan() : 5 }} más</b>
+                </button>
+              }
+            </div>
+            @if (busqueda().trim() && !quedan()) {
+              <p class="cuenta">
+                {{ visibles().length }} {{ visibles().length === 1 ? 'resultado' : 'resultados' }}
+              </p>
+            }
+          } @else if (busqueda().trim()) {
+            <p class="nada">No encontramos nada con ese nombre. Prueba con otra palabra.</p>
+          } @else {
+            <p class="nada">
+              {{
+                pestana() === 'ofertas'
+                  ? 'No hay ofertas abiertas para tu destino ahora mismo.'
+                  : pestana() === 'formaciones'
+                    ? 'No hay cursos en tu ruta de Formación.'
+                    : 'Aún no hay competencias en tu gemelo.'
+              }}
+            </p>
+          }
+        }
+      </section>
+    </div>
+  }
+}

@@ -1,0 +1,72 @@
+<!-- Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+@let r = this.r();
+<div class="res-cab">
+  <div class="medalla">
+    <svg viewBox="0 0 140 140" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#fff" stroke="#e7f3ec" stroke-width="10" />
+      <circle
+        [class.oculto]="!arco()"
+        class="aro"
+        cx="70"
+        cy="70"
+        r="60"
+        fill="none"
+        stroke="#12a150"
+        stroke-width="10"
+        stroke-linecap="round"
+        transform="rotate(-90 70 70)"
+        pathLength="400"
+        [style.--p]="arco()"
+      />
+    </svg>
+    <b
+      >{{ cifra()[0] }}<small>{{ cifra()[1] }}</small></b
+    >
+  </div>
+  <div class="min-w-0">
+    <h2>{{ titular() }}</h2>
+    <p>{{ detalle() }}</p>
+    @if (alGemelo(); as g) {
+      <div class="al-gemelo" [class.neutro]="!g.ok">
+        @if (g.ok) {
+          <span class="ok"><lucide-icon [img]="iconos.Check" [size]="15" [strokeWidth]="3" /></span>
+        }
+        <span [innerHTML]="g.html"></span>
+      </div>
+    }
+  </div>
+</div>
+
+<h3 class="titulo-seccion">Pregunta a pregunta</h3>
+<div class="respuestas">
+  @for (p of r.preguntas; track $index; let i = $index) {
+    <div class="resp">
+      <button
+        type="button"
+        [attr.aria-expanded]="abierta() === i"
+        [attr.aria-controls]="'resp-' + i"
+        (click)="abierta.set(abierta() === i ? null : i)"
+      >
+        <span class="num" [class.bien]="completa(p)">
+          @if (completa(p)) {
+            <lucide-icon [img]="iconos.Check" [size]="15" [strokeWidth]="2.8" />
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+        <span class="txt">
+          <b>{{ p.tema }}</b>
+          <small>{{ faltan(p) }}</small>
+        </span>
+        <lucide-icon class="flecha" [img]="iconos.ChevronDown" [size]="16" />
+      </button>
+      <div class="mas" [class.ver]="abierta() === i" [id]="'resp-' + i">
+        <div>
+          <p class="pregunta">{{ p.pregunta }}</p>
+          <p [innerHTML]="consejo(p.consejo)"></p>
+        </div>
+      </div>
+    </div>
+  }
+</div>

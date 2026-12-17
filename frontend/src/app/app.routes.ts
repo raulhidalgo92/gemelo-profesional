@@ -142,6 +142,14 @@ export const routes: Routes = [
           import('./paginas/entrenador/entrenador').then((m) => m.EntrenadorPagina),
       },
       {
+        // «nueva» (con ?tipo=…&ref=…) empieza en la antesala; un número abre una práctica
+        path: 'entrenador/practica/:id',
+        title: 'Práctica · Entrenador',
+        // A pantalla completa: la práctica lleva su propia barra arriba y su caja abajo
+        data: { practica: true },
+        loadComponent: () => import('./paginas/entrenador/practica').then((m) => m.PracticaPagina),
+      },
+      {
         path: 'cuenta',
         title: 'Mi cuenta',
         // En el móvil, una pantalla apilada: «‹» vuelve a donde estabas

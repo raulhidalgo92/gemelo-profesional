@@ -142,7 +142,12 @@
             </span>
           </div>
         }
-        <a routerLink="/entrenador" class="paso">
+        <a
+          [routerLink]="v.pegada ? '/entrenador' : '/entrenador/practica/nueva'"
+          [queryParams]="v.pegada ? {} : { tipo: 'oferta', ref: id() }"
+          [state]="{ titulo: v.titulo }"
+          class="paso"
+        >
           <span class="ico"><lucide-icon [img]="iconos.Mic" [size]="19" /></span>
           <span class="tx">
             <b>Practicar la entrevista</b>
@@ -219,7 +224,13 @@
         }
         <div class="pie-movil">
           <div>
-            <a routerLink="/entrenador" class="redondo" aria-label="Practicar la entrevista">
+            <a
+              [routerLink]="v.pegada ? '/entrenador' : '/entrenador/practica/nueva'"
+              [queryParams]="v.pegada ? {} : { tipo: 'oferta', ref: id() }"
+              [state]="{ titulo: v.titulo }"
+              class="redondo"
+              aria-label="Practicar la entrevista"
+            >
               <lucide-icon [img]="iconos.Mic" [size]="22" />
             </a>
             @if (v.original; as o) {

@@ -82,6 +82,10 @@
     cursor: pointer;
   }
   /* Con un panel modal abierto, la página de detrás no se desplaza */
+  /* Práctica del Entrenador: todo en blanco, también el hueco de la barra de desplazamiento */
+  body:has(main.en-practica) {
+    @apply bg-white;
+  }
   html:has(dialog[open]) {
     overflow: hidden;
   }
