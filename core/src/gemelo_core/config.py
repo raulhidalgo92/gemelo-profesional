@@ -28,6 +28,10 @@ class Ajustes(BaseSettings):
     vertex_proyecto: str = ""
     vertex_region: str = "eu"
     vertex_region_embeddings: str = "europe-west1"
+    # Voz del Entrenador: Cloud Text-to-Speech (voces Chirp 3 HD) desde su punto de acceso
+    # en la UE. Basta el nombre de la voz; el idioma se añade según la práctica.
+    voz_entrenador: str = "Despina"
+    tts_url: str = "https://eu-texttospeech.googleapis.com/v1/text:synthesize"
     google_application_credentials: str = "/run/secretos/vertex.json"
 
     # Proveedor alternativo compatible con OpenAI

@@ -50,7 +50,8 @@ def seudonimizar(texto: str, nombres: list[str] | None = None) -> Seudonimizado:
 
     for nombre in nombres or []:
         if nombre.strip():
-            patron = re.compile(re.escape(nombre.strip()), re.IGNORECASE)
+            # Palabra completa: «Ana» no debe tocar «Analista» ni «semana»
+            patron = re.compile(rf"(?<!\w){re.escape(nombre.strip())}(?!\w)", re.IGNORECASE)
             texto = patron.sub(lambda m: sustituir("NOMBRE", m.group(0)), texto)
 
     return Seudonimizado(texto=texto, tabla=tabla)
