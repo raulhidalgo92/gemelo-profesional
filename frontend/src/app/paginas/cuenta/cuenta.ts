@@ -28,7 +28,7 @@ import {
 } from 'lucide-angular';
 import { catchError, Observable, of } from 'rxjs';
 
-import { esMovil } from '../../nucleo/pantalla';
+import { abrirModal, esMovil } from '../../nucleo/pantalla';
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
 import { Fortaleza } from '../../nucleo/ui/fortaleza';
 import { Ojo } from '../../nucleo/ui/ojo';
@@ -120,7 +120,7 @@ export class CuentaPagina {
       this.verActual.set(false);
       this.verNueva.set(false);
       this.enHojaClave.set(true);
-      this.hojaClave()?.nativeElement.showModal();
+      abrirModal(this.hojaClave()!.nativeElement);
       return;
     }
     this.ficha()?.cancelarNombre();

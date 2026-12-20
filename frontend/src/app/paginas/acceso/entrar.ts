@@ -51,6 +51,7 @@ import { SesionService, codigoDeError, mensajeDeError } from '../../nucleo/sesio
           />
           <button
             type="button"
+            (mousedown)="$event.preventDefault()"
             (click)="verClave.set(!verClave())"
             class="absolute inset-y-0 right-0 grid w-11 place-items-center text-tinta-tenue transition hover:text-tinta"
             [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
