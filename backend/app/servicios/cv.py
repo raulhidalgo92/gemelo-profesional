@@ -47,9 +47,11 @@ class CompetenciaCv:
     similitud: float
 
 
-def texto_de_archivo(contenido: bytes) -> str:
+def texto_de_archivo(
+    contenido: bytes, maximo: int = MAX_BYTES, minimo: int = MIN_CARACTERES
+) -> str:
     """Texto de un PDF o de un Word (.docx), reconocidos por su contenido, no por el nombre."""
-    if len(contenido) > MAX_BYTES:
+    if len(contenido) > maximo:
         raise ErrorCv("archivo_grande")
     if contenido.startswith(b"%PDF"):
         try:
@@ -67,7 +69,7 @@ def texto_de_archivo(contenido: bytes) -> str:
     else:
         raise ErrorCv("formato_no_admitido")
     texto = "\n".join(linea.strip() for linea in texto.splitlines() if linea.strip())
-    if len(texto) < MIN_CARACTERES:
+    if len(texto) < minimo:
         raise ErrorCv("sin_texto")  # p. ej., un PDF escaneado como imagen
     return texto
 

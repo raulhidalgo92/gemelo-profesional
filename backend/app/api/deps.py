@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Dependencias comunes de los endpoints."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, status
@@ -32,7 +32,14 @@ def obtener_cliente_ia() -> ClienteIA | None:
         return None
 
 
+def fabrica_sesiones() -> Callable[[], Session]:
+    """Para conexiones largas (WebSocket): abren una sesión corta cada vez que la necesitan
+    en lugar de tener una abierta mientras dura la conexión."""
+    return FabricaSesiones
+
+
 SesionDB = Annotated[Session, Depends(obtener_sesion)]
+Fabrica = Annotated[Callable[[], Session], Depends(fabrica_sesiones)]
 IA = Annotated[ClienteIA | None, Depends(obtener_cliente_ia)]
 
 
