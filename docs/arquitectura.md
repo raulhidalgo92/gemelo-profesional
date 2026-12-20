@@ -59,7 +59,7 @@
 
 El acceso a los modelos se encapsula en `core/src/gemelo_core/ia.py` con la interfaz `ClienteIA`. La implementación por defecto usa Gemini en Vertex AI con región europea; otra implementación admite cualquier API compatible con OpenAI, lo que permite comparar modelos en la evaluación. Antes de cualquier llamada con datos de usuario se aplica `seudonimizacion.py`. Ver [decisión 0002](decisiones/0002-proveedor-ia.md).
 
-El Entrenador hace cuatro tipos de llamada: el plan de la entrevista y cada pregunta adaptada a la respuesta anterior, con el modelo ligero para que la conversación responda en uno o dos segundos; la valoración final, con el modelo principal a temperatura 0, y, si el usuario dicta, la transcripción de su voz con el modelo ligero (`ClienteIA.transcribir`; el audio se procesa en memoria y se descarta). Las tres primeras devuelven JSON validado con Pydantic.
+El Entrenador hace cuatro tipos de llamada: el plan de la entrevista y cada pregunta adaptada a la respuesta anterior, con el modelo ligero para que la conversación responda en uno o dos segundos; la valoración final, con el modelo principal a temperatura 0, y, si el usuario dicta, la transcripción de su voz con el modelo ligero (`ClienteIA.transcribir`; el audio se procesa en memoria y se descarta). Las tres primeras devuelven JSON validado con Pydantic. Además, la conversación por voz usa el modelo de audio en tiempo real (`ClienteIA.conversar`): el navegador habla con el backend por WebSocket y el backend con el modelo, y cada intercambio se guarda como texto en los mismos turnos. Ver [decisión 0010](decisiones/0010-entrenador-voz-y-documentos.md).
 
 ## Decisiones
 
