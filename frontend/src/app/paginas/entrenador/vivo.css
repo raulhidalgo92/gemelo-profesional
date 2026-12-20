@@ -1,0 +1,202 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* ---------------------------------------------------------------- «+»: documento adjunto */
+.caja {
+  flex-wrap: wrap;
+  padding-left: 7px;
+}
+.caja textarea {
+  padding-left: 4px;
+}
+.adjunto {
+  display: flex;
+  flex: 0 0 100%;
+  padding: 5px 5px 3px;
+}
+.pieza {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--color-seleccion);
+  font-size: 13px;
+  animation: sube 0.25s both;
+}
+.pieza lucide-icon {
+  flex: none;
+  color: var(--color-acento);
+}
+.pieza b {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pieza button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--color-tinta-suave);
+  transition: background 0.2s;
+}
+.pieza button:hover {
+  background: #dedee6;
+}
+.msg.yo .pieza {
+  margin-bottom: 6px;
+  background: var(--color-fondo);
+}
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------------------------------------------------------------- Conversar por voz */
+.ctrl.conversar lucide-icon {
+  transition: transform 0.2s;
+}
+.ctrl.conversar:hover:not(:disabled) lucide-icon {
+  animation: ondea 0.7s ease-in-out infinite alternate;
+}
+@keyframes ondea {
+  from {
+    transform: scaleY(0.7);
+  }
+}
+.ctrl.cerrar {
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+}
+.ctrl.cerrar:hover {
+  background: #e4e0ff;
+}
+.ctrl[aria-pressed='true'] {
+  background: #fef3f2;
+  color: #b42318;
+}
+/* La misma píldora, en blanco; la conversación se sigue leyendo arriba */
+.caja.vivo-v {
+  align-items: center;
+  border-color: #dcd8fb;
+  background: #fff;
+  box-shadow: 0 8px 28px -14px rgb(51 44 120 / 30%);
+}
+.hablando {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  height: 42px;
+  border-radius: 99px;
+}
+.hablando.habla {
+  cursor: pointer;
+}
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* La gota: quieta en silencio; crece y se deforma con tu voz */
+.gota {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  transition: opacity 0.3s;
+}
+.gota i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.2s,
+    background 0.3s;
+}
+.gota i:nth-child(1) {
+  background: #c9c4ff;
+  opacity: calc(0.25 + var(--v, 0) * 0.35);
+  transform: scale(calc(1 + var(--v, 0) * 1.25), calc(1 + var(--v, 0) * 0.75));
+  transition-duration: 0.3s;
+  animation: gota 5s linear infinite;
+}
+.gota i:nth-child(2) {
+  background: #9b93ff;
+  opacity: 0.55;
+  transform: scale(calc(0.95 + var(--v, 0) * 0.75), calc(0.95 + var(--v, 0) * 0.5));
+  transition-duration: 0.22s;
+  animation: gota 3.6s linear infinite reverse;
+}
+.gota i:nth-child(3) {
+  background: linear-gradient(140deg, #8a80ff, #5b4ff5);
+  transform: scale(calc(0.72 + var(--v, 0) * 0.42));
+}
+.escucha .gota i:nth-child(1),
+.escucha .gota i:nth-child(2) {
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+}
+@keyframes gota {
+  50% {
+    border-radius: 58% 42% 44% 56% / 45% 57% 43% 55%;
+    rotate: 180deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+.conecta .gota,
+.piensa .gota {
+  animation: espera 1s ease-in-out infinite alternate;
+}
+@keyframes espera {
+  from {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+.habla .gota {
+  opacity: 0.4;
+}
+.habla .gota i {
+  --v: 0;
+}
+.mudo .gota i {
+  background: #d6d6de !important;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gota i,
+  .conecta .gota,
+  .piensa .gota {
+    animation: none;
+  }
+}
+
+/* Lo que se va oyendo y diciendo antes de guardarse */
+.msg.yo .en-curso {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #e4e1fb;
+}
+.diciendo p {
+  padding-top: 3px;
+  color: var(--color-tinta);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+@media (width < 64rem) {
+  .caja {
+    padding-left: 5px;
+  }
+}

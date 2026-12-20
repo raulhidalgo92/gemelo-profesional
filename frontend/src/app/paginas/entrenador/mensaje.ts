@@ -79,13 +79,14 @@ const QUIETO =
           </button>
           <button
             type="button"
+            class="altavoz"
             [class.preparando]="preparando()"
             [title]="sonando() ? 'Parar' : 'Escuchar'"
             [attr.aria-label]="sonando() ? 'Parar' : 'Escuchar'"
             [attr.aria-pressed]="sonando()"
             (click)="lector.alternar(texto(), voz(), ingles())"
           >
-            <lucide-icon [img]="iconos.Volume2" [size]="16" />
+            <lucide-icon [img]="iconos.Volume2" [size]="18" />
           </button>
         </div>
       }

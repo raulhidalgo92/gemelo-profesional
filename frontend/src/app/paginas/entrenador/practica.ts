@@ -19,23 +19,29 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  AudioLines,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
+  FileText,
   GraduationCap,
   Keyboard,
   LucideAngularModule,
   Mic,
+  MicOff,
   Pencil,
+  Plus,
   RotateCcw,
+  X,
 } from 'lucide-angular';
 import { forkJoin, map, Observable, timer } from 'rxjs';
 
 import { EntrenadorService, nota, Practica, TipoPractica } from '../../nucleo/entrenador.service';
 import { SesionService } from '../../nucleo/sesion.service';
 import { mayuscula } from '../../nucleo/texto';
+import { ConversacionEnVivo, EstadoVivo, puedeConversar } from './conversacion';
 import { Grabadora, MAX_SEGUNDOS, puedeGrabar } from './grabadora';
 import { huella, LectorEntrenador } from './lector';
 import { MarcaEntrenador } from './marca';
@@ -51,6 +57,19 @@ const tactil = () => typeof matchMedia === 'function' && matchMedia('(pointer: c
 /** Barras del dictado: el volumen de los últimos segundos */
 const BARRAS = 64;
 const TIPOS: TipoPractica[] = ['oferta', 'competencia', 'formacion', 'ingles'];
+/** Documento que se puede adjuntar a una respuesta */
+/** Lo más que se espera a la voz antes de enseñar la primera pregunta (ms) */
+const ESPERA_VOZ = 8000;
+const MAX_ADJUNTO = 10 * 1024 * 1024;
+const ADJUNTABLES = /\.(pdf|docx|txt)$/i;
+/** Lo que dice la gota a quien usa un lector de pantalla */
+const ESTADOS: Record<EstadoVivo, string> = {
+  conecta: 'Conectando…',
+  escucha: 'Te escucho',
+  piensa: 'Un momento…',
+  habla: 'Habla cuando quieras para interrumpir',
+  mudo: 'Micrófono silenciado',
+};
 
 /**
  * Una práctica del Entrenador. Nueva (`/entrenador/practica/nueva?tipo=…&ref=…`), empieza en
@@ -70,7 +89,7 @@ const TIPOS: TipoPractica[] = ['oferta', 'competencia', 'formacion', 'ingles'];
     RouterLink,
   ],
   templateUrl: './practica.html',
-  styleUrls: ['./practica.css', './chat.css', './antesala.css', './caja.css'],
+  styleUrls: ['./practica.css', './chat.css', './antesala.css', './caja.css', './vivo.css'],
   host: { '(document:click)': 'alPulsarFuera($event)', '(document:keydown.escape)': 'escape()' },
 })
 export class PracticaPagina {
@@ -86,16 +105,21 @@ export class PracticaPagina {
     ArrowLeft,
     ArrowRight,
     ArrowUp,
+    AudioLines,
     Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
     Copy,
+    FileText,
     GraduationCap,
     Keyboard,
     Mic,
+    MicOff,
     Pencil,
+    Plus,
     RotateCcw,
+    X,
   };
   protected readonly nota = nota;
 
@@ -114,6 +138,9 @@ export class PracticaPagina {
   protected readonly pensando = signal(false);
   /** Lo que el usuario acaba de enviar, a la vista mientras llega la siguiente pregunta */
   protected readonly enviado = signal<string | null>(null);
+  protected readonly enviadoAdjunto = signal<string | null>(null);
+  /** Documento que acompañará a la respuesta */
+  protected readonly adjunto = signal<File | null>(null);
   /** Turno que se escribe al llegar (índice) */
   protected readonly animar = signal(-1);
   /** El cierre ya se ha escrito: debajo, la tarjeta del resultado */
@@ -123,9 +150,23 @@ export class PracticaPagina {
 
   protected readonly texto = signal('');
 
-  /** Escribir o dictar. Dictando, cada vez que es tu turno el micrófono escucha */
-  protected readonly modo = signal<'texto' | 'voz'>('texto');
+  /** Escribir, dictar o conversar. Dictando, cada vez que es tu turno el micrófono escucha;
+   *  conversando, hablas con el entrenador como en una llamada */
+  protected readonly modo = signal<'texto' | 'voz' | 'vivo'>('texto');
   protected readonly puedeDictar = puedeGrabar();
+  protected readonly puedeConversar = puedeConversar();
+  protected readonly estadoVivo = signal<EstadoVivo>('conecta');
+  protected readonly textoEstado = computed(() => ESTADOS[this.estadoVivo()]);
+  protected readonly volumen = signal(0);
+  protected readonly mudo = signal(false);
+  /** Lo que se va oyendo de tu respuesta y diciendo el entrenador, antes de guardarse */
+  protected readonly oido = signal('');
+  protected readonly dicho = signal('');
+  private vivo?: ConversacionEnVivo;
+  private vivoAlEmpezar = false;
+  private alTenerPractica?: (p: Practica) => void;
+  /** Empezando a hablar: la primera pregunta espera a que suene su voz */
+  protected readonly esperandoVoz = signal(false);
   protected readonly grabando = signal(false);
   protected readonly transcribiendo = signal(false);
   protected readonly segundos = signal(0);
@@ -150,6 +191,9 @@ export class PracticaPagina {
     () => this.sesion.usuario()?.nombre.trim().split(/\s+/)[0] ?? '',
   );
   protected readonly turnos = computed(() => this.practica()?.turnos ?? []);
+  protected readonly turnosVisibles = computed(() =>
+    this.esperandoVoz() ? this.turnos().slice(0, -1) : this.turnos(),
+  );
   protected readonly respondidas = computed(() => this.practica()?.respondidas ?? 0);
   protected readonly total = computed(() => this.practica()?.total ?? 5);
   /** Respondió a todas: llega el cierre y ya no se puede editar */
@@ -192,6 +236,7 @@ export class PracticaPagina {
       clearTimeout(this.relojAviso);
       this.guardarBorrador();
       this.cortarVoz();
+      this.vivo?.cerrar();
       this.lector.parar();
     });
     // Dictando: al llegar tu turno, el micrófono se abre solo
@@ -269,9 +314,18 @@ export class PracticaPagina {
       texto ?? (previa ? pregunta : null),
       (p) => {
         this.router.navigate(['/entrenador/practica', p.id], { replaceUrl: true });
-        this.enfocar();
+        if (this.vivoAlEmpezar) {
+          // «Prefiero hablar»: el entrenador dice en voz alta la primera pregunta
+          this.vivoAlEmpezar = false;
+          this.alTenerPractica?.(p);
+        } else this.enfocar();
       },
       'No hemos podido preparar la entrevista. Inténtalo de nuevo en un momento.',
+      () => {
+        this.vivoAlEmpezar = false;
+        this.alTenerPractica = undefined;
+        if (this.modo() === 'vivo') this.dejarDeConversar();
+      },
     );
   }
 
@@ -287,6 +341,8 @@ export class PracticaPagina {
       this.empezar(false, t);
       return;
     }
+    const archivo = this.adjunto();
+    // El documento apoya la respuesta, no la sustituye: hay que escribir algo
     if (!p || !t || !this.tuTurno()) {
       this.caja()?.nativeElement.focus();
       return;
@@ -296,7 +352,47 @@ export class PracticaPagina {
     const caja = this.caja()?.nativeElement;
     if (caja) caja.value = '';
     this.ajustar();
-    this.mandar(p, t, false);
+    if (archivo) this.mandarConAdjunto(p, t, archivo);
+    else this.mandar(p, t, false);
+  }
+
+  private mandarConAdjunto(p: Practica, t: string, archivo: File): void {
+    this.adjunto.set(null);
+    this.enviadoAdjunto.set(archivo.name);
+    this.esperar(
+      this.servicio.responderConAdjunto(p.id, t, archivo),
+      t,
+      () => undefined,
+      (e) =>
+        e.status === 415
+          ? 'Adjunta un PDF, un Word (.docx) o un texto (.txt).'
+          : e.status === 422
+            ? 'No hemos podido leer el documento. Si es un PDF escaneado, prueba con otro.'
+            : 'No hemos podido enviar tu respuesta. Inténtalo de nuevo.',
+      () => {
+        this.ponerTexto(t);
+        this.adjunto.set(archivo);
+      },
+    );
+  }
+
+  /** «+»: elegir un documento que respalde la respuesta (un certificado, un informe…) */
+  protected alElegirArchivo(e: Event): void {
+    const entrada = e.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo) return;
+    if (!ADJUNTABLES.test(archivo.name)) {
+      return this.avisar('Adjunta un PDF, un Word (.docx) o un texto (.txt).');
+    }
+    if (archivo.size > MAX_ADJUNTO) return this.avisar('El archivo no puede pasar de 10 MB.');
+    this.adjunto.set(archivo);
+    this.enfocar();
+  }
+
+  protected quitarAdjunto(): void {
+    this.adjunto.set(null);
+    this.enfocar();
   }
 
   private mandar(p: Practica, t: string, voz: boolean): void {
@@ -336,7 +432,7 @@ export class PracticaPagina {
     peticion: Observable<Practica>,
     enviado: string | null,
     despues: (p: Practica) => void,
-    mensajeError: string,
+    mensajeError: string | ((e: { status?: number }) => string),
     alFallar?: () => void,
   ): void {
     this.enviado.set(enviado);
@@ -347,6 +443,7 @@ export class PracticaPagina {
       .subscribe({
         next: (p) => {
           this.enviado.set(null);
+          this.enviadoAdjunto.set(null);
           this.pensando.set(false);
           this.cierreListo.set(false);
           this.animar.set(p.turnos.length - 1);
@@ -355,11 +452,12 @@ export class PracticaPagina {
           this.alFinal();
           if (p.respondidas >= p.total) this.valorar();
         },
-        error: () => {
+        error: (e: { status?: number }) => {
           this.enviado.set(null);
+          this.enviadoAdjunto.set(null);
           this.pensando.set(false);
           alFallar?.();
-          this.avisar(mensajeError);
+          this.avisar(typeof mensajeError === 'string' ? mensajeError : mensajeError(e));
         },
       });
   }
@@ -546,6 +644,114 @@ export class PracticaPagina {
   }
 
   // -------------------------------------------------------------------------
+  // Conversar: hablas con el entrenador en tiempo real (la voz no se guarda)
+  // -------------------------------------------------------------------------
+
+  /** «Prefiero hablar» y el botón de conversar. En la antesala, empieza la entrevista */
+  protected conversar(): void {
+    if (!this.puedeConversar) return this.dictar();
+    const p = this.practica();
+    if (p === null) {
+      if (this.pensando()) return;
+      this.vivoAlEmpezar = true;
+      // El micrófono se prepara mientras se genera la primera pregunta
+      const practica = new Promise<Practica>((listo) => (this.alTenerPractica = listo));
+      this.abrirVivo(practica, true);
+      this.empezar(false);
+      return;
+    }
+    if (p && this.tuTurno()) this.abrirVivo(p, false);
+  }
+
+  private abrirVivo(p: Practica | Promise<Practica>, leer: boolean): void {
+    this.cortarVoz();
+    this.vivo?.cerrar();
+    this.modo.set('vivo');
+    this.editando.set(null);
+    this.mudo.set(false);
+    this.oido.set('');
+    this.dicho.set('');
+    this.estadoVivo.set('conecta');
+    // La pregunta que va a leer no se enseña hasta que empieza a sonar: texto y voz a la vez
+    this.esperandoVoz.set(leer);
+    const url = Promise.resolve(p).then((x) => this.servicio.urlVivo(x.id));
+    const c = new ConversacionEnVivo(url, {
+      estado: (e) => {
+        this.estadoVivo.set(e);
+        if (e === 'habla' || e === 'escucha' || e === 'mudo') this.mostrarPregunta();
+      },
+      volumen: (v) => this.volumen.set(v),
+      oigo: (t) => {
+        this.oido.set(t);
+        this.alFinal();
+      },
+      digo: (t) => {
+        if (!this.dicho()) this.alFinal();
+        this.dicho.set(t);
+      },
+      practica: (nueva) => {
+        this.oido.set('');
+        this.dicho.set('');
+        this.animar.set(-1);
+        this.cierreListo.set(true);
+        this.practica.set(nueva);
+        this.alFinal();
+        if (nueva.respondidas >= nueva.total) this.valorar();
+      },
+      cerrada: (motivo) => {
+        if (this.vivo !== c) return;
+        this.vivo = undefined;
+        this.mostrarPregunta();
+        this.modo.set('texto');
+        this.oido.set('');
+        this.dicho.set('');
+        if (motivo === 'permiso') {
+          this.avisar('No tenemos permiso para usar el micrófono. Puedes escribir tu respuesta.');
+        } else if (motivo === 4429) {
+          this.avisar('Has conversado mucho en poco tiempo. Sigue por escrito o prueba más tarde.');
+        } else if (motivo !== 'fin' && motivo !== 1000) {
+          this.avisar('Se ha cortado la conversación por voz. Puedes seguir escribiendo.');
+        }
+      },
+    });
+    this.vivo = c;
+    c.abrir(leer).catch(() => c.cerrar(0));
+    // Si la voz no llega, la pregunta se enseña igual
+    if (leer) {
+      void url.then(() => setTimeout(() => this.vivo === c && this.mostrarPregunta(), ESPERA_VOZ));
+    }
+  }
+
+  private mostrarPregunta(): void {
+    if (!this.esperandoVoz()) return;
+    this.esperandoVoz.set(false);
+    this.alFinal();
+  }
+
+  /** La «×»: volver a escribir */
+  protected dejarDeConversar(): void {
+    const c = this.vivo;
+    this.vivo = undefined;
+    this.alTenerPractica = undefined;
+    this.esperandoVoz.set(false);
+    c?.cerrar();
+    this.modo.set('texto');
+    this.oido.set('');
+    this.dicho.set('');
+    this.enfocar();
+  }
+
+  protected alternarMudo(): void {
+    this.mudo.update((m) => !m);
+    this.vivo?.silenciar(this.mudo());
+  }
+
+  /** Pulsar la gota mientras habla el entrenador: deja de oírse */
+  protected interrumpir(): void {
+    this.vivo?.interrumpir();
+  }
+
+  // -------------------------------------------------------------------------
   // Menú del título
   // -------------------------------------------------------------------------
 
@@ -556,6 +762,8 @@ export class PracticaPagina {
     const p = this.practica();
     if (p) sessionStorage.removeItem(this.claveBorrador(p.id));
     this.cortarVoz();
+    this.dejarDeConversar();
+    this.adjunto.set(null);
     this.modo.set('texto');
     this.practica.set(null);
     this.texto.set('');
