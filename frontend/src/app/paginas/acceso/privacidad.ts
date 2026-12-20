@@ -8,7 +8,7 @@ import { ArrowLeft, ChevronDown, LucideAngularModule } from 'lucide-angular';
 import { SesionService } from '../../nucleo/sesion.service';
 import { Logo } from '../../nucleo/ui/logo';
 
-/** Política de privacidad (versión 2026-11, la que se registra al aceptar el consentimiento). */
+/** Política de privacidad (versión 2026-12, la que se registra al aceptar el consentimiento). */
 @Component({
   selector: 'app-privacidad',
   imports: [LucideAngularModule],
@@ -42,7 +42,7 @@ import { Logo } from '../../nucleo/ui/logo';
           </details>
         }
       </div>
-      <p class="fuentes lg:hidden">Versión 2026-11</p>
+      <p class="fuentes lg:hidden">Versión 2026-12</p>
     </div>
   `,
   styles: `
@@ -103,6 +103,11 @@ export class PrivacidadPagina {
       titulo: 'Inteligencia artificial',
       texto:
         'Para analizar tu CV usamos modelos de lenguaje que se ejecutan en servidores de la Unión Europea. Antes de enviarles el texto, sustituimos tus datos identificativos (nombre, correo, teléfono, documento de identidad) por marcadores.',
+    },
+    {
+      titulo: 'Entrenador: tu voz y tus documentos',
+      texto:
+        'Si dictas una respuesta o conversas por voz con el entrenador, tu voz se envía en ese momento a un modelo de Google (Gemini) que se ejecuta en servidores de la Unión Europea, para pasarla a texto y responderte. A diferencia del texto, la voz no se puede seudonimizar antes de enviarla, así que evita decir datos que te identifiquen, como tu nombre completo, tu teléfono o tu dirección. No guardamos el audio ni lo usamos para identificarte: solo queda el texto de tus respuestas. Para que el entrenador te salude y te lea sus mensajes en voz alta, a ese modelo le llega tu nombre de pila, pero nunca tus apellidos ni tus datos de contacto. Si adjuntas un documento a una respuesta, guardamos solo su texto, sin datos de contacto, y el archivo se elimina.',
     },
     {
       titulo: 'Tus derechos',

@@ -15,7 +15,8 @@ estimado, solo si es más alto que el que había.
 
 RGPD: todo lo que se envía al modelo se seudonimiza antes (nombre de la cuenta, correos,
 teléfonos, DNI…) y la respuesta se revierte para mostrarla. La trayectoria del gemelo ya está
-guardada sin datos identificativos. No se guarda audio.
+guardada sin datos identificativos. No se guarda audio. De un documento adjunto a una
+respuesta solo se guarda el texto, sin datos de contacto; el archivo se descarta.
 """
 
 import logging
@@ -27,7 +28,7 @@ from pydantic import BaseModel, BeforeValidator, Field, ValidationError
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.servicios import empleo, formacion, futuro
+from app.servicios import cv, empleo, formacion, futuro
 from gemelo_core.ia import ClienteIA, ErrorIA
 from gemelo_core.modelos import (
     Competencia,
@@ -40,7 +41,7 @@ from gemelo_core.modelos import (
     Oferta,
     Usuario,
 )
-from gemelo_core.seudonimizacion import seudonimizar
+from gemelo_core.seudonimizacion import eliminar_datos_contacto, seudonimizar
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +55,10 @@ MAX_OFERTAS = 60
 NIVELES = ("A1", "A2", "B1", "B2", "C1", "C2")
 Tipo = Literal["oferta", "competencia", "formacion", "ingles"]
 REF_INGLES = "ingles"
+# Documento que el usuario adjunta a una respuesta (un certificado, un informe…)
+MAX_ADJUNTO = 10 * 1024 * 1024
+MAX_TEXTO_ADJUNTO = 6000
+MIN_TEXTO_ADJUNTO = 20
 
 
 class ErrorEntrenador(Exception):
@@ -274,6 +279,11 @@ siguiente pregunta:
 - Si la última respuesta deja algo interesante sin concretar, puedes enlazar con ello en una \
 frase breve (sin valorar la respuesta ni dar la razón) y, después, haz la pregunta prevista o \
 una variante que encaje mejor con lo que ha contado. Mantén el tema previsto.
+- No elogies lo que ha contado («es impresionante», «buena respuesta»): la valoración llega \
+al final.
+- Si adjunta un documento, el sistema ya lo ha recibido y leído bien: no digas que ha habido un \
+error ni que falta. Si no guarda relación con la pregunta, dilo en una frase breve y neutra («No \
+veo la relación del documento con la pregunta») y continúa; si la guarda, puedes enlazar con él.
 - Una o dos frases en total, con una sola pregunta. Tono cordial y profesional, sin halagos.
 - Varía la forma de empezar: no abras siempre con «Mencionas…» o «Has dicho…»; a menudo \
 basta con hacer la pregunta.
@@ -284,6 +294,10 @@ Devuelve solo JSON: {{"texto": "..."}}"""
 SISTEMA_VALORAR = """Eres un evaluador experto en selección de personal. Valoras las respuestas \
 de un candidato en una entrevista simulada, con criterio exigente pero justo, para ayudarle a \
 mejorar.
+
+Si una respuesta trae un documento adjunto, tenlo en cuenta como prueba de lo que cuenta, \
+pero valora sobre todo cómo responde a la pregunta. Si el documento no guarda relación con ella, \
+no suma ni resta; dilo en el consejo.
 
 Para cada respuesta:
 - "tema": de qué trataba la pregunta, en 2 a 5 palabras y en español («Una desviación importante»).
@@ -350,9 +364,19 @@ def generar_plan(ia: ClienteIA, o: Objetivo, gemelo: Gemelo, nombres: list[str])
     )
 
 
+def con_adjunto(t: dict, maximo: int = MAX_TEXTO_ADJUNTO) -> str:
+    """La respuesta con el texto del documento que adjuntó, si lo hay."""
+    a = t.get("adjunto")
+    if not a:
+        return t["texto"]
+    doc = f"[Documento adjunto «{a['nombre']}»]\n{a['texto'][:maximo]}"
+    return f"{t['texto']}\n{doc}" if t["texto"] else doc
+
+
 def _conversacion(turnos: list[dict]) -> str:
+    # Para preguntar basta un extracto del documento; la valoración lo recibe entero
     return "\n".join(
-        f"{'Entrevistador' if t['rol'] == 'entrenador' else 'Candidato'}: {t['texto']}"
+        f"{'Entrevistador' if t['rol'] == 'entrenador' else 'Candidato'}: {con_adjunto(t, 1500)}"
         for t in turnos
         if not t.get("previo")
     )
@@ -412,11 +436,25 @@ def valorar(
     respuestas = "\n\n".join(
         f"Pregunta {i}: {p}\nRespuesta {i}: {r}" for i, (p, r) in enumerate(pares, 1)
     )
-    v, seudo = _llamar(
-        ia, sistema, f"{o.contexto}\n\n{respuestas}", Valoracion, temperatura=0, nombres=nombres
-    )
-    if len(v.preguntas) < len(pares):
-        raise ErrorIA("La valoración no incluye todas las respuestas")
+    # Un fallo puntual del modelo (o una respuesta incompleta) se reintenta una vez: si no, el
+    # usuario se queda sin valoración tras terminar la entrevista
+    for intento in (1, 2):
+        try:
+            v, seudo = _llamar(
+                ia,
+                sistema,
+                f"{o.contexto}\n\n{respuestas}",
+                Valoracion,
+                temperatura=0,
+                nombres=nombres,
+            )
+            if len(v.preguntas) < len(pares):
+                raise ErrorIA("La valoración no incluye todas las respuestas")
+            break
+        except ErrorIA as e:
+            if intento == 2:
+                raise
+            log.warning("Valoración fallida, se reintenta: %s", type(e.__cause__ or e).__name__)
     v.preguntas = v.preguntas[: len(pares)]
     for p in v.preguntas:
         p.consejo = seudo.revertir(p.consejo)
@@ -463,7 +501,21 @@ def _cierre(o: Objetivo, nombre: str) -> str:
 
 
 def _nombres(usuario: Usuario) -> list[str]:
-    return [usuario.nombre] if usuario.nombre.strip() else []
+    """Lo que se seudonimiza antes de llamar al modelo: el nombre completo y cada una de sus
+    partes (el entrenador saluda con el nombre de pila)"""
+    partes = usuario.nombre.split()
+    return list(dict.fromkeys([" ".join(partes), *partes])) if partes else []
+
+
+def nombre_de_pila(usuario: Usuario) -> str:
+    """«Laura Gómez» → «Laura»: el entrenador saluda y se despide con el nombre de pila"""
+    partes = usuario.nombre.split()
+    return partes[0] if partes else ""
+
+
+def apellidos(usuario: Usuario) -> list[str]:
+    """Lo que no es el nombre de pila: nunca llega al modelo de voz"""
+    return usuario.nombre.split()[1:]
 
 
 def empezar(
@@ -497,7 +549,7 @@ def empezar(
         turnos.append({"rol": "usuario", "texto": pregunta, "previo": True})
         texto = f"{plan.temas} {vamos} {plan.preguntas[0]}"
     else:
-        texto = f"{_saludo(o, usuario.nombre)} {plan.preguntas[0]}"
+        texto = f"{_saludo(o, nombre_de_pila(usuario))} {plan.preguntas[0]}"
     turnos.append({"rol": "entrenador", "texto": texto, "n": 0, "pregunta": plan.preguntas[0]})
     e = Entrevista(
         gemelo_id=gemelo.id,
@@ -522,6 +574,7 @@ def responder(
     texto_respuesta: str,
     desde: int | None = None,
     voz: bool = False,
+    adjunto: dict | None = None,
 ) -> Entrevista:
     """Añade la respuesta y la siguiente pregunta o, si era la última, el cierre. La
     valoración se pide aparte (`terminar`), porque tarda: así el cierre llega enseguida y la
@@ -532,6 +585,8 @@ def responder(
         if not (0 <= desde < len(turnos)) or turnos[desde]["rol"] != "usuario":
             raise ErrorEntrenador("turno_no_valido")
         previo = turnos[desde].get("previo", False)
+        # Al editar el texto, el documento que adjuntó sigue con la respuesta
+        adjunto = adjunto or turnos[desde].get("adjunto")
         turnos = turnos[:desde]
         if previo:
             # Ha cambiado lo que preguntó antes de empezar: se vuelve a empezar
@@ -549,14 +604,20 @@ def responder(
             return _guardar(e, turnos, en_curso=True)
     elif not turnos or turnos[-1]["rol"] != "entrenador" or turnos[-1].get("n") is None:
         raise ErrorEntrenador("no_es_tu_turno")
+    # El documento apoya la respuesta, no la sustituye
+    if not texto_respuesta.strip():
+        raise ErrorEntrenador("respuesta_vacia")
     n = turnos[-1]["n"]
-    turnos.append({"rol": "usuario", "texto": texto_respuesta, "n": n, "voz": voz})
+    turno = {"rol": "usuario", "texto": texto_respuesta, "n": n, "voz": voz}
+    if adjunto:
+        turno["adjunto"] = adjunto
+    turnos.append(turno)
     o = objetivo_de(e)
     if n + 1 < PREGUNTAS:
         pregunta = siguiente_pregunta(ia, o, e.plan, turnos, n + 1, _nombres(usuario))
         turnos.append({"rol": "entrenador", "texto": pregunta, "n": n + 1, "pregunta": pregunta})
         return _guardar(e, turnos, en_curso=True)
-    turnos.append({"rol": "entrenador", "texto": _cierre(o, usuario.nombre)})
+    turnos.append({"rol": "entrenador", "texto": _cierre(o, nombre_de_pila(usuario))})
     return _guardar(e, turnos, en_curso=True)
 
 
@@ -579,17 +640,46 @@ def transcribir(ia: ClienteIA, e: Entrevista, audio: bytes, mime: str) -> str:
     return texto.strip()[:4000]
 
 
+def leer_adjunto(contenido: bytes, nombre: str) -> dict:
+    """El documento que adjunta a una respuesta: PDF, Word (.docx) o texto. Se guarda solo
+    su texto (recortado y sin datos de contacto); el archivo se descarta."""
+    if len(contenido) > MAX_ADJUNTO:
+        raise ErrorEntrenador("archivo_grande")
+    if contenido.startswith((b"%PDF", b"PK")):
+        try:
+            texto = cv.texto_de_archivo(contenido, MAX_ADJUNTO, MIN_TEXTO_ADJUNTO)
+        except cv.ErrorCv as e:
+            raise ErrorEntrenador(e.codigo) from e
+    elif nombre.lower().endswith(".txt"):
+        try:
+            texto = contenido.decode("utf-8")
+        except UnicodeDecodeError:
+            texto = contenido.decode("latin-1")
+        texto = "\n".join(linea.strip() for linea in texto.splitlines() if linea.strip())
+        if len(texto) < MIN_TEXTO_ADJUNTO:
+            raise ErrorEntrenador("sin_texto")
+    else:
+        raise ErrorEntrenador("formato_no_admitido")
+    nombre = re.split(r"[\\/]", nombre)[-1].strip()[:120] or "documento"
+    return {"nombre": nombre, "texto": eliminar_datos_contacto(texto)[:MAX_TEXTO_ADJUNTO]}
+
+
 def para_leer(usuario: Usuario, e: Entrevista, n: int) -> tuple[str, str]:
     """El mensaje número `n` del entrenador listo para el servicio de voz, y su idioma. Solo
     se leen mensajes del entrenador de esta práctica, y sin datos que identifiquen al usuario:
-    su nombre se quita («Hola, Laura.» → «Hola.») y el resto se cambia por marcadores vacíos."""
+    solo queda el nombre de pila («Hola, Laura Gómez.» → «Hola, Laura.»), sin apellidos ni
+    contactos."""
     turnos = e.turnos or []
     if not (0 <= n < len(turnos)) or turnos[n]["rol"] != "entrenador":
         raise ErrorEntrenador("turno_no_valido")
     # Primero los contactos (un correo puede contener el nombre) y después el nombre
     texto = re.sub(r"\s*\[[A-Z_]+_\d+\]", "", seudonimizar(turnos[n]["texto"]).texto)
-    for nombre in _nombres(usuario):
-        texto = re.sub(rf",?\s*(?<!\w){re.escape(nombre.strip())}(?!\w)", "", texto, flags=re.I)
+    pila = nombre_de_pila(usuario)
+    if pila:
+        completo = re.escape(" ".join(usuario.nombre.split()))
+        texto = re.sub(rf"(?<!\w){completo}(?!\w)", pila, texto, flags=re.I)
+    for apellido in apellidos(usuario):
+        texto = re.sub(rf"\s*(?<!\w){re.escape(apellido)}(?!\w)", "", texto, flags=re.I)
     return texto.strip(), "en" if objetivo_de(e).en_ingles else "es"
 
 
@@ -611,7 +701,7 @@ def pares(e: Entrevista, para_mostrar: bool = False) -> list[tuple[str, str]]:
         if t["rol"] == "entrenador" and "n" in t
     }
     return [
-        (preguntas.get(t["n"], ""), t["texto"])
+        (preguntas.get(t["n"], ""), t["texto"] if para_mostrar else con_adjunto(t))
         for t in e.turnos or []
         if t["rol"] == "usuario" and not t.get("previo")
     ]

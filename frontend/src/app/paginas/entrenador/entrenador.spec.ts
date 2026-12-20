@@ -15,6 +15,7 @@ import {
   Practica,
   ResultadoPractica as Resultado,
 } from '../../nucleo/entrenador.service';
+import { aPcm16, Detector } from './conversacion';
 import { EntrenadorPagina } from './entrenador';
 import { SesionService } from '../../nucleo/sesion.service';
 import { compas } from './mensaje';
@@ -34,6 +35,36 @@ describe('ayudas del Entrenador', () => {
     expect(haceCuanto('2026-12-12T10:00:00', hoy)).toBe('hace 4 días');
     expect(haceCuanto('2026-12-01T10:00:00', hoy)).toBe('hace 2 semanas');
     expect(haceCuanto('2026-09-01T10:00:00', hoy)).toBe('hace 3 meses');
+  });
+
+  it('pasa la voz del micrófono a 16 kHz y 16 bits', () => {
+    const muestras = new Float32Array(48).fill(0.5);
+    muestras[0] = 2; // satura sin desbordar
+    const pcm = aPcm16(muestras, 48000);
+    expect(pcm.length).toBe(16);
+    expect(pcm[1]).toBe(Math.floor(0.5 * 0x7fff));
+    expect(pcm[0]).toBe(0x7fff);
+  });
+
+  it('detecta cuándo empiezas y terminas de hablar', () => {
+    const d = new Detector(3, 5);
+    const oir = (rms: number, veces: number, entrenador = false) =>
+      Array.from({ length: veces }, () => d.oir(rms, entrenador)).filter(Boolean);
+    expect(oir(0.004, 20)).toEqual([]); // ruido de fondo
+    expect(oir(0.1, 2)).toEqual([]); // un golpe no es hablar
+    expect(oir(0.004, 1)).toEqual([]);
+    expect(oir(0.1, 3)).toEqual(['empieza']);
+    expect(oir(0.004, 4)).toEqual([]); // una pausa corta no termina
+    expect(oir(0.1, 1)).toEqual([]);
+    expect(oir(0.004, 5)).toEqual(['termina']);
+    // Mientras habla el entrenador hace falta más volumen (su voz puede colarse)
+    expect(oir(0.025, 5, true)).toEqual([]);
+    expect(oir(0.025, 3)).toEqual(['empieza']);
+    expect(oir(0.004, 5)).toEqual(['termina']);
+    // ... y hablar más rato: un ruido suelto no le corta
+    const c = new Detector(3, 5, 8);
+    expect(Array.from({ length: 6 }, () => c.oir(0.2, true)).filter(Boolean)).toEqual([]);
+    expect(Array.from({ length: 8 }, () => c.oir(0.2, true)).filter(Boolean)).toEqual(['empieza']);
   });
 
   it('enumera con «y» al final', () => {
@@ -128,6 +159,7 @@ describe('PracticaPagina', () => {
       terminar: vi.fn(() => of(practica(5, { estado: 'terminada', resultado: RESULTADO }))),
       votar: vi.fn(() => of(undefined)),
       transcribir: vi.fn(() => of('Lo que he dicho')),
+      urlVivo: vi.fn((id: number) => `/api/entrenador/practicas/${id}/vivo`),
     };
   });
 
@@ -385,6 +417,59 @@ describe('PracticaPagina', () => {
     expect(el.querySelector('[aria-label="Dictar"]')).toBeNull();
   });
 
+  it('escuchar suena en cuanto llega el primer trozo de voz', async () => {
+    const empezadas: number[] = [];
+    const cerrar = vi.fn(() => Promise.resolve());
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        currentTime = 0;
+        destination = {};
+        close = cerrar;
+        createBuffer = (_c: number, n: number) => ({
+          duration: n / 24000,
+          getChannelData: () => new Float32Array(n),
+        });
+        createBufferSource = () => ({
+          connect: vi.fn(),
+          start: (t: number) => empezadas.push(t),
+          onended: null as (() => void) | null,
+        });
+      },
+    );
+    // WAV de longitud desconocida: la cabecera y la voz llegan en trozos (uno, impar)
+    let seguir!: (c: Uint8Array) => void;
+    const cuerpo = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new Uint8Array(44 + 481));
+        seguir = (x) => c.enqueue(x);
+      },
+    });
+    const pedir = vi.fn((_url: string) =>
+      Promise.resolve(new Response(cuerpo, { headers: { 'content-type': 'audio/wav' } })),
+    );
+    vi.stubGlobal('fetch', pedir);
+    const { f, el } = crear('7');
+    const boton = () =>
+      el.querySelector<HTMLButtonElement>(
+        'app-mensaje-entrenador [title="Escuchar"], app-mensaje-entrenador [title="Parar"]',
+      )!;
+    boton().click();
+    await vi.advanceTimersByTimeAsync(0);
+    f.detectChanges();
+    expect(pedir.mock.calls[0][0]).toMatch(/\/practicas\/7\/turnos\/0\/voz\?v=\w+$/);
+    expect(empezadas.length).toBe(1);
+    expect(boton().getAttribute('aria-pressed')).toBe('true');
+    seguir(new Uint8Array(481));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(empezadas.length).toBe(2);
+    // Parar corta la descarga y el sonido
+    boton().click();
+    f.detectChanges();
+    expect(cerrar).toHaveBeenCalled();
+    expect(boton().getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('escuchar pide la voz del entrenador y, otra vez, la para', () => {
     const sonidos: { url: string; pause: ReturnType<typeof vi.fn>; onplaying?: () => void }[] = [];
     vi.stubGlobal(
@@ -441,6 +526,210 @@ describe('PracticaPagina', () => {
     expect(habla.speak).toHaveBeenCalledWith(
       expect.objectContaining({ text: '¿Pregunta 1?', lang: 'es-ES' }),
     );
+  });
+
+  it('adjunta un documento a la respuesta', async () => {
+    servicio['responderConAdjunto'] = vi.fn(() => of(practica(2)));
+    const { f, el } = crear('7');
+    const elegir = (archivo: File) => {
+      const entrada = el.querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(entrada, 'files', { configurable: true, value: [archivo] });
+      entrada.dispatchEvent(new Event('change'));
+      f.detectChanges();
+    };
+    elegir(new File(['x'], 'foto.png'));
+    expect(el.querySelector('.aviso-flotante')?.textContent).toContain('Adjunta un PDF');
+    const grande = new File(['x'], 'grande.pdf');
+    Object.defineProperty(grande, 'size', { value: 11 * 1024 * 1024 });
+    elegir(grande);
+    expect(el.querySelector('.aviso-flotante')?.textContent).toContain('10 MB');
+    const certificado = new File(['texto'], 'certificado.pdf');
+    elegir(certificado);
+    expect(el.querySelector('.caja .pieza')?.textContent).toContain('certificado.pdf');
+    // El documento apoya la respuesta, no la sustituye: hay que escribir algo
+    const enviar = () => el.querySelector<HTMLButtonElement>('.enviar')!;
+    const caja = el.querySelector<HTMLTextAreaElement>('.caja textarea')!;
+    expect(enviar().disabled).toBe(true);
+    expect(caja.placeholder).toBe('Cuenta qué demuestra');
+    caja.value = 'Es mi certificado';
+    caja.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    enviar().click();
+    f.detectChanges();
+    expect(servicio['responderConAdjunto']).toHaveBeenCalledWith(
+      7,
+      'Es mi certificado',
+      certificado,
+    );
+    expect([...el.querySelectorAll('.msg.yo .pieza')].at(-1)?.textContent).toContain(
+      'certificado.pdf',
+    );
+    expect(el.querySelector('.caja .pieza')).toBeNull();
+    await vi.advanceTimersByTimeAsync(800);
+    f.detectChanges();
+    expect(el.querySelectorAll('app-mensaje-entrenador').length).toBe(3);
+  });
+
+  it('en la conversación se ve el documento de cada respuesta', () => {
+    const p = practica(1);
+    p.turnos[1] = { ...p.turnos[1], texto: '', adjunto: 'informe.pdf' };
+    servicio['practica'] = vi.fn(() => of(p));
+    const { el } = crear('7');
+    const tuya = el.querySelector('.msg.yo')!;
+    expect(tuya.querySelector('.pieza')?.textContent).toContain('informe.pdf');
+    expect(tuya.querySelector('p')).toBeNull();
+    expect(tuya.querySelector('[aria-label="Copiar"]')).toBeNull();
+  });
+
+  it('en la antesala todavía no se adjunta', () => {
+    const { el } = crear();
+    const mas = el.querySelector<HTMLButtonElement>('[aria-label="Adjuntar un documento"]')!;
+    expect(mas.disabled).toBe(true);
+  });
+
+  /** Lo que hace falta para conversar: micrófono, audio del navegador y WebSocket */
+  function conversacion() {
+    microfono();
+    const conexiones: {
+      url: string;
+      enviado: unknown[];
+      readyState: number;
+      close: ReturnType<typeof vi.fn>;
+      onmessage?: (e: { data: unknown }) => void;
+      onclose?: (e: { code: number }) => void;
+      recibir(m: object): void;
+    }[] = [];
+    class WebSocketFalso {
+      static OPEN = 1;
+      readyState = 1;
+      binaryType = 'blob';
+      enviado: unknown[] = [];
+      close = vi.fn(() => (this.readyState = 3));
+      onmessage?: (e: { data: unknown }) => void;
+      onclose?: (e: { code: number }) => void;
+      constructor(public url: string) {
+        conexiones.push(this as never);
+      }
+      send(d: unknown) {
+        this.enviado.push(d);
+      }
+      recibir(m: object) {
+        this.onmessage?.({ data: JSON.stringify(m) });
+      }
+    }
+    const puertos: { onmessage: ((e: { data: Float32Array }) => void) | null }[] = [];
+    class NodoFalso {
+      port = { onmessage: null };
+      constructor() {
+        puertos.push(this.port);
+      }
+    }
+    class ContextoFalso {
+      sampleRate = 16000;
+      currentTime = 0;
+      destination = {};
+      audioWorklet = { addModule: vi.fn(() => Promise.resolve()) };
+      resume = vi.fn(() => Promise.resolve());
+      close = vi.fn(() => Promise.resolve());
+      createMediaStreamSource = () => ({ connect: vi.fn() });
+      createBuffer = (_c: number, n: number) => ({
+        duration: n / 24000,
+        getChannelData: () => new Float32Array(n),
+      });
+      createBufferSource = () => ({ connect: vi.fn(), start: vi.fn(), stop: vi.fn() });
+    }
+    vi.stubGlobal('WebSocket', WebSocketFalso);
+    vi.stubGlobal('AudioWorkletNode', NodoFalso);
+    vi.stubGlobal('AudioContext', ContextoFalso);
+    URL.createObjectURL = vi.fn(() => 'blob:procesador');
+    URL.revokeObjectURL = vi.fn();
+    /** El micrófono capta `ms` milisegundos con ese volumen */
+    const oir = (volumen: number, ms: number) => {
+      for (let i = 0; i < ms / 20; i++)
+        puertos.at(-1)!.onmessage?.({ data: new Float32Array(320).fill(volumen) });
+    };
+    return { conexiones, oir };
+  }
+
+  it('conversar: hablas, se oye lo que dices y la práctica se guarda tras cada respuesta', async () => {
+    const { conexiones, oir } = conversacion();
+    const { f, el } = crear('7');
+    el.querySelector<HTMLButtonElement>('[aria-label="Conversar por voz"]')!.click();
+    await vi.advanceTimersByTimeAsync(0);
+    f.detectChanges();
+    const ws = conexiones[0];
+    expect(ws.url).toMatch(/^ws:\/\/.*\/api\/entrenador\/practicas\/7\/vivo$/);
+    expect(el.querySelector('.vivo-v [role="status"]')?.textContent).toContain('Conectando');
+    ws.recibir({ tipo: 'listo' });
+    f.detectChanges();
+    expect(el.querySelector('.vivo-v [role="status"]')?.textContent).toContain('Te escucho');
+    // Hablas y callas: el servidor sabe cuándo, y recibe tu voz
+    oir(0.3, 400);
+    oir(0, 1000);
+    expect(ws.enviado.filter((d) => typeof d === 'string')).toEqual([
+      '{"tipo":"habla"}',
+      '{"tipo":"calla"}',
+    ]);
+    expect(ws.enviado.some((d) => d instanceof ArrayBuffer)).toBe(true);
+    f.detectChanges();
+    expect(el.querySelector('.vivo-v [role="status"]')?.textContent).toContain('Un momento');
+    // Tu respuesta y la del entrenador se van escribiendo
+    ws.recibir({ tipo: 'oigo', texto: 'Apliqué la NIIF 16' });
+    ws.recibir({ tipo: 'digo', texto: '¿Y cómo lo' });
+    f.detectChanges();
+    expect(el.querySelector('.en-curso')?.textContent).toContain('Apliqué la NIIF 16');
+    expect(el.querySelector('.diciendo')?.textContent).toContain('¿Y cómo lo');
+    // Al cerrarse el intercambio, queda guardado como cualquier respuesta
+    ws.recibir({ tipo: 'practica', practica: practica(2) });
+    f.detectChanges();
+    expect(el.querySelector('.en-curso')).toBeNull();
+    expect(el.querySelectorAll('app-mensaje-entrenador').length).toBe(3);
+    // La «×» vuelve a escribir y cierra la conexión
+    el.querySelector<HTMLButtonElement>('[aria-label="Terminar la conversación por voz"]')!.click();
+    f.detectChanges();
+    expect(ws.close).toHaveBeenCalled();
+    expect(el.querySelector('.caja textarea')).not.toBeNull();
+  });
+
+  it('«Prefiero hablar» empieza la entrevista y el entrenador lee la primera pregunta', async () => {
+    const { conexiones, oir } = conversacion();
+    const { f, el } = crear();
+    [...el.querySelectorAll<HTMLButtonElement>('.ideas button')]
+      .find((b) => b.textContent?.includes('Prefiero hablar'))!
+      .click();
+    f.detectChanges();
+    expect(el.querySelector('.vivo-v')).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(800);
+    expect(servicio['empezar']).toHaveBeenCalledWith('competencia', 'uri:niif', false, undefined);
+    expect(conexiones[0].url).toMatch(/\/practicas\/7\/vivo\?leer=true$/);
+    // La pregunta no se enseña hasta que empieza a sonar su voz: texto y voz a la vez
+    const pregunta = () => el.querySelector('app-mensaje-entrenador');
+    conexiones[0].recibir({ tipo: 'listo' });
+    f.detectChanges();
+    expect(pregunta()).toBeNull();
+    expect(el.querySelector('.msg.pensando')).not.toBeNull();
+    conexiones[0].onmessage?.({ data: new Int16Array(2400).buffer });
+    f.detectChanges();
+    expect(pregunta()).not.toBeNull();
+    expect(el.querySelector('.msg.pensando')).toBeNull();
+    // Mientras la lee, su voz colándose por el micrófono no la corta ni cuenta como respuesta
+    oir(0.3, 600);
+    expect(conexiones[0].enviado).toEqual([]);
+  });
+
+  it('si se corta la conversación, vuelve a escribir y avisa', async () => {
+    const { conexiones } = conversacion();
+    const { f, el } = crear('7');
+    el.querySelector<HTMLButtonElement>('[aria-label="Conversar por voz"]')!.click();
+    await vi.advanceTimersByTimeAsync(0);
+    conexiones[0].recibir({ tipo: 'listo' });
+    // Cada conexión dura unos minutos: se abre otra sin que se note
+    conexiones[0].onclose?.({ code: 4000 });
+    expect(conexiones.length).toBe(2);
+    conexiones[1].onclose?.({ code: 4503 });
+    f.detectChanges();
+    expect(el.querySelector('.vivo-v')).toBeNull();
+    expect(el.querySelector('.aviso-flotante')?.textContent).toContain('Se ha cortado');
   });
 
   it('guarda lo que estabas escribiendo al salir', () => {

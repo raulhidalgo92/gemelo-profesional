@@ -19,6 +19,8 @@ class Ajustes(BaseSettings):
     llm_proveedor: str = "vertex"
     llm_modelo: str = "gemini-3.8-flash"
     llm_modelo_ligero: str = "gemini-3.1-flash-lite"
+    # Conversación por voz en tiempo real (Live API), disponible en la multirregión «eu»
+    llm_modelo_voz: str = "gemini-3.8-live"
     embeddings_modelo: str = "gemini-embedding-001"
     embeddings_dimension: int = 1024
 
@@ -48,7 +50,7 @@ class Ajustes(BaseSettings):
 
     # Cuentas de usuario
     url_publica: str = "http://localhost:4200"  # base de los enlaces de los correos
-    consentimiento_version: str = "2026-11"  # versión del texto de privacidad aceptado
+    consentimiento_version: str = "2026-12"  # versión del texto de privacidad aceptado
     sesion_dias: int = 30
     cookie_segura: bool = False  # True en producción (solo HTTPS)
 

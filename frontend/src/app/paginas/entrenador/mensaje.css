@@ -96,11 +96,21 @@ p {
   }
   .acciones-msg {
     gap: 0;
-    margin: 2px 0 0 -11px;
+    margin: 2px 0 0 -9px;
   }
+  /* Algo más grandes y juntos que en escritorio, con alto de sobra para el dedo */
   .acciones-msg button {
-    width: 40px;
+    width: 36px;
     height: 40px;
+  }
+  .acciones-msg button ::ng-deep svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* Su dibujo es más bajo que los demás: al mismo tamaño parece menor */
+  .acciones-msg .altavoz ::ng-deep svg {
+    width: 20.5px;
+    height: 20.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

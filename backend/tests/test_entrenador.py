@@ -1,9 +1,12 @@
 # Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 # SPDX-License-Identifier: Apache-2.0
+import asyncio
 import json
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
 import pytest
+from fastapi import WebSocketDisconnect
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 
@@ -11,8 +14,8 @@ from app.api import cuenta
 from app.api import entrenador as api_entrenador
 from app.api.deps import obtener_cliente_ia
 from app.main import app
-from app.servicios import correo, entrenador
-from gemelo_core.ia import ErrorIA
+from app.servicios import correo, entrenador, vivo
+from gemelo_core.ia import ConversacionVoz, ErrorIA, EventoVoz
 from gemelo_core.modelos import (
     Competencia,
     Entrevista,
@@ -30,8 +33,62 @@ EXCEL = f"{ESCO}/excel"
 RESPUESTA_BUENA = "En marzo vi una desviación del 12 %, revisé las facturas y recuperamos 4.300 €."
 
 
+DESPEDIDA = (
+    "Gracias, Ana. Hemos terminado. He preparado tu valoración: qué has hecho bien y qué mejorar."
+)
+
+
+class VozFalsa(ConversacionVoz):
+    """Conversación por voz simulada: al callar el usuario, «oye» una respuesta y contesta."""
+
+    def __init__(self, ia):
+        self.ia = ia
+        self.cola: asyncio.Queue = asyncio.Queue()
+        self.audio_recibido = 0
+        self.notas: list[str] = []
+
+    async def anotar(self, texto):
+        self.notas.append(texto)
+
+    async def audio(self, pcm):
+        self.audio_recibido += len(pcm)
+
+    async def empieza(self):
+        pass
+
+    async def termina(self):
+        for ev in (
+            EventoVoz("oigo", texto="Trabajé con datos, "),
+            EventoVoz("oigo", texto="me llamo Ana."),
+            EventoVoz("audio", audio=b"pcm"),
+            EventoVoz("digo", texto=self.ia.dira),
+            EventoVoz("turno"),
+        ):
+            await self.cola.put(ev)
+
+    async def decir(self, texto):
+        self.ia.pedido = texto
+        dice = DESPEDIDA if "Hemos terminado" in texto else "Hola. Pregunta prevista 1"
+        await self.cola.put(EventoVoz("audio", audio=b"voz1"))
+        await self.cola.put(EventoVoz("digo", texto=dice))
+        await self.cola.put(EventoVoz("audio", audio=b"voz2"))
+        await self.cola.put(EventoVoz("turno"))
+
+    async def eventos(self):
+        while True:
+            yield await self.cola.get()
+
+
 class IAFalsa:
     """Modelo de lenguaje simulado: responde según la tarea y guarda lo que recibe."""
+
+    dira = "¿Y qué herramientas usabas?"
+
+    @asynccontextmanager
+    async def conversar(self, sistema, *, idioma="es"):
+        self.sistema, self.idioma_voz = sistema, idioma
+        self.voz = VozFalsa(self)
+        yield self.voz
 
     def __init__(self, puntuaciones=(4, 4, 4, 4, 4), nivel=None, demostradas=()):
         self.cfg = SimpleNamespace(llm_modelo_ligero="ligero", llm_modelo="normal")
@@ -125,6 +182,24 @@ def test_si_falla_la_pregunta_adaptada_se_hace_la_prevista():
     # La primera no se adapta: no hay nada a lo que adaptarla
     assert entrenador.siguiente_pregunta(ia, _objetivo(), plan, [], 0, []) == "Primera"
     assert len(ia.recibido) == 1  # solo se intentó la segunda
+
+
+def test_la_valoracion_se_reintenta_una_vez():
+    class Caprichosa(IAFalsa):
+        def __init__(self, fallos):
+            super().__init__()
+            self.fallos = fallos
+
+        def completar_json(self, mensajes, **kwargs):
+            if self.fallos:
+                self.fallos -= 1
+                raise ErrorIA("caído")
+            return super().completar_json(mensajes, **kwargs)
+
+    v = entrenador.valorar(Caprichosa(1), _objetivo(), [("P1", "R1")], [])
+    assert len(v.preguntas) == 1
+    with pytest.raises(ErrorIA):
+        entrenador.valorar(Caprichosa(2), _objetivo(), [("P1", "R1")], [])
 
 
 def test_una_valoracion_incompleta_es_un_error():
@@ -312,6 +387,7 @@ def test_que_me_vas_a_preguntar(ana):
         "previo": True,
         "voto": None,
         "voz": False,
+        "adjunto": None,
     }
     assert p["turnos"][1]["texto"] == (
         "Te preguntaré por tu experiencia. Vamos con la primera. Pregunta prevista 1"
@@ -451,16 +527,31 @@ def test_dictar_una_respuesta(ana):
 def test_escuchar_al_entrenador_sin_datos_personales(ana):
     cliente, ia = ana
     p = _practicar(cliente, "competencia", ESTADISTICA, respuestas=0)
-    r = cliente.get(f"/api/entrenador/practicas/{p['id']}/turnos/0/voz")
+    url = f"/api/entrenador/practicas/{p['id']}/turnos/0/voz"
+    # Con la voz de la conversación: WAV que llega a medida que se genera
+    r = cliente.get(url)
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/wav"
+    assert r.content[:4] == b"RIFF" and r.content.endswith(b"voz1voz2")
+    assert ia.pedido.startswith("«Hola, Ana.")
+    assert "Lee en voz alta" in ia.sistema and ia.idioma_voz == "es"
+
+    # Si ese modelo no responde, el servicio de voz (MP3)
+    @asynccontextmanager
+    async def caido(sistema, *, idioma="es"):
+        raise ErrorIA("caído")
+        yield
+
+    ia.conversar = caido
+    r = cliente.get(url)
     assert r.status_code == 200 and r.content == b"mp3"
     assert r.headers["content-type"] == "audio/mpeg"
     texto, idioma = ia.leido
-    assert idioma == "es" and texto.startswith("Hola.") and "Ana" not in texto
+    assert idioma == "es" and texto.startswith("Hola, Ana.")
     # Solo mensajes del entrenador de esta práctica
     assert cliente.get(f"/api/entrenador/practicas/{p['id']}/turnos/5/voz").status_code == 409
 
 
-def test_para_leer_quita_el_nombre_y_los_contactos():
+def test_para_leer_deja_solo_el_nombre_de_pila():
     e = SimpleNamespace(
         turnos=[
             {"rol": "entrenador", "texto": "Gracias, Ana. Escríbeme a ana@correo.es si quieres."}
@@ -479,6 +570,256 @@ def test_para_leer_quita_el_nombre_y_los_contactos():
         titulo="x",
         oferta_id=None,
     )
+    # Solo el nombre de pila: sin apellidos ni contactos
     usuario = SimpleNamespace(nombre="Ana")
     texto, _ = entrenador.para_leer(usuario, e, 0)
-    assert texto == "Gracias. Escríbeme a si quieres."
+    assert texto == "Gracias, Ana. Escríbeme a si quieres."
+    e.turnos[0]["texto"] = "Gracias, Ana Ruiz Gil. Ruiz es tu apellido."
+    usuario = SimpleNamespace(nombre=" Ana  Ruiz Gil ")
+    texto, _ = entrenador.para_leer(usuario, e, 0)
+    assert texto == "Gracias, Ana. es tu apellido."
+
+
+def test_eco_del_entrenador():
+    dijo = "Hola, Laura. Cuéntame cómo coordinas equipos y qué enfoque utilizas."
+    assert vivo.es_eco("hola laura cuentame como coordinas equipos y que", dijo)
+    assert not vivo.es_eco("Coordiné un equipo de seis personas en planta", dijo)
+    assert not vivo.es_eco("Hola", dijo)
+
+
+def _conversacion_leyendo():
+    pregunta = "Hola, Ana. Cuéntame cómo coordinas equipos y qué enfoque utilizas."
+    e = SimpleNamespace(
+        estado="en_curso",
+        turnos=[{"rol": "entrenador", "texto": pregunta, "n": 0, "pregunta": pregunta}],
+        plan={"objetivo": {"contexto": "", "candidatas": []}, "preguntas": ["P1", "P2"]},
+        tipo="competencia",
+        referencia="x",
+        titulo="x",
+        oferta_id=None,
+    )
+    return vivo.Conversacion(SimpleNamespace(nombre="Ana Ruiz"), e, leer=True)
+
+
+def test_la_lectura_de_la_pregunta_no_se_guarda_y_su_eco_no_cuenta():
+    conv = _conversacion_leyendo()
+    # Leyendo la pregunta, el micrófono recoge su voz por el altavoz y se corta la lectura
+    conv.digo("Hola, Ana. Cuéntame cómo coordinas")
+    conv.oigo("Hola Ana, cuéntame cómo coordinas equipos")
+    assert conv.leyendo and conv.eco
+    assert conv.cerrar_turno() is False and len(conv.turnos) == 1
+    # Ni lo oído ni el resto de la lectura pasan a ser turnos
+    conv.digo("equipos y qué enfoque utilizas.")
+    assert conv.cerrar_turno() is False and len(conv.turnos) == 1
+    # La respuesta de verdad sí
+    conv.oigo("Coordiné un equipo de seis personas en planta.")
+    assert not conv.leyendo and not conv.eco
+    conv.digo("¿Y cómo repartías el trabajo?")
+    assert conv.cerrar_turno() is True
+    assert [t["texto"] for t in conv.turnos[1:]] == [
+        "Coordiné un equipo de seis personas en planta.",
+        "¿Y cómo repartías el trabajo?",
+    ]
+
+
+def test_un_sonido_suelto_no_es_una_respuesta():
+    assert all(vivo.es_sonido(x) for x in ("Mhm.", "Mmm. Eeeh.", "Ah, um…", "Ajá", "..."))
+    assert not any(vivo.es_sonido(x) for x in ("Sí.", "No", "Muchas veces.", "Eh, en 2019", "Ok"))
+    conv = _conversacion_leyendo()
+    conv.digo("Hola, Ana. Cuéntame")
+    conv.cerrar_turno()
+    conv.oigo("Mhm.")
+    conv.digo("¿Cómo coordinas a tu equipo?")
+    assert conv.cerrar_turno() is False and conv.ignorado and len(conv.turnos) == 1
+    assert "pregunta 1 de 5" in conv.nota
+    # Cortándole mientras hace la siguiente pregunta, ya se responde a esa
+    conv.oigo("Con una reunión diaria.")
+    conv.digo("¿Y qué")
+    assert "pregunta 2 de 5" in conv.nota
+
+
+def test_si_le_corta_tras_la_ultima_sigue_con_su_respuesta():
+    conv = _conversacion_leyendo()
+    conv._saltar, conv.n = False, 4
+    conv.oigo("Muchas veces.")
+    conv.digo("Cuéntame algún caso")
+    assert conv.cerrar_turno(cortado=True) is False and conv.despedida is None
+    conv.oigo("Por ejemplo, en marzo.")
+    conv.digo(DESPEDIDA)
+    assert conv.cerrar_turno() is True and conv.terminada
+    assert [t["texto"] for t in conv.turnos[1:]] == [
+        "Muchas veces. Por ejemplo, en marzo.",
+        DESPEDIDA,
+    ]
+
+
+def test_si_corta_la_lectura_hablando_su_respuesta_sigue_abierta():
+    conv = _conversacion_leyendo()
+    conv.digo("Hola, Ana. Cuéntame")
+    conv.oigo("Llevo cinco años dirigiendo turnos")
+    assert conv.cerrar_turno() is False
+    conv.oigo(" en una fábrica de piezas.")
+    conv.digo("¿Cuántas personas tenías a tu cargo?")
+    assert conv.cerrar_turno() is True
+    assert conv.turnos[1]["texto"] == "Llevo cinco años dirigiendo turnos en una fábrica de piezas."
+
+
+# ---------------------------------------------------------------------------
+# Documento adjunto
+# ---------------------------------------------------------------------------
+
+DOCUMENTO = (
+    "Certificado de prácticas. Ana ha analizado las ventas trimestrales con SPSS. "
+    "Contacto: rrhh@empresa.es, 600 123 456."
+).encode()
+
+
+def test_adjuntar_un_documento(ana, bd):
+    cliente, ia = ana
+    p = _practicar(cliente, "competencia", ESTADISTICA, respuestas=0)
+    url = f"/api/entrenador/practicas/{p['id']}/respuestas/adjunto"
+    r = cliente.post(
+        url,
+        data={"texto": "Te adjunto el certificado."},
+        files={"archivo": ("C:\\docs\\certificado.txt", DOCUMENTO, "text/plain")},
+    )
+    assert r.status_code == 200, r.text
+    tuyo = r.json()["turnos"][1]
+    assert tuyo["texto"] == "Te adjunto el certificado."
+    assert tuyo["adjunto"] == "certificado.txt"
+    with bd() as s:
+        guardado = s.get(Entrevista, p["id"]).turnos[1]["adjunto"]["texto"]
+    assert "SPSS" in guardado and "rrhh@" not in guardado and "600 123" not in guardado
+    # La siguiente pregunta tiene en cuenta el documento, sin el nombre
+    assert "ventas trimestrales" in ia.recibido[-1] and "Ana " not in ia.recibido[-1]
+    # El documento apoya la respuesta: solo con él no se responde ni se gasta la pregunta
+    r = cliente.post(url, files={"archivo": ("informe.txt", DOCUMENTO, "text/plain")})
+    assert r.status_code == 422 and r.json()["detail"] == "respuesta_vacia"
+    assert cliente.get(f"/api/entrenador/practicas/{p['id']}").json()["respondidas"] == 1
+    # Al editar el texto, el documento sigue con la respuesta
+    r = cliente.post(
+        f"/api/entrenador/practicas/{p['id']}/respuestas", json={"texto": "Otro texto", "desde": 1}
+    )
+    assert r.json()["turnos"][1]["adjunto"] == "certificado.txt"
+    # La valoración recibe el documento
+    cliente.post(f"/api/entrenador/practicas/{p['id']}/terminar")
+    assert "[Documento adjunto «certificado.txt»]" in ia.recibido[-1]
+
+
+def test_documentos_que_no_valen(ana):
+    cliente, _ = ana
+    p = _practicar(cliente, "competencia", ESTADISTICA, respuestas=0)
+    url = f"/api/entrenador/practicas/{p['id']}/respuestas/adjunto"
+
+    def subir(nombre, contenido):
+        return cliente.post(url, files={"archivo": (nombre, contenido, "application/x")})
+
+    assert subir("foto.png", b"\x89PNG....").status_code == 415
+    assert subir("corto.txt", b"Hola").status_code == 422
+    assert subir("roto.pdf", b"%PDF-1.4 roto").status_code == 422
+    grande = b"x" * (entrenador.MAX_ADJUNTO + 1)
+    assert subir("grande.txt", grande).status_code == 413
+    # Sin texto ni documento no hay respuesta
+    r = cliente.post(url, data={"texto": "  "}, files={})
+    assert r.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Conversación por voz
+# ---------------------------------------------------------------------------
+
+ORIGEN = {"origin": "http://localhost:4200"}
+
+
+def _vivo(cliente, p, leer=False):
+    url = f"/api/entrenador/practicas/{p['id']}/vivo" + ("?leer=true" if leer else "")
+    return cliente.websocket_connect(url, headers=ORIGEN)
+
+
+def _hablar(ws):
+    ws.send_text(json.dumps({"tipo": "habla"}))
+    ws.send_bytes(b"\x00\x01" * 800)
+    ws.send_text(json.dumps({"tipo": "calla"}))
+
+
+def test_conversar_por_voz(ana, bd):
+    cliente, ia = ana
+    api_entrenador.limite_vivo.reiniciar()
+    p = _practicar(cliente, "competencia", ESTADISTICA, respuestas=0)
+    with _vivo(cliente, p, leer=True) as ws:
+        assert ws.receive_json() == {"tipo": "listo"}
+        # Lee la primera pregunta (sin el nombre); eso ya estaba guardado
+        assert "«Hola, Ana. Pregunta prevista 1»" in ia.pedido
+        # Solo la voz: el texto ya está en pantalla y no se vuelve a escribir
+        assert ws.receive_bytes() == b"voz1"
+        assert ws.receive_bytes() == b"voz2"
+        _hablar(ws)
+        assert ws.receive_json() == {"tipo": "oigo", "texto": "Trabajé con datos,"}
+        assert ws.receive_json() == {"tipo": "oigo", "texto": "Trabajé con datos, me llamo Ana."}
+        assert ws.receive_bytes() == b"pcm"
+        assert ws.receive_json() == {"tipo": "digo", "texto": "¿Y qué herramientas usabas?"}
+        practica = ws.receive_json()
+    assert practica["tipo"] == "practica"
+    turnos = practica["practica"]["turnos"]
+    assert [t["rol"] for t in turnos] == ["entrenador", "usuario", "entrenador"]
+    assert turnos[1]["texto"] == "Trabajé con datos, me llamo Ana." and turnos[1]["voz"]
+    assert turnos[2]["texto"] == "¿Y qué herramientas usabas?" and turnos[2]["n"] == 1
+    assert ia.voz.audio_recibido == 1600
+    assert "pregunta 1 de 5" in ia.voz.notas[0] and "haz la pregunta 2" in ia.voz.notas[0]
+    # Las instrucciones van en el idioma de la práctica y solo con el nombre de pila
+    assert "Hola, Ana." in ia.sistema and "Pregunta prevista 3" in ia.sistema
+    assert ia.idioma_voz == "es"
+    with bd() as s:
+        assert len(s.get(Entrevista, p["id"]).turnos) == 3
+
+
+@pytest.mark.parametrize("dira", [DESPEDIDA, "¿Y qué harías ahora de otra forma?"])
+def test_por_voz_hasta_el_final(ana, dira):
+    """Tras la quinta respuesta se despide; si sigue preguntando, se le pide que lo haga."""
+    cliente, ia = ana
+    api_entrenador.limite_vivo.reiniciar()
+    ia.dira = dira
+    p = _practicar(cliente, "competencia", ESTADISTICA, respuestas=4)
+    with _vivo(cliente, p) as ws:
+        assert ws.receive_json() == {"tipo": "listo"}
+        _hablar(ws)
+        while (m := ws.receive())["type"] == "websocket.send" and "fin" not in (
+            m.get("text") or ""
+        ):
+            pass
+        assert json.loads(m["text"]) == {"tipo": "fin"}
+        with pytest.raises(WebSocketDisconnect) as cierre:
+            ws.receive_json()
+    assert cierre.value.code == 1000
+    # El modelo sabe que era la última
+    assert "pregunta 5 de 5" in ia.voz.notas[0] and DESPEDIDA in ia.voz.notas[0]
+    r = cliente.get(f"/api/entrenador/practicas/{p['id']}").json()
+    assert r["respondidas"] == 5 and r["turnos"][-1]["texto"] == DESPEDIDA
+    assert "¿Y qué harías" not in json.dumps(r["turnos"], ensure_ascii=False)
+    # Terminada la entrevista, ya no se conversa
+    with pytest.raises(WebSocketDisconnect) as cierre, _vivo(cliente, p) as ws:
+        ws.receive_json()
+    assert cierre.value.code == 4409
+
+
+def test_conversar_solo_desde_la_aplicacion(ana):
+    cliente, _ = ana
+    api_entrenador.limite_vivo.reiniciar()
+    p = _practicar(cliente, "competencia", ESTADISTICA, respuestas=0)
+    url = f"/api/entrenador/practicas/{p['id']}/vivo"
+    with (
+        pytest.raises(WebSocketDisconnect) as cierre,
+        cliente.websocket_connect(url, headers={"origin": "https://otra.web"}) as ws,
+    ):
+        ws.receive_json()
+    assert cierre.value.code == 4403
+    # Sin sesión
+    anonimo = TestClient(app)
+    with pytest.raises(WebSocketDisconnect) as cierre, _vivo(anonimo, p) as ws:
+        ws.receive_json()
+    assert cierre.value.code == 4401
+    # La práctica de otra persona
+    otra = _usuario("Eva", "eva@ejemplo.com")
+    with pytest.raises(WebSocketDisconnect) as cierre, _vivo(otra, p) as ws:
+        ws.receive_json()
+    assert cierre.value.code == 4404

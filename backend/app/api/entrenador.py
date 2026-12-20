@@ -2,18 +2,37 @@
 # SPDX-License-Identifier: Apache-2.0
 """Entrenador: qué practicar, la entrevista simulada y su valoración."""
 
+import asyncio
+import json
+import logging
 from datetime import datetime
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from fastapi import APIRouter, HTTPException, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Form,
+    HTTPException,
+    Response,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+    status,
+)
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from app.api.deps import IA, SesionDB, UsuarioActual
-from app.servicios import cv, entrenador, seguridad
+from app.api.deps import COOKIE_SESION, IA, Fabrica, SesionDB, UsuarioActual
+from app.servicios import cv, entrenador, seguridad, vivo
+from app.servicios.cuentas import usuario_de_sesion
 from app.servicios.entrenador import ErrorEntrenador, Opcion, Tipo
-from gemelo_core.ia import ClienteIA, ErrorIA
+from gemelo_core.config import ajustes
+from gemelo_core.ia import ClienteIA, ConversacionVoz, ErrorIA
 from gemelo_core.modelos import Entrevista, Gemelo
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -21,6 +40,10 @@ router = APIRouter()
 limite_llamadas = seguridad.Limitador(maximo=150, segundos=3600)
 # Escuchar al entrenador no gasta llamadas de la práctica
 limite_voz = seguridad.Limitador(maximo=300, segundos=3600)
+# Conversaciones por voz (cada conexión dura como mucho unos diez minutos)
+limite_vivo = seguridad.Limitador(maximo=30, segundos=3600)
+# Trozo de voz más grande que se acepta del navegador (unos 2 s de audio)
+MAX_TROZO = 64 * 1024
 
 ERRORES = {
     "no_encontrado": status.HTTP_404_NOT_FOUND,
@@ -30,6 +53,12 @@ ERRORES = {
     "formato_no_valido": status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
     "audio_grande": status.HTTP_413_CONTENT_TOO_LARGE,
     "sin_voz": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "respuesta_vacia": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    # Documento adjunto
+    "archivo_grande": status.HTTP_413_CONTENT_TOO_LARGE,
+    "formato_no_admitido": status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    "archivo_ilegible": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "sin_texto": status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 
@@ -79,6 +108,8 @@ class Turno(BaseModel):
     voto: Literal["si", "no"] | None = None
     # Respuesta dictada: «Transcrito de tu voz»
     voz: bool = False
+    # Nombre del documento que adjuntó a su respuesta (su texto no se devuelve)
+    adjunto: str | None = None
 
 
 class PreguntaValorada(BaseModel):
@@ -196,7 +227,10 @@ def _salida(e: Entrevista) -> PracticaSalida:
         estado=e.estado,  # type: ignore[arg-type]
         respondidas=entrenador.respondidas(e),
         total=entrenador.PREGUNTAS,
-        turnos=[Turno(**t) for t in e.turnos or []],
+        turnos=[
+            Turno(**{**t, "adjunto": t["adjunto"]["nombre"] if t.get("adjunto") else None})
+            for t in e.turnos or []
+        ],
         resultado=resultado,
     )
 
@@ -278,6 +312,33 @@ def responder(
     return _salida(e)
 
 
+@router.post("/practicas/{practica_id}/respuestas/adjunto")
+async def responder_con_adjunto(
+    practica_id: int,
+    archivo: UploadFile,
+    usuario: UsuarioActual,
+    s: SesionDB,
+    ia: IA,
+    texto: Annotated[str, Form(max_length=4000)] = "",
+    desde: Annotated[int | None, Form(ge=0)] = None,
+) -> PracticaSalida:
+    """Una respuesta con un documento que la respalda (un certificado, un informe…). Del
+    documento se guarda solo el texto, sin datos de contacto; el archivo se descarta."""
+    gemelo, e = _practica(s, usuario, practica_id)
+    cliente = _con_ia(ia, usuario)
+    contenido = await archivo.read(entrenador.MAX_ADJUNTO + 1)
+    try:
+        adjunto = entrenador.leer_adjunto(contenido, archivo.filename or "")
+        entrenador.responder(s, cliente, usuario, gemelo, e, texto.strip(), desde, adjunto=adjunto)
+    except (ErrorEntrenador, ErrorIA) as err:
+        s.rollback()
+        raise _error(err) from err
+    finally:
+        del contenido
+    s.commit()
+    return _salida(e)
+
+
 @router.post("/practicas/{practica_id}/transcribir")
 async def transcribir(
     practica_id: int, audio: UploadFile, usuario: UsuarioActual, s: SesionDB, ia: IA
@@ -296,22 +357,32 @@ async def transcribir(
 
 
 @router.get("/practicas/{practica_id}/turnos/{n}/voz")
-def voz(practica_id: int, n: int, usuario: UsuarioActual, s: SesionDB, ia: IA) -> Response:
-    """El mensaje número `n` del entrenador leído en voz alta (MP3). El navegador lo guarda
-    en su caché: escucharlo otra vez no vuelve a pedirlo."""
+async def voz(practica_id: int, n: int, usuario: UsuarioActual, s: SesionDB, ia: IA) -> Response:
+    """El mensaje número `n` del entrenador leído en voz alta, con la misma voz que la
+    conversación: llega en WAV a medida que se genera. Si ese modelo no responde, se lee con
+    el servicio de voz (MP3). El navegador lo guarda en su caché: escucharlo otra vez no
+    vuelve a pedirlo."""
     _, e = _practica(s, usuario, practica_id)
     if ia is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ia_no_disponible")
     if not limite_voz.permitir(str(usuario.id)):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "demasiadas_practicas")
+    cache = {"Cache-Control": "private, max-age=86400"}
     try:
         texto, idioma = entrenador.para_leer(usuario, e, n)
-        audio = ia.sintetizar(texto, idioma=idioma)
-    except (ErrorEntrenador, ErrorIA) as err:
+    except ErrorEntrenador as err:
         raise _error(err) from err
-    return Response(
-        audio, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"}
-    )
+    try:
+        return StreamingResponse(
+            await vivo.leer(ia, texto, idioma), media_type="audio/wav", headers=cache
+        )
+    except ErrorIA as err:
+        log.warning("Lectura con el modelo de voz no disponible: %s", err)
+    try:
+        audio = await run_in_threadpool(ia.sintetizar, texto, idioma=idioma)
+    except ErrorIA as err:
+        raise _error(err) from err
+    return Response(audio, media_type="audio/mpeg", headers=cache)
 
 
 @router.post("/practicas/{practica_id}/terminar")
@@ -339,3 +410,171 @@ def votar(practica_id: int, n: int, entrada: VotoEntrada, usuario: UsuarioActual
     turnos[n] = {**turnos[n], "voto": entrada.voto}
     e.turnos = turnos
     s.commit()
+
+
+# ---------------------------------------------------------------------------
+# Conversación por voz en tiempo real
+# ---------------------------------------------------------------------------
+
+# Códigos de cierre propios (4000-4999): el navegador sabe qué ha pasado
+CIERRE_RECONECTAR = 4000  # el proveedor corta (unos diez minutos): se abre otra conexión
+CIERRE = {
+    "sin_sesion": 4401,
+    "origen": 4403,
+    "practica_no_encontrada": 4404,
+    "no_es_tu_turno": 4409,
+    "demasiadas_practicas": 4429,
+    "ia_no_disponible": 4503,
+}
+
+
+def _origen_permitido(origen: str | None) -> bool:
+    """La sesión va en una cookie, que el navegador manda también a un WebSocket abierto
+    desde otra web: solo se aceptan conexiones desde la propia aplicación."""
+    if origen is None:  # no viene de un navegador
+        return True
+    cfg = ajustes()
+    publica = urlsplit(cfg.url_publica)
+    permitidos = {f"{publica.scheme}://{publica.netloc}", *cfg.lista_cors}
+    return origen.rstrip("/") in permitidos
+
+
+@router.websocket("/practicas/{practica_id}/vivo")
+async def conversar(
+    ws: WebSocket, practica_id: int, fabrica: Fabrica, ia: IA, leer: bool = False
+) -> None:
+    """La entrevista conversada. Del navegador llegan trozos de voz (PCM de 16 bits a 16 kHz)
+    y los avisos `{"tipo": "habla"}` y `{"tipo": "calla"}`; el backend devuelve la voz del
+    entrenador (PCM a 24 kHz) y mensajes JSON: lo que se va oyendo y diciendo (`oigo`,
+    `digo`), `cortado` si el usuario le interrumpe, la práctica actualizada al cerrarse cada
+    intercambio (`practica`) y `fin` tras el cierre. Con `leer`, el entrenador empieza
+    diciendo en voz alta la pregunta pendiente. La voz no se guarda ni se registra."""
+    if not _origen_permitido(ws.headers.get("origin")):
+        await ws.close(CIERRE["origen"])
+        return
+    with fabrica() as s:
+        token = ws.cookies.get(COOKIE_SESION)
+        usuario = usuario_de_sesion(s, token) if token else None
+        if usuario is None:
+            await ws.close(CIERRE["sin_sesion"])
+            return
+        gemelo = s.scalar(select(Gemelo).where(Gemelo.usuario_id == usuario.id))
+        e = s.get(Entrevista, practica_id)
+        if gemelo is None or e is None or e.gemelo_id != gemelo.id:
+            await ws.close(CIERRE["practica_no_encontrada"])
+            return
+        if ia is None:
+            await ws.close(CIERRE["ia_no_disponible"])
+            return
+        try:
+            conv = vivo.Conversacion(usuario, e, leer)
+        except ErrorEntrenador:
+            await ws.close(CIERRE["no_es_tu_turno"])
+            return
+        if not limite_vivo.permitir(str(usuario.id)):
+            await ws.close(CIERRE["demasiadas_practicas"])
+            return
+
+    await ws.accept()
+    try:
+        async with ia.conversar(conv.instrucciones, idioma=conv.idioma) as c:
+            await ws.send_json({"tipo": "listo"})
+            if conv.leer:
+                await c.decir(conv.leer)
+            # Las dos direcciones a la vez; cuando una acaba (o falla), se corta la otra
+            tareas = [
+                asyncio.create_task(_del_navegador(ws, c, conv)),
+                asyncio.create_task(_del_modelo(ws, c, conv, fabrica, practica_id)),
+            ]
+            try:
+                hechas, _ = await asyncio.wait(tareas, return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                for t in tareas:
+                    t.cancel()
+                await asyncio.gather(*tareas, return_exceptions=True)
+            for t in hechas:
+                if not t.cancelled() and (err := t.exception()):
+                    raise err
+    except WebSocketDisconnect:
+        pass  # el usuario ha cerrado la conversación
+    except _Fin as fin:
+        await _cerrar(ws, fin.args[0])
+    except ErrorIA as err:
+        log.warning("Conversación por voz interrumpida: %s", err)
+        await _cerrar(ws, CIERRE["ia_no_disponible"])
+
+
+class _Fin(Exception):
+    """Termina la conversación con un código de cierre."""
+
+
+async def _cerrar(ws: WebSocket, codigo: int) -> None:
+    try:
+        await ws.close(codigo)
+    except RuntimeError:
+        pass  # ya cerrado
+
+
+async def _del_navegador(ws: WebSocket, c: ConversacionVoz, conv: vivo.Conversacion) -> None:
+    hablando = False
+    while True:
+        m = await ws.receive()
+        if m["type"] == "websocket.disconnect":
+            raise WebSocketDisconnect(m.get("code", 1000))
+        if m.get("bytes") is not None:
+            if hablando and len(m["bytes"]) <= MAX_TROZO:
+                await c.audio(m["bytes"])
+            continue
+        try:
+            tipo = json.loads(m.get("text") or "{}").get("tipo")
+        except (ValueError, AttributeError):
+            continue
+        if tipo == "habla" and not hablando:
+            hablando = True
+            await c.anotar(conv.nota)
+            await c.empieza()
+        elif tipo == "calla" and hablando:
+            hablando = False
+            await c.termina()
+
+
+async def _del_modelo(
+    ws: WebSocket, c: ConversacionVoz, conv: vivo.Conversacion, fabrica: Fabrica, practica_id: int
+) -> None:
+    async for ev in c.eventos():
+        if ev.tipo == "audio":
+            await ws.send_bytes(ev.audio)
+        elif ev.tipo == "oigo":
+            oido = conv.oigo(ev.texto)
+            if not conv.eco:  # su propia voz colándose por el micrófono no se enseña
+                await ws.send_json({"tipo": "oigo", "texto": oido})
+        elif ev.tipo == "digo":
+            dicho = conv.digo(ev.texto)
+            if not conv.leyendo:
+                await ws.send_json({"tipo": "digo", "texto": dicho})
+        elif ev.tipo == "fin":
+            raise _Fin(CIERRE_RECONECTAR)
+        else:  # el entrenador ha terminado de hablar o le han cortado
+            if ev.tipo == "cortado":
+                await ws.send_json({"tipo": "cortado"})
+            nuevos = conv.cerrar_turno(cortado=ev.tipo == "cortado")
+            if conv.despedida:
+                await c.decir(conv.despedida)
+                conv.despedida = None
+            # Si no había respuesta, se manda la práctica como estaba: lo oído y lo dicho en
+            # ese turno desaparecen de la pantalla
+            if nuevos or conv.ignorado:
+                with fabrica() as s:
+                    e = s.get(Entrevista, practica_id)
+                    if e is None:
+                        raise _Fin(CIERRE["practica_no_encontrada"])
+                    if nuevos:
+                        entrenador._guardar(e, list(conv.turnos), en_curso=True)
+                        s.commit()
+                    salida = _salida(e)
+                await ws.send_json({"tipo": "practica", "practica": salida.model_dump(mode="json")})
+            if conv.terminada and ev.tipo == "turno":
+                await ws.send_json({"tipo": "fin"})
+                raise _Fin(1000)
+    # El proveedor ha cerrado sin avisar: el navegador abre otra conexión
+    raise _Fin(CIERRE_RECONECTAR)

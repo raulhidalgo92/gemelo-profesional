@@ -54,8 +54,10 @@ export interface Turno {
   /** «¿Qué me vas a preguntar?», antes de empezar */
   previo: boolean;
   voto: 'si' | 'no' | null;
-  /** Respuesta dictada: «Transcrito de tu voz» */
+  /** Respuesta dictada o hablada: «Transcrito de tu voz» */
   voz?: boolean;
+  /** Nombre del documento que adjuntó a su respuesta */
+  adjunto?: string | null;
 }
 
 export interface PreguntaValorada {
@@ -130,6 +132,26 @@ export class EntrenadorService {
       desde: desde ?? null,
       voz,
     });
+  }
+
+  /** Una respuesta con un documento que la respalda (PDF, Word o texto). Del documento se
+   *  guarda solo el texto, sin datos de contacto. */
+  responderConAdjunto(
+    id: number,
+    texto: string,
+    archivo: File,
+    desde?: number,
+  ): Observable<Practica> {
+    const datos = new FormData();
+    datos.append('archivo', archivo, archivo.name);
+    datos.append('texto', texto);
+    if (desde !== undefined) datos.append('desde', String(desde));
+    return this.http.post<Practica>(`${this.base}/practicas/${id}/respuestas/adjunto`, datos);
+  }
+
+  /** Dirección de la conversación por voz de una práctica (WebSocket) */
+  urlVivo(id: number): string {
+    return `${this.base}/practicas/${id}/vivo`;
   }
 
   /** Lo dictado, en texto. El audio se procesa en el servidor y se descarta. */

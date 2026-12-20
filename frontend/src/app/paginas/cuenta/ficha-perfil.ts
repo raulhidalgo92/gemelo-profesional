@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { BadgeCheck, Check, LucideAngularModule, Pencil, X } from 'lucide-angular';
 
-import { esMovil } from '../../nucleo/pantalla';
+import { abrirModal, esMovil } from '../../nucleo/pantalla';
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
 import { Avatar } from '../../nucleo/ui/avatar';
 import { PaletaAvatar } from './paleta-avatar';
@@ -81,7 +81,7 @@ export class FichaPerfil {
   protected tocarAvatar(): void {
     if (esMovil()) {
       this.hoja.set('avatar');
-      this.hojaAvatar()?.nativeElement.showModal();
+      abrirModal(this.hojaAvatar()!.nativeElement);
     } else this.eligiendo.set(!this.eligiendo());
   }
 
@@ -91,7 +91,7 @@ export class FichaPerfil {
     this.nombreNuevo.set(this.nombre());
     this.errorNombre.set('');
     this.hoja.set('nombre');
-    this.hojaNombre()?.nativeElement.showModal();
+    abrirModal(this.hojaNombre()!.nativeElement);
   }
 
   /** La paleta se cierra al pulsar fuera de la ficha */

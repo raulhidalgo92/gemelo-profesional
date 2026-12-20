@@ -67,16 +67,16 @@ El usuario puede responder hablando. El navegador graba el micrófono (Opus en W
 
 ### 9. Escuchar al entrenador
 
-Cada mensaje del entrenador se puede escuchar. Las voces del navegador suenan artificiales, así que el audio se genera en el servidor con Cloud Text-to-Speech (voces Chirp 3 HD) desde su punto de acceso en la UE, en alrededor de un segundo. La voz se elige en la configuración (`voz_entrenador`) y el idioma sigue al de la práctica.
+Cada mensaje del entrenador se puede escuchar. Las voces del navegador suenan artificiales, así que el audio se genera en el servidor. La voz se elige en la configuración (`voz_entrenador`) y el idioma sigue al de la práctica. Primero se usó Cloud Text-to-Speech (voces Chirp 3 HD, en la UE); desde la [decisión 0010](0010-entrenador-voz-y-documentos.md) se lee con el mismo modelo que la conversación por voz y Cloud Text-to-Speech queda como respaldo.
 
-- Antes de enviarlo se quitan del texto los datos de contacto y el nombre del usuario («Hola, Laura.» → «Hola.»).
+- Antes de enviarlo se quitan del texto los datos de contacto y los apellidos del usuario; queda solo el nombre de pila («Hola, Laura Gómez.» → «Hola, Laura.», ver decisión 0010).
 - Solo se leen mensajes del entrenador de una práctica del propio usuario, con un límite por hora aparte del de la práctica.
 - El navegador guarda el audio en su caché un día; la dirección incluye una huella del texto, así que un mensaje que cambia (al editar una respuesta) se vuelve a pedir.
 - Si el servicio falla, lee la síntesis de voz del navegador.
 
-### 10. Conversación por voz, más adelante
+### 10. Conversación por voz
 
-La conversación en tiempo real (hablar y que el entrenador responda con voz) es viable con un modelo de audio de Gemini en la región europea. Queda para una iteración posterior, con el tratamiento del audio cerrado antes con el director.
+La conversación en tiempo real (hablar y que el entrenador responda con voz) y los documentos adjuntos a una respuesta se deciden en la [decisión 0010](0010-entrenador-voz-y-documentos.md).
 
 ## Consecuencias
 

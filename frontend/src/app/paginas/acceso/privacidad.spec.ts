@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { PrivacidadPagina } from './privacidad';
 
 describe('Política de privacidad', () => {
-  it('muestra los cuatro apartados en una sola hoja', () => {
+  it('muestra los cinco apartados en una sola hoja', () => {
     const pagina = TestBed.createComponent(PrivacidadPagina);
     pagina.detectChanges();
     const html: HTMLElement = pagina.nativeElement;
@@ -15,6 +15,7 @@ describe('Política de privacidad', () => {
       'Quién trata tus datos y para qué',
       'Qué datos guardamos',
       'Inteligencia artificial',
+      'Entrenador: tu voz y tus documentos',
       'Tus derechos',
     ]);
   });

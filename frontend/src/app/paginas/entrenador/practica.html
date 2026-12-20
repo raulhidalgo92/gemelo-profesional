@@ -99,8 +99,8 @@
               </p>
               <div class="ideas">
                 <button type="button" (click)="empezar(false)">Empecemos</button>
-                @if (puedeDictar) {
-                  <button type="button" (click)="dictar()">Prefiero hablar</button>
+                @if (puedeConversar || puedeDictar) {
+                  <button type="button" (click)="conversar()">Prefiero hablar</button>
                 }
                 <button type="button" (click)="empezar(true)">¿Qué me vas a preguntar?</button>
               </div>
@@ -108,7 +108,7 @@
           }
         }
       }
-      @for (t of turnos(); track $index; let i = $index) {
+      @for (t of turnosVisibles(); track $index; let i = $index) {
         @if (t.rol === 'entrenador') {
           <app-mensaje-entrenador
             [texto]="t.texto"
@@ -147,7 +147,15 @@
                 </div>
               </div>
             } @else {
-              <p>{{ t.texto }}</p>
+              @if (t.adjunto) {
+                <span class="pieza">
+                  <lucide-icon [img]="iconos.FileText" [size]="16" />
+                  <b>{{ t.adjunto }}</b>
+                </span>
+              }
+              @if (t.texto) {
+                <p>{{ t.texto }}</p>
+              }
               <div class="acciones-msg">
                 @if (t.voz) {
                   <span class="de-voz">
@@ -155,21 +163,23 @@
                     Transcrito de tu voz
                   </span>
                 }
-                <button
-                  type="button"
-                  [class.hecho]="copiado() === i"
-                  [attr.aria-label]="copiado() === i ? 'Copiado' : 'Copiar'"
-                  [title]="copiado() === i ? 'Copiado' : 'Copiar'"
-                  (click)="copiar(i)"
-                >
-                  <lucide-icon [img]="copiado() === i ? iconos.Check : iconos.Copy" [size]="16" />
-                </button>
+                @if (t.texto) {
+                  <button
+                    type="button"
+                    [class.hecho]="copiado() === i"
+                    [attr.aria-label]="copiado() === i ? 'Copiado' : 'Copiar'"
+                    [title]="copiado() === i ? 'Copiado' : 'Copiar'"
+                    (click)="copiar(i)"
+                  >
+                    <lucide-icon [img]="copiado() === i ? iconos.Check : iconos.Copy" [size]="16" />
+                  </button>
+                }
                 @if (puedeEditar(i)) {
                   <button
                     type="button"
                     aria-label="Editar"
                     title="Editar"
-                    [disabled]="pensando()"
+                    [disabled]="pensando() || modo() === 'vivo'"
                     (click)="editar(i)"
                   >
                     <lucide-icon [img]="iconos.Pencil" [size]="16" />
@@ -182,14 +192,34 @@
       }
       @if (enviado() !== null) {
         <div class="msg yo">
+          @if (enviadoAdjunto()) {
+            <span class="pieza">
+              <lucide-icon [img]="iconos.FileText" [size]="16" />
+              <b>{{ enviadoAdjunto() }}</b>
+            </span>
+          }
           @if (transcribiendo()) {
             <p class="transcribiendo" aria-label="Pasando tu voz a texto"><i></i><i></i><i></i></p>
-          } @else {
+          } @else if (enviado()) {
             <p>{{ enviado() }}</p>
           }
         </div>
       }
-      @if (pensando()) {
+      <!-- Conversando: tu respuesta y la del entrenador se van escribiendo mientras habláis -->
+      @if (modo() === 'vivo' && oido()) {
+        <div class="msg yo">
+          <p class="en-curso">{{ oido() }}</p>
+        </div>
+      }
+      @if (modo() === 'vivo' && dicho()) {
+        <div class="msg diciendo">
+          <app-marca-entrenador class="av" />
+          <div>
+            <p>{{ dicho() }}</p>
+          </div>
+        </div>
+      }
+      @if (pensando() || esperandoVoz()) {
         <div class="msg pensando">
           <app-marca-entrenador class="av" [piensa]="true" />
           <div><p aria-label="El entrenador está pensando">&nbsp;</p></div>
@@ -247,9 +277,62 @@
     @if (practica() !== undefined && !acabada()) {
       <!-- La caja de respuesta: una píldora fija abajo -->
       <div class="respuesta">
-        @if (modo() === 'voz') {
+        @if (modo() === 'vivo') {
+          <!-- Conversando: la gota sigue tu voz; mientras habla el entrenador, se aparta -->
+          <div class="caja vivo-v">
+            <button
+              type="button"
+              class="ctrl"
+              disabled
+              title="Para adjuntar, vuelve a escribir"
+              aria-label="Adjuntar un documento"
+            >
+              <lucide-icon [img]="iconos.Plus" [size]="20" />
+            </button>
+            <button
+              type="button"
+              class="hablando"
+              [class]="estadoVivo()"
+              [style.--v]="volumen()"
+              [attr.aria-label]="estadoVivo() === 'habla' ? 'Interrumpir' : textoEstado()"
+              [title]="estadoVivo() === 'habla' ? 'Interrumpir' : ''"
+              (click)="interrumpir()"
+            >
+              <span class="gota" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="oculto" role="status">{{ textoEstado() }}</span>
+            </button>
+            <button
+              type="button"
+              class="ctrl"
+              [attr.aria-pressed]="mudo()"
+              [title]="mudo() ? 'Activar micrófono' : 'Silenciar micrófono'"
+              [attr.aria-label]="mudo() ? 'Activar micrófono' : 'Silenciar micrófono'"
+              (click)="alternarMudo()"
+            >
+              <lucide-icon [img]="mudo() ? iconos.MicOff : iconos.Mic" [size]="18" />
+            </button>
+            <button
+              type="button"
+              class="ctrl cerrar"
+              title="Volver a escribir"
+              aria-label="Terminar la conversación por voz"
+              (click)="dejarDeConversar()"
+            >
+              <lucide-icon [img]="iconos.X" [size]="18" />
+            </button>
+          </div>
+        } @else if (modo() === 'voz') {
           <!-- Dictando: las barras siguen tu voz; al enviar se transcribe -->
           <div class="caja voz-v">
+            <button
+              type="button"
+              class="ctrl"
+              disabled
+              title="Para adjuntar, vuelve a escribir"
+              aria-label="Adjuntar un documento"
+            >
+              <lucide-icon [img]="iconos.Plus" [size]="20" />
+            </button>
             <span class="barras" [class.quieta]="!grabando()" aria-hidden="true">
               @for (h of barras(); track $index) {
                 <i [style.transform]="'scaleY(' + (h > 0.12 ? h : 0.12) + ')'"></i>
@@ -279,15 +362,52 @@
           </div>
         } @else {
           <div class="caja">
+            @if (adjunto(); as a) {
+              <div class="adjunto">
+                <span class="pieza">
+                  <lucide-icon [img]="iconos.FileText" [size]="16" />
+                  <b>{{ a.name }}</b>
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Quitar ' + a.name"
+                    title="Quitar"
+                    (click)="quitarAdjunto()"
+                  >
+                    <lucide-icon [img]="iconos.X" [size]="13" />
+                  </button>
+                </span>
+              </div>
+            }
+            <input
+              #archivo
+              type="file"
+              accept=".pdf,.docx,.txt"
+              hidden
+              (change)="alElegirArchivo($event)"
+            />
+            <button
+              type="button"
+              class="ctrl"
+              [title]="practica() ? 'Adjuntar un documento' : 'Podrás adjuntar cuando empiece'"
+              aria-label="Adjuntar un documento"
+              [disabled]="!practica() || transcribiendo()"
+              (click)="archivo.click()"
+            >
+              <lucide-icon [img]="iconos.Plus" [size]="20" />
+            </button>
             <textarea
               #caja
               rows="1"
               [placeholder]="
                 transcribiendo()
                   ? 'Pasando tu voz a texto…'
-                  : ingles()
-                    ? 'Write your answer'
-                    : 'Escribe tu respuesta'
+                  : adjunto()
+                    ? ingles()
+                      ? 'Say what it shows'
+                      : 'Cuenta qué demuestra'
+                    : ingles()
+                      ? 'Write your answer'
+                      : 'Escribe tu respuesta'
               "
               aria-label="Tu respuesta"
               [value]="texto()"
@@ -306,21 +426,38 @@
                 <lucide-icon [img]="iconos.Mic" [size]="18" />
               </button>
             }
-            @if (texto().trim()) {
+            @if (texto().trim() || adjunto()) {
               <button
                 type="button"
                 class="ctrl enviar"
-                title="Enviar"
+                [title]="
+                  texto().trim() ? 'Enviar' : 'Escribe algo sobre el documento para enviarlo'
+                "
                 aria-label="Enviar"
+                [disabled]="!texto().trim()"
                 (click)="enviar()"
               >
                 <lucide-icon [img]="iconos.ArrowUp" [size]="18" />
+              </button>
+            } @else if (puedeConversar) {
+              <button
+                type="button"
+                class="ctrl conversar"
+                title="Conversar por voz"
+                aria-label="Conversar por voz"
+                [disabled]="transcribiendo() || (practica() !== null && !tuTurno())"
+                (click)="conversar()"
+              >
+                <lucide-icon [img]="iconos.AudioLines" [size]="18" />
               </button>
             }
           </div>
         }
         <p class="aviso-ia">
-          El entrenador puede equivocarse. Tu voz no se guarda: solo el texto de tus respuestas.
+          <span class="largo">
+            El entrenador puede equivocarse. Tu voz no se guarda: solo el texto de tus respuestas.
+          </span>
+          <span class="corto">Puede equivocarse. Tu voz no se guarda, solo el texto.</span>
         </p>
       </div>
     }
