@@ -3,7 +3,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Check, Eye, EyeOff, LoaderCircle, LucideAngularModule } from 'lucide-angular';
+import { ArrowRight, Check, Eye, EyeOff, LoaderCircle, LucideAngularModule } from 'lucide-angular';
 
 import { SesionService, codigoDeError, mensajeDeError } from '../../nucleo/sesion.service';
 
@@ -13,7 +13,7 @@ import { SesionService, codigoDeError, mensajeDeError } from '../../nucleo/sesio
   template: `
     <div class="mb-8">
       <h1 class="titulo-acceso">¿Tu siguiente paso?</h1>
-      <p class="mt-2 text-tinta-suave">Entra y deja que tu gemelo te ayude a descubrirlo.</p>
+      <p class="mt-2 text-tinta-suave">Tu gemelo te está esperando.</p>
     </div>
 
     @if (despedida) {
@@ -70,6 +70,9 @@ import { SesionService, codigoDeError, mensajeDeError } from '../../nucleo/sesio
           <lucide-icon [img]="iconos.LoaderCircle" [size]="18" class="animate-spin" />
         }
         Entrar
+        @if (!enviando()) {
+          <lucide-icon class="flecha-ancha max-sm:hidden" [img]="iconos.ArrowRight" [size]="18" />
+        }
       </button>
     </form>
 
@@ -84,7 +87,7 @@ export class EntrarPagina {
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
 
-  protected readonly iconos = { Check, Eye, EyeOff, LoaderCircle };
+  protected readonly iconos = { ArrowRight, Check, Eye, EyeOff, LoaderCircle };
   /** Mensaje que deja otra pantalla al traer aquí (por ejemplo, tras eliminar la cuenta) */
   protected readonly despedida: string = history.state?.aviso ?? '';
   protected readonly enviando = signal(false);

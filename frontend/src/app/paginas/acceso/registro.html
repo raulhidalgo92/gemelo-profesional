@@ -1,9 +1,6 @@
 <div class="mb-8">
-  <p class="paso-acceso mb-3 text-[13px] font-medium tracking-wide text-acento uppercase">
-    Paso 1 de 2
-  </p>
   <h1 class="titulo-acceso">Crea tu cuenta</h1>
-  <p class="mt-2 text-tinta-suave">Regístrate y crea tu gemelo a partir de tu CV.</p>
+  <p class="mt-2 text-tinta-suave">Solo necesitas tu currículum.</p>
 </div>
 
 <form [formGroup]="form" (ngSubmit)="enviar()" novalidate class="space-y-5">
@@ -93,7 +90,7 @@
       Creando tu cuenta…
     } @else {
       Continuar
-      <lucide-icon [img]="iconos.ArrowRight" [size]="18" />
+      <lucide-icon class="flecha-ancha" [img]="iconos.ArrowRight" [size]="18" />
     }
   </button>
 </form>
