@@ -43,11 +43,18 @@ Fabrica = Annotated[Callable[[], Session], Depends(fabrica_sesiones)]
 IA = Annotated[ClienteIA | None, Depends(obtener_cliente_ia)]
 
 
-def usuario_actual(
+def usuario_si_hay(
     s: SesionDB, token: Annotated[str | None, Cookie(alias=COOKIE_SESION)] = None
-) -> Usuario:
+) -> Usuario | None:
+    """Usuario de la sesión, o None si no hay sesión válida."""
+    return usuario_de_sesion(s, token) if token else None
+
+
+UsuarioSiHay = Annotated[Usuario | None, Depends(usuario_si_hay)]
+
+
+def usuario_actual(usuario: UsuarioSiHay) -> Usuario:
     """Usuario de la sesión, o 401 si no hay sesión válida."""
-    usuario = usuario_de_sesion(s, token) if token else None
     if usuario is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sin_sesion")
     return usuario

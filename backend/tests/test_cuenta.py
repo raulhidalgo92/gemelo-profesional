@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import cuenta
+from app.api.deps import COOKIE_SESION
 from app.main import app
 from app.servicios import correo
 from app.servicios.cuentas import ahora
@@ -141,7 +142,7 @@ def test_entrar(cliente, correos):
     malo = {**entrar, "contrasena": "no-es-la-clave"}
     assert cliente.post("/api/cuenta/entrar", json=malo).status_code == 401
     assert cliente.post("/api/cuenta/entrar", json=entrar).status_code == 200
-    assert cliente.get("/api/cuenta/yo").status_code == 200
+    assert cliente.get("/api/cuenta/yo").json() is not None
 
 
 def test_salir_cierra_la_sesion(cliente, correos):
@@ -150,7 +151,7 @@ def test_salir_cierra_la_sesion(cliente, correos):
     token = cliente.cookies.get("gemelo_sesion")
     assert cliente.post("/api/cuenta/salir").status_code == 204
     cliente.cookies.set("gemelo_sesion", token, path="/api")
-    assert cliente.get("/api/cuenta/yo").status_code == 401
+    assert cliente.get("/api/cuenta/yo").json() is None
 
 
 def test_bienvenida_y_baja_de_la_cuenta(cliente, correos, bd):
@@ -226,8 +227,8 @@ def test_cambiar_contrasena_cierra_las_demas_sesiones(cliente, correos):
 
     nueva["actual"] = DATOS["contrasena"]
     assert cliente.post("/api/cuenta/contrasena", json=nueva).status_code == 204
-    assert cliente.get("/api/cuenta/yo").status_code == 200
-    assert otro.get("/api/cuenta/yo").status_code == 401
+    assert cliente.get("/api/cuenta/yo").json() is not None
+    assert otro.get("/api/cuenta/yo").json() is None
     entrar = {"email": DATOS["email"], "contrasena": "otra-clave-larga"}
     assert otro.post("/api/cuenta/entrar", json=entrar).status_code == 200
 
@@ -236,8 +237,8 @@ def test_cerrar_las_demas_sesiones(cliente, correos):
     otro = activa(cliente, correos)
     assert cliente.post("/api/cuenta/cerrar-sesiones").status_code == 204
     assert cliente.get("/api/cuenta").json()["otras_sesiones"] == 0
-    assert cliente.get("/api/cuenta/yo").status_code == 200
-    assert otro.get("/api/cuenta/yo").status_code == 401
+    assert cliente.get("/api/cuenta/yo").json() is not None
+    assert otro.get("/api/cuenta/yo").json() is None
 
 
 def test_descargar_mis_datos(cliente, correos, bd):
@@ -281,9 +282,9 @@ def test_recuperar_con_codigo_cambia_la_contrasena_y_entra(cliente, correos):
     r = anonimo.post("/api/cuenta/restablecer", json={**nueva, "codigo": codigo_de(msg)})
     assert r.status_code == 200 and r.json()["email"] == "ana@ejemplo.com"
     # Entra directamente; las demás sesiones se cierran
-    assert anonimo.get("/api/cuenta/yo").status_code == 200
-    assert otro.get("/api/cuenta/yo").status_code == 401
-    assert cliente.get("/api/cuenta/yo").status_code == 401
+    assert anonimo.get("/api/cuenta/yo").json() is not None
+    assert otro.get("/api/cuenta/yo").json() is None
+    assert cliente.get("/api/cuenta/yo").json() is None
     entrar = {"email": DATOS["email"], "contrasena": "otra-clave-larga"}
     assert TestClient(app, headers=CSRF).post("/api/cuenta/entrar", json=entrar).status_code == 200
     # El código ya no sirve una segunda vez
@@ -321,3 +322,15 @@ def test_recuperar_con_enlace_y_sin_mezclar_enlaces(cliente, correos):
 )
 def test_restablecer_datos_no_validos(cliente, datos):
     assert cliente.post("/api/cuenta/restablecer", json=datos).status_code == 422
+
+
+def test_sin_sesion_yo_responde_null_y_lo_demas_sigue_cerrado(cliente):
+    respuesta = cliente.get("/api/cuenta/yo")
+    assert respuesta.status_code == 200
+    assert respuesta.json() is None
+    assert cliente.get("/api/cuenta").status_code == 401
+    assert cliente.get("/api/gemelo").status_code == 401
+    # Una cookie que no corresponde a ninguna sesión es como no tenerla
+    cliente.cookies.set(COOKIE_SESION, "no-existe")
+    assert cliente.get("/api/cuenta/yo").json() is None
+    assert cliente.get("/api/cuenta").status_code == 401
