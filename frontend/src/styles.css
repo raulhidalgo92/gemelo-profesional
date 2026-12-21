@@ -5,6 +5,15 @@
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
+/* Inter con tamaño óptico: la portada la usa en sus titulares grandes. Solo se descarga allí */
+@font-face {
+  font-family: 'Inter Portada';
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
@@ -84,6 +93,10 @@
   /* Con un panel modal abierto, la página de detrás no se desplaza */
   /* Práctica del Entrenador: todo en blanco, también el hueco de la barra de desplazamiento */
   body:has(main.en-practica) {
+    @apply bg-white;
+  }
+  /* Portada y privacidad pública: blancas hasta los bordes */
+  body:has(app-portada, app-privacidad-publica) {
     @apply bg-white;
   }
   html:has(dialog[open]) {

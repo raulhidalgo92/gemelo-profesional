@@ -1,0 +1,65 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.pinta {
+  height: 250vh;
+}
+.quieto {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  align-items: center;
+  padding-top: 40px;
+}
+.cont {
+  width: 100%;
+}
+h2 {
+  font-size: clamp(26px, min(7.4vw, 3.2vw + 38px), 92px);
+  white-space: nowrap;
+}
+.sub {
+  margin-top: clamp(16px, 2.6vh, 28px);
+  max-width: none;
+  font-size: clamp(17px, 1.9vw, 25px);
+}
+/* --v: cuánto se ha pintado cada palabra, de 0 (gris) a 1 */
+span {
+  color: color-mix(in srgb, var(--c, var(--color-tinta)) calc(var(--v, 0) * 100%), #dcdce4);
+  transition: color 0.3s linear;
+}
+.acento {
+  --c: var(--color-acento);
+}
+.sub span {
+  --c: var(--color-tinta-suave);
+}
+
+/* Móvil y tableta: no se queda fija; ocupa lo que ocupa el texto y se pinta al pasar */
+@media (width <= 900px) {
+  .pinta {
+    position: relative;
+    height: auto;
+  }
+  .quieto {
+    position: static;
+    height: auto;
+    padding: 28px 0 36px;
+  }
+}
+@media (width <= 350px) {
+  h2 {
+    font-size: 7.1vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinta {
+    height: auto;
+  }
+  .quieto {
+    position: static;
+    height: auto;
+    padding: 14vh 0 8vh;
+  }
+}

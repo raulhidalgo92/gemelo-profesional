@@ -1,0 +1,205 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.pri {
+  padding: clamp(100px, 16vh, 180px) 0;
+}
+.re {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+.sub {
+  margin-top: 20px;
+}
+ul {
+  margin-top: 32px;
+  display: grid;
+  gap: 16px;
+}
+li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 540;
+}
+.i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+}
+
+/* Dos hojas iguales, una encima de otra; --x es dónde empieza la segunda */
+.comp {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow:
+    0 40px 80px -44px rgb(44 33 153 / 55%),
+    0 0 0 1px var(--color-borde);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.cv {
+  padding: 74px clamp(22px, 3vw, 42px) 34px;
+  background: #fff;
+}
+.cv.ia {
+  position: absolute;
+  inset: 0;
+  background: var(--hondo);
+  color: #fff;
+  clip-path: inset(0 0 0 calc(var(--x) * 1%));
+}
+.qn {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+.ft {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 660;
+}
+.qn b {
+  font-size: 20px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+.qn small {
+  display: block;
+  font-size: 14px;
+  color: var(--color-tinta-suave);
+}
+h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--color-acento);
+}
+.cv p {
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.cv p + h4 {
+  margin-top: 18px;
+}
+.ia h4 {
+  color: #b9b3ff;
+}
+.ia .ft {
+  background: #1d1570;
+  color: transparent;
+}
+/* Los datos personales, tachados */
+.ia .dato {
+  color: transparent;
+  background: #120c4e;
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.et {
+  position: absolute;
+  top: 22px;
+  font-size: 14px;
+  font-weight: 620;
+  padding: 5px 13px;
+  border-radius: 99px;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.e1 {
+  left: 20px;
+  background: var(--color-fondo);
+  opacity: calc((var(--x) - var(--u, 27)) / 6);
+}
+.e2 {
+  right: 20px;
+  background: #4a3fc9;
+  color: #fff;
+  opacity: calc((66 - var(--x)) / 8);
+}
+.raya {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--x) * 1%);
+  width: 4px;
+  margin-left: -2px;
+  background: var(--claro);
+  pointer-events: none;
+}
+.raya::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px;
+  border-radius: 50%;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4ff5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+    center/22px no-repeat;
+  box-shadow: 0 6px 20px -4px rgb(23 23 28 / 45%);
+}
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.comp:has(:focus-visible) {
+  outline: 3px solid rgb(91 79 245 / 45%);
+  outline-offset: 3px;
+}
+
+@media (width > 900px) {
+  .pri {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding: 96px 0 40px;
+  }
+}
+@media (width <= 900px) {
+  .pri {
+    padding: 64px 0;
+  }
+  .re {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  li {
+    text-wrap: balance;
+  }
+  .comp {
+    --u: 34;
+  }
+}
+/* Móvil en horizontal */
+@media (700px <= width <= 900px) and (height < 560px) and (orientation: landscape) {
+  .re {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}

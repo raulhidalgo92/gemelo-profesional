@@ -1,0 +1,77 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dice {
+  position: absolute;
+  left: 71%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 670;
+  letter-spacing: -0.035em;
+}
+span {
+  grid-area: 1/1;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.92;
+  transition:
+    opacity 0.4s,
+    scale 0.6s var(--sal);
+}
+.on {
+  opacity: 1;
+  scale: 1;
+}
+.tu {
+  color: var(--hondo);
+}
+svg {
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 8px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.on path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.6s 0.25s var(--sal);
+}
+
+@media (width <= 600px) {
+  .dice {
+    left: 50%;
+    top: 71%;
+    font-size: 14.5px;
+  }
+  svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  span,
+  .on path {
+    transition: none;
+  }
+}
