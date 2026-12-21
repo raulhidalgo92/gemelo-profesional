@@ -1,0 +1,22 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Tapa la página un instante en los saltos largos */
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+.velo.puesto {
+  opacity: 1;
+}
+
+@media (width <= 900px) {
+  main > [id] {
+    scroll-margin-top: 61px;
+  }
+}

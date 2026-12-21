@@ -1,0 +1,94 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Con el pie, una pantalla menos la cabecera */
+.cierre {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 72px);
+  background: #f8f7ff;
+}
+.fin {
+  --lado-circulo: min(64vh, 62vw);
+  position: relative;
+  flex: 1;
+  min-height: 400px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+/* --j: cuánto se han juntado los círculos, de 0 a 1 */
+.cir {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--lado-circulo);
+  aspect-ratio: 1;
+  margin: calc(var(--lado-circulo) / -2) 0 0 calc(var(--lado-circulo) / -2);
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+.c1 {
+  background: #cdc8ff;
+  transform: translateX(calc(-27% - (1 - var(--j, 0)) * 90%));
+}
+.c2 {
+  background: #e3e0ff;
+  transform: translateX(calc(27% + (1 - var(--j, 0)) * 90%));
+}
+.tx {
+  position: relative;
+  padding: 0 24px;
+}
+h2 {
+  font-size: clamp(28px, min(8.8vw, 3vw + 46px), 96px);
+  white-space: nowrap;
+}
+.tx p {
+  margin: 22px auto 36px;
+  font-size: 19px;
+  color: #3d3a5c;
+}
+.bts {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.bt.v {
+  background: rgb(255 255 255 / 80%);
+}
+.bt.v:hover {
+  background: #fff;
+}
+
+/* Móvil y tableta: sin ocupar la pantalla entera */
+@media (width <= 900px) {
+  .cierre {
+    min-height: 0;
+  }
+  .fin {
+    --lado-circulo: min(80vw, 400px);
+    min-height: calc(var(--lado-circulo) + 56px);
+  }
+  .tx p {
+    margin: 14px auto 24px;
+    font-size: 17px;
+  }
+}
+/* Móvil en horizontal */
+@media (width >= 560px) and (height < 560px) {
+  .fin {
+    --lado-circulo: min(62vw, 70vh);
+    min-height: 236px;
+  }
+  h2 {
+    font-size: clamp(28px, 5.6vw, 48px);
+  }
+  .tx p {
+    margin: 12px auto 20px;
+    font-size: 17px;
+  }
+}

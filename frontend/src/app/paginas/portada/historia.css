@@ -1,0 +1,238 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.historia {
+  position: relative;
+  height: 520vh;
+}
+.escena {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.escena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60vw 60vw at 78% 46%, #f3f1ff 0, #fff 62%);
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pasos {
+  position: absolute;
+  inset: 0;
+  max-width: 1240px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.paso {
+  position: absolute;
+  left: var(--lado);
+  top: 50%;
+  width: min(50%, 600px);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.paso > * {
+  pointer-events: auto;
+}
+.paso :is(h1, h2) {
+  font-size: clamp(38px, 4.15vw, 57px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* El titular sube línea a línea al abrir la página */
+.l {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0 0.12em;
+  margin-bottom: -0.14em;
+}
+.l > span {
+  display: block;
+  transform: translateY(110%);
+  animation: sube 1s 0.15s var(--sal) forwards;
+}
+.l + .l > span {
+  animation-delay: 0.24s;
+}
+@keyframes sube {
+  to {
+    transform: none;
+  }
+}
+.acento {
+  color: var(--color-acento);
+}
+.paso .sub {
+  margin-top: 22px;
+  max-width: 27em;
+}
+.bts {
+  display: flex;
+  gap: 10px;
+  margin-top: 34px;
+  flex-wrap: wrap;
+}
+.ini .sub {
+  animation: entra 0.9s 0.75s var(--sal) backwards;
+}
+.ini .bts {
+  animation: entra 0.9s 0.88s var(--sal) backwards;
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.rot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.rot small {
+  display: block;
+  font-weight: 450;
+  font-size: 13.5px;
+  color: var(--color-tinta-tenue);
+  letter-spacing: 0;
+}
+.baja {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: 26px;
+  height: 42px;
+  margin-left: -13px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px #cfcfd8;
+  transition: opacity 0.3s;
+}
+.baja::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  width: 4px;
+  height: 8px;
+  border-radius: 9px;
+  background: var(--color-acento);
+  animation: rueda 1.8s infinite;
+}
+@keyframes rueda {
+  60%,
+  to {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+@media (width <= 900px) {
+  .escena::before {
+    background: radial-gradient(120vw 90vw at 50% 28%, #f1efff 0, #fff 70%);
+  }
+  .paso {
+    right: var(--lado);
+    width: auto;
+    top: auto;
+    bottom: 84px;
+  }
+  .paso :is(h1, h2) {
+    font-size: clamp(29px, 9.1vw, 58px);
+  }
+  .paso .sub {
+    margin-top: 16px;
+  }
+  .bts {
+    margin-top: 22px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .bts .bt {
+    height: 50px;
+    padding: 0 17px;
+    font-size: 15.5px;
+  }
+  .baja {
+    display: none;
+  }
+  .rot {
+    font-size: 13.5px;
+  }
+  .rot small {
+    font-size: 12.5px;
+  }
+}
+@media (width <= 900px) and (height <= 640px) {
+  .paso .sub {
+    font-size: 15.5px;
+  }
+}
+@media (width <= 400px) {
+  .bts .bt {
+    flex: 1 1 auto;
+    padding: 0 12px;
+    font-size: 15px;
+    gap: 7px;
+  }
+}
+@media (width <= 350px) {
+  .bts {
+    flex-wrap: wrap;
+  }
+  .rot {
+    font-size: 12px;
+  }
+  .rot small {
+    font-size: 11.5px;
+  }
+}
+/* Móvil en horizontal: texto a la izquierda y puntos a la derecha, como en el ordenador */
+@media (560px <= width <= 900px) and (height < 560px) and (orientation: landscape) {
+  .escena::before {
+    background: radial-gradient(60vw 60vw at 76% 50%, #f1efff 0, #fff 66%);
+  }
+  .paso {
+    top: 56%;
+    bottom: auto;
+    right: auto;
+    width: 47%;
+  }
+  .paso :is(h1, h2) {
+    font-size: clamp(25px, 4.5vw, 40px);
+  }
+  .paso .sub {
+    font-size: 15.5px;
+    margin-top: 10px;
+  }
+  .bts {
+    margin-top: 16px;
+  }
+  .bts .bt {
+    height: 44px;
+    padding: 0 15px;
+    font-size: 14.5px;
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l > span {
+    transform: none;
+  }
+}

@@ -5,6 +5,15 @@
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
+/* Inter con tamaño óptico: la portada la usa en sus titulares grandes. Solo se descarga allí */
+@font-face {
+  font-family: 'Inter Portada';
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
@@ -84,6 +93,10 @@
   /* Con un panel modal abierto, la página de detrás no se desplaza */
   /* Práctica del Entrenador: todo en blanco, también el hueco de la barra de desplazamiento */
   body:has(main.en-practica) {
+    @apply bg-white;
+  }
+  /* Portada y privacidad pública: blancas hasta los bordes */
+  body:has(app-portada, app-privacidad-publica) {
     @apply bg-white;
   }
   html:has(dialog[open]) {
@@ -1208,9 +1221,6 @@
   .acceso .mb-8:has(> .titulo-acceso) {
     margin-bottom: 18px;
   }
-  .acceso .paso-acceso {
-    display: none;
-  }
   .acceso .titulo-acceso {
     font-size: 27px;
     font-weight: 700;
@@ -1247,6 +1257,190 @@
     color: var(--color-acento);
     font-weight: 600;
     text-decoration: none;
+  }
+}
+
+/* Acceso y bienvenida en tableta y ordenador: el diseño de la portada. Fondo blanco, títulos
+   grandes, campos rellenos y botones redondeados. Sin capa, como las reglas del móvil. */
+@media (width >= 40rem) {
+  body:has(app-marco-acceso, app-bienvenida) {
+    background: #fff;
+  }
+  :is(.acceso, .bienvenida) {
+    font-family: 'Inter Portada', 'Inter Variable', system-ui, sans-serif;
+    font-feature-settings: normal;
+  }
+  :is(.acceso, .bienvenida) .titulo-acceso {
+    font-size: 42px;
+    font-weight: 680;
+    line-height: 1.04;
+    letter-spacing: -0.042em;
+  }
+  .acceso .titulo-acceso + p {
+    margin-top: 12px;
+    font-size: 17px;
+  }
+  .acceso .campo,
+  .casilla-otp {
+    height: 52px;
+    border-color: transparent;
+    border-radius: 16px;
+    background: #f4f4f7;
+  }
+  .acceso .campo {
+    padding-left: 18px;
+    font-size: 16px;
+  }
+  .acceso .campo:hover:not(:focus) {
+    background: #efeff4;
+  }
+  .acceso .campo:focus,
+  .casilla-otp:focus {
+    border-color: var(--color-acento);
+    background: #fff;
+  }
+  :is(.acceso .campo, .casilla-otp)[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+  /* El código: casillas altas que se tiñen de lila al escribir cada cifra */
+  .casilla-otp {
+    height: 64px;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .casilla-otp.puesta:not(:focus) {
+    background: var(--color-acento-suave);
+    color: #2c2199;
+  }
+  :is(.acceso, .bienvenida) :is(.boton-primario, .boton-secundario) {
+    height: 52px;
+    padding: 0 26px;
+    border-radius: 99px;
+    font-size: 16px;
+  }
+  :is(.acceso, .bienvenida) .boton-primario {
+    box-shadow: none;
+  }
+  :is(.acceso, .bienvenida) .boton-primario:hover:not(:disabled) {
+    transform: none;
+    background: var(--color-acento);
+    box-shadow: 0 14px 30px -12px rgb(91 79 245 / 70%);
+  }
+  :is(.acceso, .bienvenida) .boton-primario > lucide-icon:last-child {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :is(.acceso, .bienvenida) .boton-primario:hover:not(:disabled) > lucide-icon:last-child {
+    transform: translateX(4px);
+  }
+  /* En los botones a todo el ancho, la flecha solo aparece al pasar el ratón o con el teclado:
+     en reposo no ocupa sitio (18 px y la separación de 8) y el texto queda centrado */
+  .acceso .boton-primario > lucide-icon.flecha-ancha {
+    margin-left: -26px;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      margin 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s,
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .acceso .boton-primario:is(:hover, :focus-visible):not(:disabled) > lucide-icon.flecha-ancha {
+    margin-left: 0;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Pasos de la bienvenida: todo cae en píxeles enteros para que los iconos salgan nítidos */
+  .bienvenida main {
+    justify-content: flex-start;
+  }
+  .bienvenida .marco-b {
+    margin-left: max(0px, round(down, (100% - 36rem) / 2, 1px));
+  }
+  .bienvenida .titulos-b {
+    grid-template-columns: round((100% - 192px) * 0.54, 1px) minmax(0, 1fr) 168px;
+  }
+
+  /* Bienvenida: superficies lisas en lugar de tarjetas con borde y sombra */
+  .bienvenida .tarjeta {
+    padding: 20px 22px;
+    border: 0;
+    border-radius: 20px;
+    background: #f6f6f9;
+    box-shadow: none;
+  }
+  .bienvenida .b-pasos li > span:first-child {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #e7e3ff;
+  }
+  .bienvenida .b-pasos .tarjeta {
+    align-items: center;
+  }
+  .bienvenida .elegir-b {
+    border: 1.5px dashed #cdc7ff;
+    border-radius: 24px;
+    background: #faf9ff;
+  }
+  .bienvenida .elegir-b:is(:hover, .bg-acento-suave) {
+    border-color: var(--color-acento);
+    background: var(--color-acento-suave);
+  }
+  .bienvenida .elegir-b .ico-b {
+    border-radius: 50%;
+    background: #e7e3ff;
+    color: var(--color-acento);
+  }
+  /* Tus competencias: una sola columna con líneas finas, lo del CV debajo del nombre y el
+     botón siempre a la vista */
+  .bienvenida .lista-b {
+    display: block;
+    border-top: 1px solid var(--color-borde);
+  }
+  .bienvenida .lista-b > li {
+    align-items: center;
+    padding: 13px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--color-borde);
+    border-radius: 0;
+    background: none;
+  }
+  .bienvenida .lista-b > li:hover {
+    background: #fafafc;
+  }
+  .bienvenida .lista-b > li > span:first-child {
+    display: none;
+  }
+  .bienvenida .pie-fijo-b {
+    position: sticky;
+    bottom: 0;
+    padding: 16px 0 20px;
+    background: linear-gradient(transparent, #fff 18px);
+  }
+}
+/* Portátiles pequeños: la bienvenida se aprieta para que el botón quede a la vista */
+@media (width >= 64rem) and (height <= 760px) {
+  .bienvenida main {
+    padding-top: 4px;
+    padding-bottom: 28px;
+  }
+  .bienvenida .marco-b > ol {
+    margin-bottom: 28px;
+  }
+  .bienvenida .b-pasos {
+    margin-top: 22px;
+  }
+  .bienvenida .pie-b {
+    margin-top: 24px;
+  }
+}
+@media (width >= 40rem) and (prefers-reduced-motion: reduce) {
+  :is(.acceso, .bienvenida) .boton-primario > lucide-icon:last-child,
+  .acceso .boton-primario > lucide-icon.flecha-ancha {
+    transition: none;
   }
 }
 

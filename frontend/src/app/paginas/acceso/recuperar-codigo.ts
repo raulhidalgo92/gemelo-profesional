@@ -7,6 +7,7 @@ import { LoaderCircle, LucideAngularModule } from 'lucide-angular';
 import { mensajeDeError, SesionService, Usuario } from '../../nucleo/sesion.service';
 import { CodigoOtp } from '../../nucleo/ui/codigo-otp';
 import { NuevaContrasena } from '../../nucleo/ui/nueva-contrasena';
+import { AyudaCodigo } from './ayuda-codigo';
 
 const ESPERA_REENVIO = 60;
 const MIN_CLAVE = 10;
@@ -22,14 +23,16 @@ export function entrarTrasCambiar(router: Router, usuario: Usuario): void {
 /** Contraseña olvidada, paso 2: el código del correo y la contraseña nueva. */
 @Component({
   selector: 'app-recuperar-codigo',
-  imports: [CodigoOtp, LucideAngularModule, NuevaContrasena, RouterLink],
+  imports: [AyudaCodigo, CodigoOtp, LucideAngularModule, NuevaContrasena, RouterLink],
   template: `
     <div class="mb-8">
       <h1 class="titulo-acceso">Revisa tu correo</h1>
       <p class="mt-2 text-tinta-suave">
-        Si hay una cuenta con
-        <span class="font-medium break-all text-tinta">{{ email() }}</span
-        >, te hemos enviado un código de 6 cifras. Escríbelo y elige tu nueva contraseña.
+        Si hay una cuenta con este correo, te hemos enviado un código.
+      </p>
+      <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <span class="min-w-0 font-medium [overflow-wrap:anywhere] text-tinta">{{ email() }}</span>
+        <a routerLink="/recuperar" class="enlace text-sm" aria-label="Cambiar el correo">Cambiar</a>
       </p>
     </div>
 
@@ -40,6 +43,7 @@ export function entrarTrasCambiar(router: Router, usuario: Usuario): void {
           [error]="fallo()"
           (completo)="codigo.set($event)"
         />
+        <p class="mt-4 text-sm text-tinta-tenue">El código caduca en 15 minutos.</p>
       </div>
       <div>
         <app-nueva-contrasena [(valor)]="contrasena" />
@@ -57,20 +61,7 @@ export function entrarTrasCambiar(router: Router, usuario: Usuario): void {
       </button>
     </form>
 
-    <div class="mt-8 flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-suave">
-      @if (segundos() > 0) {
-        <span>Puedes pedir otro código en {{ segundos() }} s</span>
-      } @else {
-        <button type="button" class="enlace" (click)="reenviar()">Reenviar el código</button>
-      }
-      <a routerLink="/recuperar" class="boton-texto text-sm">Cambiar el correo</a>
-    </div>
-
-    <p
-      class="mt-10 rounded-xl bg-superficie px-4 py-3 text-[13px] leading-relaxed text-tinta-tenue ring-1 ring-borde"
-    >
-      ¿No lo encuentras? Mira en la carpeta de spam o promociones. El código caduca en 15 minutos.
-    </p>
+    <app-ayuda-codigo [segundos]="segundos()" (reenviar)="reenviar()" />
   `,
 })
 export class RecuperarCodigoPagina implements OnInit {

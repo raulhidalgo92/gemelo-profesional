@@ -1,0 +1,73 @@
+<section class="mods">
+  <div class="cont">
+    <article class="mod futuro">
+      <div class="tx">
+        <div class="nom"><lucide-icon [img]="iconos.Compass" [size]="18" />Mi futuro</div>
+        <h3>Explora cada camino posible.</h3>
+        <p class="sub">Qué tienes ya y qué te falta para llegar a cada uno.</p>
+      </div>
+      <div class="rios" [class.visto]="caminosVistos()" [class.elige]="elegido()">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          @for (c of caminos; track c.nombre) {
+            <path
+              [attr.d]="cinta(c.y)"
+              [attr.stroke]="c.color"
+              [class.on]="elegido() === c.nombre"
+            />
+          }
+          <path class="tronco" d="M-2 72H30" />
+        </svg>
+        <span class="hoy">Hoy</span>
+        @for (c of caminos; track c.nombre) {
+          <button
+            type="button"
+            [style.top.%]="c.y"
+            (pointerenter)="elegido.set(c.nombre)"
+            (pointerleave)="elegido.set(null)"
+            (focus)="elegido.set(c.nombre)"
+            (blur)="elegido.set(null)"
+          >
+            {{ c.nombre }}
+          </button>
+        }
+      </div>
+    </article>
+
+    <article class="mod empleo">
+      <div class="tx">
+        <div class="nom"><lucide-icon [img]="iconos.Briefcase" [size]="18" />Empleo</div>
+        <h3>Descubre por qué encajas.</h3>
+        <p class="sub">Ofertas reales, explicadas competencia a competencia.</p>
+      </div>
+      <app-encaje />
+    </article>
+
+    <article class="mod formacion">
+      <div class="tx">
+        <div class="nom"><lucide-icon [img]="iconos.GraduationCap" [size]="18" />Formación</div>
+        <h3>Aprende lo que más puertas abre.</h3>
+        <p class="sub">Descubre qué cursos del SEPE te acercan a más ofertas.</p>
+      </div>
+      <div class="escalera" [class.visto]="cursosVistos()">
+        @for (c of cursos; track c.nombre) {
+          <div [style.--k]="$index" [style.--h]="c.alto">
+            <b>+{{ cuenta()[$index] }}</b>
+            @if ($last) {
+              <em>ofertas más cerca</em>
+            }
+            <span>{{ c.nombre }}</span>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="mod entrenador">
+      <div class="tx">
+        <div class="nom"><lucide-icon [img]="iconos.Mic" [size]="18" />Entrenador</div>
+        <h3>Practica la entrevista hablando.</h3>
+        <p class="sub">Habla como en una entrevista real y descubre qué mejorar.</p>
+      </div>
+      <app-gota />
+    </article>
+  </div>
+</section>

@@ -1,0 +1,272 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Las fuentes entran en el gemelo y salen hacia los módulos */
+.flujo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) 148px;
+  align-items: center;
+  align-content: center;
+  margin: clamp(10px, 2.8vh, 40px) 0;
+}
+.flujo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+ul {
+  position: relative;
+  display: grid;
+}
+.entra {
+  gap: clamp(8px, 1.9vh, 20px);
+}
+.sale {
+  gap: clamp(10px, 2.6vh, 28px);
+}
+button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  opacity: 0;
+  transition:
+    translate 0.9s var(--sal),
+    opacity 0.7s;
+}
+button > * {
+  transition: opacity 0.45s;
+}
+b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+small {
+  font-size: 14.5px;
+  color: #bdb7fb;
+  white-space: nowrap;
+  transition: color 0.45s;
+}
+.entra button {
+  padding: 0 27px 0 0;
+  translate: -18px 0;
+}
+.entra span {
+  line-height: 1.28;
+}
+.entra :is(span, b, small) {
+  display: block;
+}
+.entra button::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #8d84ff;
+  transition:
+    background 0.45s,
+    box-shadow 0.45s;
+}
+.sale button {
+  gap: 13px;
+  height: clamp(42px, 6.4vh, 54px);
+  translate: 18px 0;
+}
+.ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #4236ba;
+  box-shadow: inset 0 0 0 1px #766cf0;
+  transition:
+    background 0.45s,
+    box-shadow 0.45s,
+    color 0.45s;
+}
+
+/* Resaltado de una fuente o de un módulo */
+.entra .si::after {
+  background: #fff;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 18%);
+}
+.si small {
+  color: #fff;
+}
+.sale .si .ic {
+  background: #fff;
+  color: var(--color-acento);
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 14%);
+}
+.no > :is(b, span:not(.ic)),
+.no .ic lucide-icon {
+  opacity: 0.35;
+}
+.entra .no::after {
+  background: #5a4fd0;
+}
+.sale .no .ic {
+  background: #352aa6;
+  box-shadow: inset 0 0 0 1.5px #4f44c4;
+}
+
+/* El gemelo, en el centro: los dos círculos llegan y se juntan */
+.nucleo {
+  position: relative;
+  justify-self: center;
+  width: clamp(150px, min(18vw, 29vh), 270px);
+}
+.nucleo::before {
+  content: '';
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(123 112 255 / 38%), transparent);
+  opacity: 0;
+  transition: opacity 1.4s 0.9s;
+}
+.nucleo svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+g {
+  opacity: 0;
+  transition:
+    translate 1.3s 0.55s var(--sal),
+    opacity 0.8s 0.55s;
+}
+.n1 {
+  translate: -9px 0;
+}
+.n2 {
+  translate: 9px 0;
+}
+.n3 {
+  transition: opacity 0.7s 1.45s;
+}
+circle {
+  animation: respira 5.6s ease-in-out infinite alternate;
+}
+.n2 circle {
+  --d: 0.55px;
+}
+@keyframes respira {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--d, -0.55px));
+  }
+}
+
+.visto :is(.entra, .sale) button,
+.visto g,
+.visto .nucleo::before {
+  opacity: 1;
+  translate: none;
+}
+.visto .entra button {
+  transition-delay: calc(var(--k) * 0.07s + 0.1s);
+}
+.visto .sale button {
+  transition-delay: calc(var(--k) * 0.09s + 1.15s);
+}
+
+@media (width <= 900px) {
+  .flujo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    margin: 26px 0 24px;
+  }
+  .entra {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .entra li {
+    grid-column: span 2;
+  }
+  .entra li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .entra span {
+    text-align: center;
+  }
+  .entra button {
+    justify-content: center;
+    height: 36px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: #3429a5;
+    box-shadow: inset 0 0 0 1px #5a50cc;
+    translate: 0 -12px;
+    transition:
+      background 0.45s,
+      box-shadow 0.45s,
+      translate 0.9s var(--sal),
+      opacity 0.7s;
+  }
+  .visto .entra button {
+    transition-delay: 0s, 0s, calc(var(--k) * 0.07s + 0.1s), calc(var(--k) * 0.07s + 0.1s);
+  }
+  .entra button::after,
+  .entra small {
+    display: none;
+  }
+  .entra .si {
+    background: #5d52e6;
+    box-shadow: inset 0 0 0 1px #a19aff;
+  }
+  .entra b {
+    font-size: 13.5px;
+    font-weight: 560;
+  }
+  .sale {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sale button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 7px;
+    height: auto;
+    translate: 0 12px;
+  }
+  .sale b {
+    font-size: 13px;
+    font-weight: 560;
+  }
+  .ic {
+    width: 40px;
+    height: 40px;
+  }
+  .nucleo {
+    width: clamp(104px, 28vw, 160px);
+    margin: 34px 0;
+  }
+}
+@media (width <= 900px) and (height <= 700px) {
+  .flujo {
+    margin: 20px 0 18px;
+  }
+  .nucleo {
+    margin: 28px 0;
+  }
+}
+@media (width <= 350px) {
+  .flujo b {
+    font-size: 11.5px;
+  }
+}

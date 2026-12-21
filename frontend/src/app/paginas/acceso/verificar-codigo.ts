@@ -6,21 +6,21 @@ import { LoaderCircle, LucideAngularModule } from 'lucide-angular';
 
 import { SesionService, codigoDeError, mensajeDeError } from '../../nucleo/sesion.service';
 import { CodigoOtp } from '../../nucleo/ui/codigo-otp';
+import { AyudaCodigo } from './ayuda-codigo';
 
 const ESPERA_REENVIO = 60;
 
 /** Registro, paso 2: el código de 6 cifras que llega por correo. */
 @Component({
   selector: 'app-verificar-codigo',
-  imports: [CodigoOtp, RouterLink, LucideAngularModule],
+  imports: [AyudaCodigo, CodigoOtp, RouterLink, LucideAngularModule],
   template: `
     <div class="mb-8">
-      <p class="mb-3 text-[13px] font-medium tracking-wide text-acento uppercase">Paso 2 de 2</p>
       <h1 class="titulo-acceso">Revisa tu correo</h1>
-      <p class="mt-2 text-tinta-suave">
-        Introduce el código de 6 cifras enviado a
-        <span class="font-medium break-all text-tinta">{{ email() }}</span> o activa la cuenta desde
-        el mensaje.
+      <p class="mt-2 text-tinta-suave">Escribe el código que te hemos enviado a</p>
+      <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <span class="min-w-0 font-medium [overflow-wrap:anywhere] text-tinta">{{ email() }}</span>
+        <a routerLink="/registro" class="enlace text-sm" aria-label="Cambiar el correo">Cambiar</a>
       </p>
     </div>
 
@@ -30,7 +30,7 @@ const ESPERA_REENVIO = 60;
       (completo)="comprobar($event)"
     />
 
-    <div class="mt-4 h-6 text-sm" aria-live="polite">
+    <div class="mt-4 min-h-6 text-sm" aria-live="polite">
       @if (comprobando()) {
         <span class="inline-flex items-center gap-2 text-tinta-suave">
           <lucide-icon [img]="iconos.LoaderCircle" [size]="16" class="animate-spin" />
@@ -38,23 +38,12 @@ const ESPERA_REENVIO = 60;
         </span>
       } @else if (mensaje()) {
         <span [class]="mensajeOk() ? 'text-ok' : 'text-error'">{{ mensaje() }}</span>
-      }
-    </div>
-
-    <div class="mt-8 flex flex-wrap items-center justify-between gap-3 text-sm text-tinta-suave">
-      @if (segundos() > 0) {
-        <span>Puedes pedir otro código en {{ segundos() }} s</span>
       } @else {
-        <button type="button" class="enlace" (click)="reenviar()">Reenviar el código</button>
+        <span class="text-tinta-tenue">El código caduca en 15 minutos.</span>
       }
-      <a routerLink="/registro" class="boton-texto text-sm">Cambiar el correo</a>
     </div>
 
-    <p
-      class="mt-10 rounded-xl bg-superficie px-4 py-3 text-[13px] leading-relaxed text-tinta-tenue ring-1 ring-borde"
-    >
-      ¿No lo encuentras? Mira en la carpeta de spam o promociones. El código caduca en 15 minutos.
-    </p>
+    <app-ayuda-codigo [segundos]="segundos()" (reenviar)="reenviar()" />
   `,
 })
 export class VerificarCodigoPagina implements OnInit {

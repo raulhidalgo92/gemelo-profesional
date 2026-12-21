@@ -1,0 +1,246 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.pri {
+  padding: clamp(100px, 16vh, 180px) 0;
+}
+.re {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+/* Título y subtítulo con las medidas del titular de la portada («Tú pones el destino…») */
+h2 {
+  font-size: clamp(38px, 4.15vw, 57px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+.sub {
+  margin-top: 22px;
+  max-width: 27em;
+}
+/* Garantías: icono pequeño y texto, sin cuadros ni líneas */
+ul {
+  margin-top: 36px;
+  display: grid;
+  gap: 16px;
+}
+li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 520;
+  color: #2a2a33;
+}
+li lucide-icon {
+  flex: none;
+  color: var(--color-acento);
+}
+
+/* Dos hojas iguales, una encima de otra; --x es dónde empieza la segunda */
+.comp {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-borde);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.cv {
+  padding: 70px clamp(24px, 3vw, 40px) 64px;
+  background: #fff;
+  line-height: 1.55;
+}
+.cv.ia {
+  position: absolute;
+  inset: 0;
+  background: #f7f6ff;
+  clip-path: inset(0 0 0 calc(var(--x) * 1%));
+}
+.qn {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 26px;
+  line-height: 1.45;
+}
+.qn > div {
+  display: grid;
+  justify-items: start;
+}
+.ft {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-acento-suave);
+  color: var(--color-acento);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 650;
+}
+.qn b {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.qn small {
+  font-size: 14px;
+  color: var(--color-tinta-suave);
+}
+h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-acento);
+}
+.cv p {
+  font-size: 15px;
+  color: #33333d;
+}
+.cv p + h4 {
+  margin-top: 16px;
+}
+mark {
+  background: none;
+  color: inherit;
+}
+/* Lo que ve la IA: los datos personales, sombreados con franjas del mismo largo, y subrayado lo
+   que aprovecha para deducir competencias */
+.ia .ft {
+  background: #dedaff;
+  color: transparent;
+}
+.ia .dato {
+  display: inline-block;
+  color: transparent;
+  background: #dedaff;
+  border-radius: 5px;
+  transform: scaleY(0.68);
+}
+.ia mark {
+  /* Por partes: Safari no acepta el grosor dentro de la forma abreviada */
+  text-decoration-line: underline;
+  text-decoration-color: #c9c3ff;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+}
+/* Rótulos en chips discretos: cada uno se ve mientras queda sitio en su lado */
+.et {
+  position: absolute;
+  top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition: opacity 0.25s;
+}
+.e1 {
+  left: clamp(20px, 2.6vw, 34px);
+  background: #fff;
+  color: var(--color-tinta-suave);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+  opacity: calc((var(--x) - 19) / 4);
+}
+.e2 {
+  right: clamp(20px, 2.6vw, 34px);
+  background: #ebe8ff;
+  color: #3d32c4;
+  opacity: calc((62 - var(--x)) / 5);
+}
+.e2::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-acento);
+}
+/* Línea fina y tirador en el margen inferior, donde no tapa texto */
+.raya {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--x) * 1%);
+  width: 1px;
+  background: var(--color-acento);
+  pointer-events: none;
+}
+.raya::after {
+  content: '';
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4ff5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 8-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E")
+    center/16px no-repeat;
+  box-shadow:
+    0 0 0 1px #d9d4ff,
+    0 6px 16px -8px rgb(44 33 153 / 45%);
+}
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.comp:has(:focus-visible) {
+  outline: 3px solid rgb(91 79 245 / 45%);
+  outline-offset: 3px;
+}
+
+@media (width > 900px) {
+  .pri {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding: 96px 0 40px;
+  }
+}
+@media (width <= 900px) {
+  .pri {
+    padding: 64px 0;
+  }
+  .re {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  li {
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(29px, 9.1vw, 58px);
+  }
+  .sub {
+    margin-top: 16px;
+  }
+}
+@media (width <= 900px) and (height <= 640px) {
+  .sub {
+    font-size: 15.5px;
+  }
+}
+/* Móvil en horizontal */
+@media (700px <= width <= 900px) and (height < 560px) and (orientation: landscape) {
+  .re {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}

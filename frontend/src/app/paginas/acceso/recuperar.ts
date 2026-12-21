@@ -13,7 +13,7 @@ import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
   imports: [ReactiveFormsModule, RouterLink, LucideAngularModule],
   template: `
     <div class="mb-8">
-      <h1 class="titulo-acceso">¿Olvidaste tu contraseña?</h1>
+      <h1 class="titulo-acceso">Nueva contraseña</h1>
       <p class="mt-2 text-tinta-suave">
         Escribe tu correo y te enviaremos un código para elegir una nueva.
       </p>

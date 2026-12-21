@@ -48,12 +48,12 @@ export class SesionService {
     guardar(CLAVE_EMAIL, email);
   }
 
-  /** Consulta la sesión una sola vez (la usan las guardas de las rutas). */
+  /** Consulta la sesión una sola vez (la usan las guardas de las rutas); null si no hay. */
   cargar(): Promise<Usuario | null> {
     const actual = this.usuario();
     if (actual !== undefined) return Promise.resolve(actual);
     return firstValueFrom(
-      this.http.get<Usuario>(`${BASE}/yo`).pipe(
+      this.http.get<Usuario | null>(`${BASE}/yo`).pipe(
         catchError(() => of(null)),
         tap((u) => this.usuario.set(u)),
       ),

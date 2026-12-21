@@ -26,13 +26,14 @@ const LONGITUD = 6;
           maxlength="1"
           [value]="cifras()[i]"
           [disabled]="deshabilitado()"
+          [class.puesta]="cifras()[i]"
           [attr.aria-label]="'Cifra ' + (i + 1)"
           [attr.aria-invalid]="error() || null"
           (input)="escribir(i, $event)"
           (keydown)="tecla(i, $event)"
           (paste)="pegar($event)"
           (focus)="$any($event.target).select()"
-          class="h-14 w-full min-w-0 rounded-xl border border-borde bg-superficie text-center text-2xl font-semibold tabular-nums transition outline-none focus:border-acento focus:ring-4 focus:ring-acento/15 disabled:opacity-60 aria-invalid:border-error"
+          class="casilla-otp h-14 w-full min-w-0 rounded-xl border border-borde bg-superficie text-center text-2xl font-semibold tabular-nums transition outline-none focus:border-acento focus:ring-4 focus:ring-acento/15 disabled:opacity-60 aria-invalid:border-error"
         />
       }
     </div>

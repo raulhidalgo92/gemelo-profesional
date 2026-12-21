@@ -33,6 +33,8 @@
 | `caddy`   | (solo producción) HTTPS automático y proxy inverso. | `frontend` |
 | `mailpit` | (solo desarrollo) Recoge los correos de la aplicación y los muestra en una web. | — |
 
+La raíz del sitio (`/`) es la portada pública (`frontend/src/app/paginas/portada/`); con sesión iniciada, redirige a la aplicación. Se descarga aparte del resto de páginas, dibuja sus animaciones sin librerías externas y toma las cifras de `GET /api/mercado/resumen`.
+
 `core/` es un paquete Python compartido por `backend` e `ingesta` para que ambos usen exactamente el mismo modelo de datos.
 
 ## Modelo de datos

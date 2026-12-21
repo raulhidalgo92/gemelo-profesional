@@ -1,0 +1,302 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.mods {
+  position: relative;
+  margin-top: -20vh;
+  padding-bottom: clamp(90px, 14vh, 170px);
+}
+.mod {
+  position: sticky;
+  top: 92px;
+  height: min(540px, calc(100vh - 170px));
+  margin-bottom: 26px;
+  padding: clamp(28px, 4.4vw, 64px);
+  border-radius: 36px;
+  transform-origin: 50% 0;
+  will-change: transform;
+  overflow: hidden;
+}
+.empleo {
+  top: 108px;
+}
+.formacion {
+  top: 124px;
+}
+.entrenador {
+  top: 140px;
+}
+.tx {
+  position: relative;
+  z-index: 2;
+  max-width: 480px;
+}
+h3 {
+  max-width: 10.4em;
+  font-size: clamp(31px, 3.6vw, 50px);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  font-weight: 680;
+  text-wrap: balance;
+}
+.tx .sub {
+  max-width: 23em;
+  margin-top: 18px;
+  font-size: 17px;
+}
+.nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* Tono sobre tono: fondo y letra del mismo color, uno claro y otro oscuro */
+.futuro {
+  background: #2a1f8f;
+  color: #f1efff;
+}
+.empleo {
+  background: #bfe7fa;
+  color: #0a3a54;
+}
+.formacion {
+  background: #f3c8f7;
+  color: #4a1052;
+}
+.entrenador {
+  background: #102a63;
+  color: #f1efff;
+}
+:is(.futuro, .entrenador) .sub {
+  color: #d0ccfb;
+}
+.empleo :is(.nom, .sub) {
+  color: #1d5a7a;
+}
+.formacion :is(.nom, .sub) {
+  color: #7a2d84;
+}
+
+/* Mi futuro: tres caminos desde hoy */
+.rios {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.9s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.rios.visto {
+  clip-path: inset(0);
+}
+.rios svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rios path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 46px;
+  transition:
+    stroke-width 0.5s var(--sal),
+    opacity 0.4s;
+}
+.rios .tronco {
+  stroke: #1c1470;
+}
+.rios path.on {
+  stroke-width: 60px;
+}
+.elige path:not(.on, .tronco) {
+  opacity: 0.55;
+}
+.rios button {
+  position: absolute;
+  right: clamp(18px, 3.4vw, 46px);
+  translate: 0 -50%;
+  height: 46px;
+  font-weight: 640;
+  font-size: clamp(15px, 1.35vw, 18px);
+  letter-spacing: -0.02em;
+  color: var(--hondo);
+  white-space: nowrap;
+}
+.hoy {
+  position: absolute;
+  left: 30%;
+  top: 72%;
+  translate: -50% -50%;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hondo);
+  display: grid;
+  place-items: center;
+  font-weight: 670;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+/* Formación: cada curso es un escalón, tan alto como las ofertas que acerca */
+.escalera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+}
+.escalera div {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--h) * 1%);
+  padding: clamp(18px, 2vw, 28px) clamp(20px, 2.4vw, 34px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px 0 0 0;
+  margin-right: -1px;
+  background: #b957c5;
+  color: #fff;
+  transform: translateY(101%);
+  transition: transform 1.25s calc(var(--k) * 0.16s + 0.1s) cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.escalera.visto div {
+  transform: none;
+}
+.escalera div:first-child {
+  padding-left: clamp(28px, 4.4vw, 64px);
+  background: #e3a0ea;
+  color: #5a1763;
+}
+.escalera div:last-child {
+  flex-grow: 1.12;
+  background: #5a1763;
+}
+.escalera b {
+  margin-left: -0.04em;
+  font-size: clamp(30px, 2.7vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.escalera div:last-child b {
+  font-size: clamp(54px, 5vw, 72px);
+  line-height: 0.95;
+}
+.escalera em {
+  margin-top: 10px;
+  font-style: normal;
+  font-size: clamp(16px, 1.35vw, 19px);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: #f3c8f7;
+}
+.escalera span {
+  margin-top: auto;
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Pantallas bajas: las tarjetas pasan sin quedarse fijas */
+@media (width > 900px) and (height <= 700px) {
+  .mod {
+    position: relative;
+    top: auto;
+    height: 510px;
+  }
+}
+/* Móvil y tableta: una debajo de otra y más bajas, para ver una entera y el principio de otra */
+@media (width <= 900px) {
+  .mods {
+    margin-top: 0;
+    padding-bottom: 56px;
+  }
+  .mod {
+    position: relative;
+    top: auto;
+    height: auto;
+    margin-bottom: 12px;
+    padding: 22px 20px 0;
+    border-radius: 26px;
+  }
+  .entrenador {
+    height: 336px;
+  }
+  .nom {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  h3 {
+    font-size: clamp(25px, 6.9vw, 36px);
+  }
+  .tx .sub {
+    margin-top: 9px;
+    font-size: 15px;
+    line-height: 1.42;
+  }
+  .rios {
+    position: relative;
+    height: 178px;
+    margin: 6px -20px 0;
+  }
+  .rios path {
+    stroke-width: 30px;
+  }
+  .rios path.on {
+    stroke-width: 38px;
+  }
+  .rios button {
+    right: 16px;
+    height: 32px;
+    font-size: 14px;
+  }
+  .hoy {
+    width: 50px;
+    height: 50px;
+    font-size: 14px;
+  }
+  .escalera {
+    position: relative;
+    height: 166px;
+    margin: 6px -20px 0;
+  }
+  .escalera div,
+  .escalera div:first-child {
+    height: calc(var(--h) * 0.8% + 44%);
+    padding: 12px 10px 14px 13px;
+    border-radius: 20px 0 0 0;
+  }
+  .escalera div:last-child {
+    flex-grow: 1.45;
+  }
+  .escalera b {
+    font-size: 22px;
+  }
+  .escalera div:last-child b {
+    font-size: 38px;
+  }
+  .escalera em {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .escalera span {
+    font-size: 12.5px;
+    text-wrap: wrap;
+  }
+}
+@media (width <= 350px) {
+  .rios button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mods {
+    margin-top: 0;
+  }
+}

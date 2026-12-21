@@ -139,7 +139,7 @@ function tituloDe(ruta: ActivatedRouteSnapshot): Titulo {
           aria-label="Gemelo profesional: ir a Mi gemelo"
           class="self-start rounded-lg px-2 focus-visible:ring-4 focus-visible:ring-acento/25 focus-visible:outline-none"
         >
-          <app-logo [tamano]="30" />
+          <app-logo />
         </a>
         <nav class="flex flex-col gap-1">
           @for (e of menu; track e.ruta) {
