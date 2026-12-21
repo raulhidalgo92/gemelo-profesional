@@ -1,7 +1,7 @@
 // Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 // SPDX-License-Identifier: Apache-2.0
 import { Component, ElementRef, afterNextRender, inject, signal } from '@angular/core';
-import { LucideAngularModule, MicOff, Trash2, X } from 'lucide-angular';
+import { LucideAngularModule, MicOff, Trash2, UserX } from 'lucide-angular';
 
 import { Aparece, crearEfectos, limitar, mezclar, suavizar } from '../../nucleo/ui/efectos';
 
@@ -15,13 +15,12 @@ import { Aparece, crearEfectos, limitar, mezclar, suavizar } from '../../nucleo/
         <div>
           <h2 appAparece>Tus datos<br />son tuyos.</h2>
           <p class="sub" appAparece>
-            La IA analiza tu experiencia, no quién eres. Mueve la línea y compruébalo.
+            La IA analiza tu experiencia, no quién eres. Tu nombre y tus datos de contacto nunca le
+            llegan.
           </p>
           <ul appAparece>
             @for (g of garantias; track g.texto) {
-              <li>
-                <span class="i"><lucide-icon [img]="g.icono" [size]="20" /></span>{{ g.texto }}
-              </li>
+              <li><lucide-icon [img]="g.icono" [size]="18" [strokeWidth]="1.8" />{{ g.texto }}</li>
             }
           </ul>
         </div>
@@ -38,17 +37,18 @@ import { Aparece, crearEfectos, limitar, mezclar, suavizar } from '../../nucleo/
                 </div>
               </div>
               <h4>Experiencia</h4>
+              <!-- En la copia de la IA se subraya lo que aprovecha para deducir competencias -->
               <p>
                 Responsable de equipo administrativo en una empresa de logística. Ocho años en
-                gestión contable y control presupuestario.
+                <mark>gestión contable</mark> y <mark>control presupuestario</mark>.
               </p>
               <h4>Formación</h4>
               <p>Grado en Administración y Dirección de Empresas</p>
               <h4>Idiomas</h4>
-              <p>Inglés B2</p>
+              <p><mark>Inglés B2</mark></p>
             </div>
           }
-          <span class="et e1">Lo que subes</span><span class="et e2">Lo que ve la IA</span>
+          <span class="et e1">Tu CV</span><span class="et e2">Sin datos personales</span>
           <div class="raya"></div>
           <input
             type="range"
@@ -56,7 +56,7 @@ import { Aparece, crearEfectos, limitar, mezclar, suavizar } from '../../nucleo/
             max="100"
             [value]="linea()"
             (input)="mover($any($event.target).valueAsNumber)"
-            aria-label="Comparar lo que subes con lo que ve la IA"
+            aria-label="Comparar tu currículum con la versión sin datos personales que recibe la IA"
           />
         </div>
       </div>
@@ -68,7 +68,7 @@ export class Comparador {
   protected readonly garantias = [
     { icono: Trash2, texto: 'Borramos el archivo en cuanto se lee' },
     { icono: MicOff, texto: 'No guardamos tu voz' },
-    { icono: X, texto: 'Puedes eliminar tu cuenta cuando quieras' },
+    { icono: UserX, texto: 'Borras tu cuenta y todo se va con ella' },
   ];
   /** Posición de la línea, en % */
   protected readonly linea = signal(78);
@@ -114,8 +114,9 @@ export class Comparador {
 
       // La línea barre sola una vez; después la mueve quien visita la página
       efectos.alVer(comp, 0.55, () => {
-        if (efectos.quieto) return this.linea.set(43);
-        const reposo = comp.clientWidth < 480 ? 43 : 35;
+        if (efectos.quieto) return this.linea.set(comp.clientWidth < 480 ? 38 : 27);
+        // Se detiene sobre el nombre: una parte se lee y el resto queda sombreado
+        const reposo = comp.clientWidth < 480 ? 38 : 27;
         efectos.animar(
           2600,
           (q) => {
