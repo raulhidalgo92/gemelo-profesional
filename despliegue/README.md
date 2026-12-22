@@ -51,7 +51,46 @@ Cloudflare, que sirve el dominio con HTTPS y reenvía las visitas al frontend.
 4. Arranca con el mismo comando de producción. La web solo está disponible mientras el equipo
    esté encendido.
 
-## 5. Copias de seguridad
+## 6. Despliegue automático desde GitHub
+
+Cada fusión en `main` se despliega sola: cuando la CI de ese push termina en verde, el flujo
+`.github/workflows/despliegue.yml` entra por SSH en el servidor y ejecuta
+`despliegue/desplegar.sh` con el commit fusionado. El script comprueba que el commit está en
+`main` y que no retrocede respecto a lo desplegado, pone la copia del servidor en ese commit,
+reconstruye y arranca los contenedores (el backend aplica las migraciones), espera a que todos
+estén en marcha y limpia las imágenes viejas. Después, el flujo comprueba que
+`https://<dominio>/api/salud` responde. También se puede lanzar a mano desde la pestaña
+*Actions* (solo sobre `main`).
+
+Preparación, una sola vez:
+
+```bash
+# En el servidor: instalar el script
+sudo install -m 755 ~/gemelo/despliegue/desplegar.sh /usr/local/bin/gemelo-desplegar
+
+# En tu equipo: una clave solo para el despliegue, sin contraseña
+ssh-keygen -t ed25519 -N '' -C despliegue-github -f clave-despliegue
+# En el servidor, una línea en ~/.ssh/authorized_keys: la clave solo puede ejecutar el script
+#   command="/usr/local/bin/gemelo-desplegar",restrict ssh-ed25519 AAAA... despliegue-github
+# La huella del servidor, para fijarla en GitHub
+ssh-keyscan -t ed25519 <ip-del-servidor>
+```
+
+En GitHub (*Settings → Environments*), un entorno `produccion` limitado a la rama `main`, con
+estos secretos:
+
+| Secreto | Contenido |
+|---|---|
+| `DESPLIEGUE_SERVIDOR` | IP o nombre del servidor |
+| `DESPLIEGUE_USUARIO` | usuario del servidor |
+| `DESPLIEGUE_CLAVE_SSH` | clave privada `clave-despliegue` (después, bórrala del equipo) |
+| `DESPLIEGUE_HOST_CONOCIDO` | la línea que devuelve `ssh-keyscan` |
+
+Si un despliegue falla, el error queda en el registro de *Actions* y el servidor sigue con lo que
+haya arrancado. Para volver atrás se revierte el cambio con una PR a `main`, que se despliega
+igual que cualquier otra.
+
+## 7. Copias de seguridad
 
 ```bash
 docker compose exec -T db pg_dump -U gemelo gemelo | gzip > copia_$(date +%F).sql.gz

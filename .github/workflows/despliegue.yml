@@ -1,0 +1,65 @@
+# Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
+# Despliegue continuo: cada vez que se fusiona en main y la CI pasa, se despliega ese commit en
+# el servidor. También se puede lanzar a mano desde la pestaña Actions (solo desde main).
+name: Despliegue
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Un despliegue detrás de otro, nunca dos a la vez ni cancelando uno a medias
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  produccion:
+    # Solo tras un push a main (la fusión de la PR) con la CI en verde, nunca por una PR
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Los secretos viven en el entorno «produccion», que solo admite la rama main
+    environment:
+      name: produccion
+      url: https://gemeloprofesional.es
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Preparar la clave SSH
+        env:
+          CLAVE: ${{ secrets.DESPLIEGUE_CLAVE_SSH }}
+          HOST_CONOCIDO: ${{ secrets.DESPLIEGUE_HOST_CONOCIDO }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLAVE" > ~/.ssh/despliegue
+          chmod 600 ~/.ssh/despliegue
+          # La huella del servidor va fijada: si cambia, la conexión se rechaza
+          printf '%s\n' "$HOST_CONOCIDO" > ~/.ssh/known_hosts
+
+      # La clave solo puede ejecutar el script de despliegue del servidor (orden forzada en
+      # authorized_keys); lo único que se le pasa es el commit que hay que desplegar
+      - name: Desplegar en el servidor
+        env:
+          DESTINO: ${{ secrets.DESPLIEGUE_USUARIO }}@${{ secrets.DESPLIEGUE_SERVIDOR }}
+        run: >-
+          ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+          -o ServerAliveInterval=30 "$DESTINO" "$COMMIT"
+
+      - name: Comprobar que la web responde
+        run: >-
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors
+          https://gemeloprofesional.es/api/salud
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -f ~/.ssh/despliegue
