@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: [main, develop]
 
+# El token de la CI solo puede leer el repositorio
+permissions:
+  contents: read
+
 jobs:
   python:
     runs-on: ubuntu-latest
@@ -52,5 +56,44 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npx prettier --check src
       - run: npx ng build
       - run: npx ng test --watch=false
+
+  # Prueba de humo de producción: las mismas imágenes y el mismo arranque que en el servidor,
+  # sobre una base de datos vacía. Así se ejecutan todas las migraciones de verdad y se prueba
+  # la imagen de nginx con su configuración antes de desplegar.
+  humo-produccion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: gemelo-ci
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuración de prueba
+        run: |
+          cp .env.example .env
+          echo "DOMINIO=localhost" >> .env
+          mkdir -p secretos
+      - name: Construir las imágenes de producción
+        run: $COMPOSE build
+      - name: Arrancar base de datos, backend y frontend
+        run: $COMPOSE up -d db backend frontend
+      - name: La web responde a través de nginx
+        run: |
+          for _ in $(seq 1 40); do
+            if $COMPOSE exec -T frontend wget -qO- http://127.0.0.1/api/salud; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Las migraciones llegan a la última
+        run: $COMPOSE exec -T backend alembic current | tee /dev/stderr | grep -q "(head)"
+      - name: La portada se sirve
+        run: $COMPOSE exec -T frontend wget -qO- http://127.0.0.1/ | grep -q "<app-root"
+      - name: Registros de los contenedores
+        if: failure()
+        run: $COMPOSE logs --tail 150
+      - name: Parar y borrar
+        if: always()
+        run: $COMPOSE down --volumes

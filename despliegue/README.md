@@ -56,11 +56,18 @@ Cloudflare, que sirve el dominio con HTTPS y reenvía las visitas al frontend.
 Cada fusión en `main` se despliega sola: cuando la CI de ese push termina en verde, el flujo
 `.github/workflows/despliegue.yml` entra por SSH en el servidor y ejecuta
 `despliegue/desplegar.sh` con el commit fusionado. El script comprueba que el commit está en
-`main` y que no retrocede respecto a lo desplegado, pone la copia del servidor en ese commit,
+`main` y que no retrocede respecto a lo desplegado, hace una copia de la base de datos en
+`~/copias-despliegue` (guarda las cinco últimas), pone la copia del servidor en ese commit,
 reconstruye y arranca los contenedores (el backend aplica las migraciones), espera a que todos
 estén en marcha y limpia las imágenes viejas. Después, el flujo comprueba que
 `https://<dominio>/api/salud` responde. También se puede lanzar a mano desde la pestaña
 *Actions* (solo sobre `main`).
+
+Antes de llegar aquí, la CI de cada PR y de cada push comprueba el formato y las pruebas de
+Python y del frontend y hace una prueba de humo de producción: construye las imágenes con
+`docker-compose.prod.yml`, arranca base de datos, backend y frontend sobre una base vacía (se
+ejecutan todas las migraciones) y comprueba que la API y la portada responden a través de nginx.
+`main` y `develop` están protegidas: solo se cambian con una PR y con la CI en verde.
 
 Preparación, una sola vez:
 
@@ -87,7 +94,8 @@ estos secretos:
 | `DESPLIEGUE_HOST_CONOCIDO` | la línea que devuelve `ssh-keyscan` |
 
 Si un despliegue falla, el error queda en el registro de *Actions* y el servidor sigue con lo que
-haya arrancado. Para volver atrás se revierte el cambio con una PR a `main`, que se despliega
+haya arrancado. Si una migración estropea los datos, se restaura la copia previa con
+`pg_restore --clean`. Para volver atrás se revierte el cambio con una PR a `main`, que se despliega
 igual que cualquier otra.
 
 ## 7. Copias de seguridad
