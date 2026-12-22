@@ -24,7 +24,7 @@
     </div>
   </div>
   @if (datos() === undefined) {
-    <i class="hueso h-11 w-[168px] rounded-xl! max-lg:hidden"></i>
+    <i class="hueso h-11 w-[168px] rounded-full! max-lg:hidden"></i>
   } @else if (datos()) {
     <!-- En móvil, «Actualizar CV» va en la cabecera de «Tu trayectoria» -->
     <button type="button" class="boton-secundario max-lg:hidden" (click)="cv.abrir()">
