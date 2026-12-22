@@ -30,9 +30,26 @@ Crea un registro `A` del dominio (o subdominio) apuntando a la IPv4 del servidor
 
 ```bash
 git clone https://github.com/<usuario>/gemelo-profesional.git && cd gemelo-profesional
-cp .env.example .env && nano .env      # contraseñas largas y claves de API
-DOMINIO=midominio.es docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+cp .env.example .env && nano .env      # contraseñas largas, claves de API y:
+#   COMPOSE_PROFILES=caddy  DOMINIO=midominio.es  COOKIE_SEGURA=true
+#   URL_PUBLICA=https://midominio.es  CORS_ORIGINS=https://midominio.es
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
+
+## Alternativa: publicar desde un equipo con un túnel de Cloudflare
+
+Sin IP pública ni puertos abiertos: el contenedor `tunel` abre una conexión saliente con
+Cloudflare, que sirve el dominio con HTTPS y reenvía las visitas al frontend.
+
+1. Con el DNS del dominio en Cloudflare, crea un túnel gestionado desde Cloudflare y una ruta
+   pública por cada nombre (`midominio.es`, `www.midominio.es`) hacia `http://frontend:80`.
+2. En `.env`: `COMPOSE_PROFILES=tunel`, `TUNEL_TOKEN=<token del conector>`, `DOMINIO`,
+   `COOKIE_SEGURA=true`, `URL_PUBLICA` y `CORS_ORIGINS` con `https://midominio.es`.
+3. Para convivir con la pila de desarrollo en el mismo equipo, usa otra carpeta (por ejemplo,
+   un `git worktree`) con `COMPOSE_PROJECT_NAME=gemelo-prod`: contenedores, red y volúmenes
+   quedan separados.
+4. Arranca con el mismo comando de producción. La web solo está disponible mientras el equipo
+   esté encendido.
 
 ## 5. Copias de seguridad
 
