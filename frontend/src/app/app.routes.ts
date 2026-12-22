@@ -7,14 +7,20 @@ import { MarcoApp } from './diseno/marco-app';
 import { bienvenidaHecha, conSesion, fueraDeLaApp, sinSesion } from './nucleo/guardas';
 
 export const routes: Routes = [
+  // Portada pública: con sesión, la guarda lleva a la aplicación
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Gemelo profesional',
+    canActivate: [sinSesion],
+    loadComponent: () => import('./paginas/portada/portada').then((m) => m.PortadaPagina),
+  },
   // Acceso (sin sesión)
   {
     path: '',
     component: MarcoAcceso,
     canActivate: [sinSesion],
     children: [
-      // La raíz lleva a «Entrar»; con sesión, la guarda redirige a la aplicación
-      { path: '', pathMatch: 'full', redirectTo: 'entrar' },
       {
         path: 'entrar',
         title: 'Entrar · Gemelo profesional',
@@ -78,7 +84,7 @@ export const routes: Routes = [
     title: 'Privacidad · Gemelo profesional',
     canMatch: [fueraDeLaApp],
     loadComponent: () =>
-      import('./paginas/acceso/privacidad').then((m) => m.PrivacidadPublicaPagina),
+      import('./paginas/portada/privacidad').then((m) => m.PrivacidadPublicaPagina),
   },
 
   // Bienvenida tras activar la cuenta
@@ -140,6 +146,14 @@ export const routes: Routes = [
         title: 'Entrenador',
         loadComponent: () =>
           import('./paginas/entrenador/entrenador').then((m) => m.EntrenadorPagina),
+      },
+      {
+        // «nueva» (con ?tipo=…&ref=…) empieza en la antesala; un número abre una práctica
+        path: 'entrenador/practica/:id',
+        title: 'Práctica · Entrenador',
+        // A pantalla completa: la práctica lleva su propia barra arriba y su caja abajo
+        data: { practica: true },
+        loadComponent: () => import('./paginas/entrenador/practica').then((m) => m.PracticaPagina),
       },
       {
         path: 'cuenta',

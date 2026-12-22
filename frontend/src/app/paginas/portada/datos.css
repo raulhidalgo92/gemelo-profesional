@@ -1,0 +1,158 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Una pantalla justa: el script de datos.ts la ajusta en el ordenador */
+.cif {
+  --m: clamp(28px, 7vh, 80px);
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(50vw 60vh at 50% 52%, #3a2db4 0, var(--hondo) 70%);
+  color: #fff;
+}
+.orbita {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cont {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  padding-top: calc(72px + var(--m));
+  padding-bottom: var(--m);
+}
+h2 {
+  font-size: clamp(30px, min(4.3vw, 7vh), 60px);
+  white-space: nowrap;
+}
+.sub {
+  color: #cfcaff;
+  margin-top: clamp(6px, 1.4vh, 14px);
+  font-size: clamp(16px, 2.2vh, 20px);
+}
+
+/* Cifras */
+dl {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0;
+  padding-top: clamp(14px, 3vh, 34px);
+}
+dl::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #5a50c9;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 1.4s 1.2s var(--sal);
+}
+dl div {
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.8s calc(1.35s + var(--k) * 0.12s),
+    translate 0.9s calc(1.35s + var(--k) * 0.12s) var(--sal);
+}
+.visto dl::before {
+  transform: none;
+}
+.visto dl div {
+  opacity: 1;
+  translate: none;
+}
+dt {
+  order: 2;
+  margin-top: clamp(5px, 1vh, 11px);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+dt span {
+  display: block;
+  font-weight: 400;
+  color: #cfcaff;
+  font-size: 15.5px;
+}
+dt i {
+  font-style: normal;
+}
+dd {
+  margin: 0;
+  font-size: clamp(38px, min(4.7vw, 8vh), 68px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width > 900px) {
+  h2 br {
+    display: none;
+  }
+}
+/* Móvil y tableta: ocupa lo que necesita, y cabe entera debajo de la cabecera */
+@media (width <= 900px) {
+  .cif {
+    min-height: 0;
+  }
+  .cont {
+    padding-top: 44px;
+    padding-bottom: 40px;
+  }
+  .orbita {
+    opacity: 0.45;
+  }
+  h2 {
+    font-size: clamp(27px, 8.2vw, 52px);
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: clamp(14.5px, 4.1vw, 17px);
+    white-space: nowrap;
+  }
+  dl {
+    gap: 8px;
+    padding-top: 22px;
+  }
+  dd {
+    font-size: clamp(22px, 6.9vw, 44px);
+  }
+  dt {
+    font-size: clamp(11px, 3.25vw, 15px);
+    line-height: 1.35;
+  }
+  dt :is(span, i) {
+    display: none;
+  }
+}
+@media (width <= 900px) and (height <= 700px) {
+  .cont {
+    padding-top: 32px;
+    padding-bottom: 28px;
+  }
+}
+@media (width <= 350px) {
+  .sub {
+    font-size: 13px;
+  }
+  dl {
+    gap: 4px;
+    padding-top: 10px;
+  }
+  dt {
+    font-size: 10.5px;
+  }
+}

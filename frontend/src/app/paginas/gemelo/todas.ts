@@ -18,7 +18,7 @@ import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } fr
 
 import { ApiService, Competencia } from '../../nucleo/api.service';
 import { CompetenciaGemelo, GemeloService } from '../../nucleo/gemelo.service';
-import { esMovil } from '../../nucleo/pantalla';
+import { abrirModal, esMovil } from '../../nucleo/pantalla';
 import { ALCANCES, alcanceDe, buscar, procedencia } from './panel';
 
 type Estado = 'todas' | 'demostradas' | 'pendientes';
@@ -142,7 +142,7 @@ export class TodasCompetencias implements OnDestroy {
     this.anadiendo.set(false);
     this.editando.set(false);
     this.recien.set(null);
-    this.cajon().nativeElement.showModal();
+    abrirModal(this.cajon().nativeElement);
   }
 
   protected cerrar(): void {

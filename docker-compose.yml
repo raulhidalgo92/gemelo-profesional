@@ -4,7 +4,7 @@ name: gemelo
 
 services:
   db:
-    container_name: gemelo-db
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-db
     image: pgvector/pgvector:pg17
     restart: unless-stopped
     environment:
@@ -23,7 +23,7 @@ services:
       retries: 20
 
   backend:
-    container_name: gemelo-backend
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -46,7 +46,7 @@ services:
     command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
 
   ingesta:
-    container_name: gemelo-ingesta
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-ingesta
     build:
       context: .
       dockerfile: ingesta/Dockerfile
@@ -64,7 +64,7 @@ services:
     command: ["python", "-m", "ingesta", "programador"]
 
   frontend:
-    container_name: gemelo-frontend
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-frontend
     build:
       context: frontend
       target: desarrollo
@@ -78,7 +78,7 @@ services:
 
   # Recoge los correos de la aplicación sin enviarlos y los muestra en una web (solo desarrollo)
   mailpit:
-    container_name: gemelo-mailpit
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-mailpit
     image: axllent/mailpit:v1.33.0
     restart: unless-stopped
     ports:
@@ -86,7 +86,7 @@ services:
 
   # Visor web de la base de datos (solo desarrollo, accesible solo desde este equipo)
   adminer:
-    container_name: gemelo-adminer
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-adminer
     image: adminer:5.4.1
     restart: unless-stopped
     depends_on:

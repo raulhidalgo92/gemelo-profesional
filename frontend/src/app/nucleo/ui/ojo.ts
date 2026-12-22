@@ -3,7 +3,8 @@
 import { Component, model } from '@angular/core';
 import { Eye, EyeOff, LucideAngularModule } from 'lucide-angular';
 
-/** Botón para mostrar u ocultar la contraseña; va dentro de un contenedor «relative». */
+/** Botón para mostrar u ocultar la contraseña; va dentro de un contenedor «relative». No
+ *  quita el foco al campo: en el móvil, cerrar el teclado movía la página y el toque se perdía. */
 @Component({
   selector: 'app-ojo',
   imports: [LucideAngularModule],
@@ -12,6 +13,7 @@ import { Eye, EyeOff, LucideAngularModule } from 'lucide-angular';
       type="button"
       class="absolute inset-y-0 right-0 grid w-11 place-items-center text-tinta-tenue transition hover:text-tinta"
       [attr.aria-label]="ver() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+      (mousedown)="$event.preventDefault()"
       (click)="ver.set(!ver())"
     >
       <lucide-icon [img]="ver() ? iconos.EyeOff : iconos.Eye" [size]="18" />

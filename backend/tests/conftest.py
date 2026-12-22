@@ -13,7 +13,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
-from app.api.deps import obtener_sesion
+from app.api.deps import fabrica_sesiones, obtener_sesion
 from app.main import app
 from gemelo_core.modelos import Base
 
@@ -59,7 +59,9 @@ def bd(motor_pruebas):
             s.close()
 
     app.dependency_overrides[obtener_sesion] = obtener
+    app.dependency_overrides[fabrica_sesiones] = lambda: Fabrica
     yield Fabrica
     app.dependency_overrides.pop(obtener_sesion, None)
+    app.dependency_overrides.pop(fabrica_sesiones, None)
     with motor_pruebas.begin() as c:
         c.execute(text("TRUNCATE usuario, competencia CASCADE"))

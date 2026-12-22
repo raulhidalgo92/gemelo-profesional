@@ -1,0 +1,28 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Punto de partida de las páginas públicas (portada y privacidad): colores, letra y ancho */
+:host {
+  /* Morados de la marca que no están en el tema general */
+  --claro: #9b93ff;
+  --hondo: #2c2199;
+  --sal: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lado: clamp(20px, 5vw, 80px);
+
+  display: block;
+  background: #fff;
+  font:
+    400 17px/1.55 'Inter Portada',
+    'Inter Variable',
+    system-ui,
+    sans-serif;
+  font-feature-settings: normal;
+  font-optical-sizing: auto;
+  overflow-x: clip;
+}
+
+@media (width <= 900px) {
+  :host {
+    font-size: 16.5px;
+  }
+}

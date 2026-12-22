@@ -25,6 +25,7 @@ import { Fortaleza } from './fortaleza';
         type="button"
         class="absolute inset-y-0 right-0 grid w-11 place-items-center text-tinta-tenue transition hover:text-tinta"
         [attr.aria-label]="ver() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        (mousedown)="$event.preventDefault()"
         (click)="ver.set(!ver())"
       >
         <lucide-icon [img]="ver() ? iconos.EyeOff : iconos.Eye" [size]="18" />

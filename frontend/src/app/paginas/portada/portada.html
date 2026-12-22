@@ -1,0 +1,11 @@
+<app-cabecera [enPortada]="true" [actual]="actual()" (ir)="ir($event.evento, $event.id)" />
+
+<main>
+  <app-historia (comoFunciona)="ir($event, 'modulos')" />
+  <app-frase id="modulos" />
+  <app-tarjetas />
+  <app-datos id="datos" />
+  <app-comparador id="privacidad" />
+</main>
+<app-cierre />
+<div class="velo" [class.puesto]="velo()" aria-hidden="true"></div>

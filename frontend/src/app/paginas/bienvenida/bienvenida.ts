@@ -13,11 +13,13 @@ import {
   LoaderCircle,
   LucideAngularModule,
   ShieldCheck,
-  Sparkles,
+  Sparkle,
   X,
 } from 'lucide-angular';
 
+import { BannerPuntos } from '../../diseno/banner-puntos';
 import { CompetenciaGemelo, errorDeArchivoCv, GemeloService } from '../../nucleo/gemelo.service';
+import { aportaTexto } from '../../nucleo/texto';
 import { SesionService, mensajeDeError } from '../../nucleo/sesion.service';
 import { Logo } from '../../nucleo/ui/logo';
 
@@ -31,7 +33,7 @@ const FASES_ANALISIS = [
 /** Asistente tras activar la cuenta: bienvenida → CV → revisión de competencias. */
 @Component({
   selector: 'app-bienvenida',
-  imports: [LucideAngularModule, Logo],
+  imports: [BannerPuntos, LucideAngularModule, Logo],
   templateUrl: './bienvenida.html',
 })
 export class BienvenidaPagina {
@@ -53,8 +55,8 @@ export class BienvenidaPagina {
   };
   protected readonly fases = FASES_ANALISIS;
   protected readonly pasos = [
-    { titulo: 'Bienvenida', icono: Sparkles },
-    { titulo: 'Tu CV', icono: FileUp },
+    { titulo: 'Bienvenida', icono: Sparkle },
+    { titulo: 'Tu CV', icono: FileText },
     { titulo: 'Tus competencias', icono: ListChecks },
   ];
   protected readonly paso = signal(0);
@@ -92,6 +94,11 @@ export class BienvenidaPagina {
         this.errorArchivo.set(mensajeDeError(e));
       },
     });
+  }
+
+  /** El texto del CV solo se enseña si no repite el nombre de la competencia («Drupal», «Drupal») */
+  protected aporta(c: CompetenciaGemelo): boolean {
+    return aportaTexto(c.origen, c.titulo);
   }
 
   protected quitar(c: CompetenciaGemelo): void {

@@ -1,0 +1,56 @@
+/* Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR) */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+footer .cont {
+  display: flex;
+  gap: 14px 32px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-top: 34px;
+  padding-bottom: calc(38px + env(safe-area-inset-bottom));
+  font-size: 12.5px;
+  color: var(--color-tinta-tenue);
+}
+footer p {
+  margin-right: auto;
+}
+footer a:hover {
+  color: var(--color-tinta);
+}
+
+@media (width <= 900px) {
+  footer .cont {
+    gap: 2px 24px;
+    padding-top: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  footer a {
+    padding: 10px 0;
+    white-space: nowrap;
+  }
+}
+/* El pie, en una línea: con «TFG» y la letra a la medida del móvil */
+@media (width <= 600px) {
+  footer p {
+    width: 100%;
+    font-size: clamp(10px, 3.15vw, 12.5px);
+    white-space: nowrap;
+  }
+  .largo {
+    display: none;
+  }
+}
+@media (width > 600px) {
+  .corto {
+    display: none;
+  }
+}
+/* Móvil en horizontal */
+@media (width >= 560px) and (height < 560px) {
+  footer .cont {
+    flex-wrap: nowrap;
+    gap: 20px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+}

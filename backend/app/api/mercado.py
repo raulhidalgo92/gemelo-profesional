@@ -17,6 +17,7 @@ from app.servicios.salarios import (
 )
 from gemelo_core.modelos import (
     Competencia,
+    EspecialidadFormativa,
     EstadisticaSalarial,
     Ocupacion,
     Oferta,
@@ -30,6 +31,7 @@ class ResumenMercado(BaseModel):
     ocupaciones: int
     competencias: int
     transiciones: int
+    formaciones: int
     ofertas: int
     ofertas_por_fuente: dict[str, int]
 
@@ -46,6 +48,7 @@ def resumen(db: SesionDB) -> ResumenMercado:
         ocupaciones=contar(Ocupacion),
         competencias=contar(Competencia),
         transiciones=contar(TransicionOnet),
+        formaciones=contar(EspecialidadFormativa),
         ofertas=contar(Oferta),
         ofertas_por_fuente=por_fuente,
     )

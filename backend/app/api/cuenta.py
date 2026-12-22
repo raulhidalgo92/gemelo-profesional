@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, BackgroundTasks, Cookie, HTTPException, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field, StringConstraints, model_validator
 
-from app.api.deps import COOKIE_SESION, SesionDB, UsuarioActual
+from app.api.deps import COOKIE_SESION, SesionDB, UsuarioActual, UsuarioSiHay
 from app.servicios import correo, cuentas, exportacion, seguridad
 from app.servicios.cuentas import ErrorCuenta
 from gemelo_core.config import ajustes
@@ -302,8 +302,9 @@ def salir(
 
 
 @router.get("/yo")
-def yo(usuario: UsuarioActual) -> UsuarioSalida:
-    return UsuarioSalida.de(usuario)
+def yo(usuario: UsuarioSiHay) -> UsuarioSalida | None:
+    """Quién ha entrado, o null si nadie: la portada es pública y no tener sesión no es un error."""
+    return UsuarioSalida.de(usuario) if usuario else None
 
 
 @router.post("/bienvenida", status_code=status.HTTP_204_NO_CONTENT)

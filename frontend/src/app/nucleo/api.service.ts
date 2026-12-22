@@ -14,6 +14,8 @@ export interface ResumenMercado {
   ocupaciones: number;
   competencias: number;
   transiciones: number;
+  /** Especialidades formativas del SEPE */
+  formaciones: number;
   ofertas: number;
   ofertas_por_fuente: Record<string, number>;
 }

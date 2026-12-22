@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { LucideAngularModule, X } from 'lucide-angular';
 
 import { mensajeDeError, SesionService } from '../../nucleo/sesion.service';
+import { abrirModal } from '../../nucleo/pantalla';
 import { SinAutorrelleno } from '../../nucleo/ui/sin-autorrelleno';
 
 /** Lo que tarda el gemelo en irse antes de salir de la aplicación */
@@ -41,7 +42,7 @@ export class DialogoBaja {
   abrir(): void {
     this.error.set('');
     this.form.reset();
-    this.dialogo().nativeElement.showModal();
+    abrirModal(this.dialogo().nativeElement);
   }
 
   protected cerrar(): void {

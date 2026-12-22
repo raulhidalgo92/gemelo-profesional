@@ -1,14 +1,27 @@
 # Gemelo digital profesional · TFG Grado en Ingeniería Informática (UNIR)
 # Producción: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# La entrada desde Internet se elige con COMPOSE_PROFILES en .env:
+#   caddy → servidor con IP pública (Caddy obtiene el certificado HTTPS)
+#   tunel → equipo sin puertos abiertos, publicado con un túnel de Cloudflare
 services:
   db:
     ports: !reset []
 
   backend:
     ports: !reset []
+    depends_on: !override
+      db:
+        condition: service_healthy
     volumes: !override
       - ./secretos:/run/secretos:ro
-    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"]
+    # nginx es el único que llega al backend y le pasa la IP real del visitante
+    command:
+      - sh
+      - -c
+      - >-
+        alembic upgrade head &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+        --proxy-headers --forwarded-allow-ips '*'
 
   ingesta:
     volumes: !override
@@ -22,9 +35,16 @@ services:
     ports: !reset []
     volumes: !reset []
 
+  # Herramientas de desarrollo: no se arrancan en producción
+  mailpit:
+    profiles: [desarrollo]
+  adminer:
+    profiles: [desarrollo]
+
   caddy:
-    container_name: gemelo-caddy
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-caddy
     image: caddy:2-alpine
+    profiles: [caddy]
     restart: unless-stopped
     depends_on:
       - frontend
@@ -36,6 +56,17 @@ services:
     volumes:
       - ./despliegue/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_datos:/data
+
+  tunel:
+    container_name: ${COMPOSE_PROJECT_NAME:-gemelo}-tunel
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunel]
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNEL_TOKEN:-}
 
 volumes:
   caddy_datos:

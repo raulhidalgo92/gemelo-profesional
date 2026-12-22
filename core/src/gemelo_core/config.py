@@ -19,6 +19,8 @@ class Ajustes(BaseSettings):
     llm_proveedor: str = "vertex"
     llm_modelo: str = "gemini-3.8-flash"
     llm_modelo_ligero: str = "gemini-3.1-flash-lite"
+    # Conversación por voz en tiempo real (Live API), disponible en la multirregión «eu»
+    llm_modelo_voz: str = "gemini-3.8-live"
     embeddings_modelo: str = "gemini-embedding-001"
     embeddings_dimension: int = 1024
 
@@ -28,6 +30,10 @@ class Ajustes(BaseSettings):
     vertex_proyecto: str = ""
     vertex_region: str = "eu"
     vertex_region_embeddings: str = "europe-west1"
+    # Voz del Entrenador: Cloud Text-to-Speech (voces Chirp 3 HD) desde su punto de acceso
+    # en la UE. Basta el nombre de la voz; el idioma se añade según la práctica.
+    voz_entrenador: str = "Despina"
+    tts_url: str = "https://eu-texttospeech.googleapis.com/v1/text:synthesize"
     google_application_credentials: str = "/run/secretos/vertex.json"
 
     # Proveedor alternativo compatible con OpenAI
@@ -44,7 +50,7 @@ class Ajustes(BaseSettings):
 
     # Cuentas de usuario
     url_publica: str = "http://localhost:4200"  # base de los enlaces de los correos
-    consentimiento_version: str = "2026-11"  # versión del texto de privacidad aceptado
+    consentimiento_version: str = "2026-12"  # versión del texto de privacidad aceptado
     sesion_dias: int = 30
     cookie_segura: bool = False  # True en producción (solo HTTPS)
 

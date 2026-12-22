@@ -27,12 +27,17 @@ describe('BienvenidaPagina', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('Hola, Ana');
+    // La tarjeta de puntos acompaña al paso y su logo no saca del asistente
+    const frase = () => el.querySelector('app-banner-puntos p.si')?.textContent;
+    expect(frase()).toContain('Tú pones el destino');
+    expect(el.querySelector('app-banner-puntos a')).toBeNull();
 
     Array.from(el.querySelectorAll('button'))
       .find((b) => b.textContent?.includes('Empezar'))!
       .click();
     fixture.detectChanges();
     expect(el.querySelector('h1')?.textContent).toContain('Sube tu CV');
+    expect(frase()).toContain('con tu currículum');
     expect(el.querySelector('input[type=file]')?.getAttribute('accept')).toBe('.pdf,.docx');
   });
 
@@ -96,11 +101,21 @@ describe('BienvenidaPagina', () => {
         anadida: false,
         demostrada: false,
       },
+      {
+        uri: 'u2',
+        titulo: 'gestionar versiones de software',
+        tipo: null,
+        origen: 'Git',
+        anadida: false,
+        demostrada: false,
+      },
     ]);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('Tus competencias');
-    expect(el.textContent).toContain('En tu CV: “Contabilidad”');
+    // Lo del CV solo aparece cuando no repite el nombre de la competencia
+    const origenes = [...el.querySelectorAll('.origen-b')].map((p) => p.textContent?.trim());
+    expect(origenes).toEqual(['En tu CV: “Git”']);
   });
 });
