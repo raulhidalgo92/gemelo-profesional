@@ -1687,6 +1687,38 @@
   text-security: disc;
 }
 
+/* Hoja «Actualizar tu CV»: la flecha que avanza y el enlace para volver */
+.hoja-cv .flecha,
+.hoja-cv .volver lucide-icon {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hoja-cv .pie-cv > button:hover .flecha,
+.hoja-cv .volver:hover lucide-icon {
+  transform: translateX(3px);
+}
+
+/* «Tu CV no trae cambios»: un enlace para volver, sin botón */
+.hoja-cv .volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  color: var(--color-acento);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hoja-cv .volver:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(91 79 245 / 25%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja-cv :is(.flecha, .volver lucide-icon) {
+    transition: none;
+  }
+}
+
 /* «Actualizar CV» en el móvil (prototipo móvil): todo se desplaza junto salvo el pie, y sus
    botones con la medida de los de las hojas, la acción principal en lila */
 @media (width < 40rem) {

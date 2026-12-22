@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  ArrowRight,
   Check,
   Equal,
   FileText,
@@ -37,6 +38,7 @@ import {
   PerfilCv,
 } from '../../nucleo/gemelo.service';
 import { mensajeDeError } from '../../nucleo/sesion.service';
+import { aportaTexto } from '../../nucleo/texto';
 import { cambiosTrayectoria, resumenCambios } from './cambios';
 import { ALCANCES, alcanceDe } from './panel';
 
@@ -73,6 +75,7 @@ export class ActualizarCv implements OnDestroy {
   readonly aplicado = output<CvAplicado>();
 
   protected readonly iconos = {
+    ArrowRight,
     Check,
     Equal,
     FileText,
@@ -160,6 +163,8 @@ export class ActualizarCv implements OnDestroy {
       return copia;
     });
   }
+
+  protected readonly aporta = aportaTexto;
 
   protected alcance(clave: string | null): string {
     return ALCANCES.find((a) => a.clave === alcanceDe(clave))!.titulo;

@@ -19,6 +19,7 @@ import {
 
 import { BannerPuntos } from '../../diseno/banner-puntos';
 import { CompetenciaGemelo, errorDeArchivoCv, GemeloService } from '../../nucleo/gemelo.service';
+import { aportaTexto } from '../../nucleo/texto';
 import { SesionService, mensajeDeError } from '../../nucleo/sesion.service';
 import { Logo } from '../../nucleo/ui/logo';
 
@@ -97,13 +98,7 @@ export class BienvenidaPagina {
 
   /** El texto del CV solo se enseña si no repite el nombre de la competencia («Drupal», «Drupal») */
   protected aporta(c: CompetenciaGemelo): boolean {
-    const limpio = (t: string) =>
-      t
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-    return !!c.origen && limpio(c.origen) !== limpio(c.titulo);
+    return aportaTexto(c.origen, c.titulo);
   }
 
   protected quitar(c: CompetenciaGemelo): void {
