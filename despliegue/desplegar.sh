@@ -9,6 +9,8 @@
 set -euo pipefail
 
 CARPETA=${GEMELO_CARPETA:-$HOME/gemelo}
+COPIAS=${GEMELO_COPIAS:-$HOME/copias-despliegue}
+CONSERVAR=5
 COMMIT=${SSH_ORIGINAL_COMMAND:-${1:-}}
 COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.prod.yml)
 
@@ -32,6 +34,20 @@ git merge-base --is-ancestor HEAD "$COMMIT" || fallo "el commit no contiene lo q
 [[ -z $(git status --porcelain --untracked-files=no) ]] || fallo "hay cambios sin guardar en $CARPETA"
 
 anterior=$(git rev-parse --short HEAD)
+# Copia de la base de datos antes de tocar nada: las migraciones no siempre se pueden deshacer.
+# Si la base no está en marcha (primer arranque) no hay nada que copiar.
+if [[ -n $("${COMPOSE[@]}" ps --status running --quiet db) ]]; then
+  install -m 700 -d "$COPIAS"
+  copia="$COPIAS/gemelo-$(date +%F-%H%M%S)-${anterior}.dump"
+  ( umask 077
+    "${COMPOSE[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' >"$copia"
+  ) || { rm -f "$copia"; fallo "no se ha podido copiar la base de datos"; }
+  aviso "Copia de la base de datos: $copia ($(du -h "$copia" | cut -f1))"
+  # Solo las últimas copias: las diarias ya las hace gemelo-copia
+  find "$COPIAS" -maxdepth 1 -name 'gemelo-*.dump' -printf '%T@ %p\n' | sort -rn |
+    tail -n +$((CONSERVAR + 1)) | cut -d' ' -f2- | xargs -r rm -f
+fi
+
 git switch --quiet -C main "$COMMIT"
 git branch --quiet --set-upstream-to=origin/main main
 aviso "Desplegando $(git log -1 --format='%h %s') (antes: $anterior)"
